@@ -72,7 +72,8 @@ button{background:none;border:0;cursor:pointer}
 .cats a{flex:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--chip);color:var(--ink2)}
 .cats a.on{background:var(--ink);color:var(--card)}
 .ticker{background:var(--red);color:#fff;display:flex;align-items:center;overflow:hidden;font-size:14px}
-.ticker strong{flex:none;background:var(--red-d);padding:9px 12px;font-weight:800;font-size:12px;letter-spacing:.3px;z-index:1}
+.ticker strong{flex:none;background:var(--red-d);padding:9px 12px;font:800 12px/1.5 Inter,sans-serif;letter-spacing:.5px;z-index:1}
+.tag[class]{font-family:Inter,"Noto Sans Devanagari",sans-serif}
 .tick-win{flex:1;overflow:hidden;padding-left:14px}
 .track{display:flex;flex:none;width:max-content;white-space:nowrap;animation:tick 40s linear infinite}
 .track a{flex:none;display:flex;align-items:center;gap:8px;padding:9px 0}
@@ -237,7 +238,7 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
   <nav class="ed" aria-label="भाषा संस्करण"><a class="on" href="#home" lang="hi">हिन्दी</a><button type="button" id="enEd" lang="en">English</button></nav></div></div>
 <header class="top">
   <div class="wrap bar">
-    <a href="#home" class="logo" aria-label="सचेत न्यूज़ होम"><span class="mark">स</span><span>सचेत <b>न्यूज़</b></span></a>
+    <a href="#home" class="logo" aria-label="सचेत न्यूज़ होम"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
     <div class="sp"></div>
     <a href="#live" class="lp"><span class="dot"></span><span>लाइव टीवी</span></a>
     <button class="ib" id="openS" aria-label="खोजें">
@@ -245,14 +246,14 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
     </button>
   </div>
   <nav class="cats" id="cats" aria-label="सेक्शन"></nav>
-  <div class="ticker" aria-label="ब्रेकिंग न्यूज़"><strong>● ब्रेकिंग न्यूज़</strong><div class="tick-win"><div class="track" id="ticker"></div></div></div>
+  <div class="ticker" aria-label="Breaking News"><strong lang="en">● BREAKING NEWS</strong><div class="tick-win"><div class="track" id="ticker"></div></div></div>
 </header>
 
 <main id="app" class="wrap"></main>
 
 <footer>
   <div class="wrap">
-    <a href="#home" class="logo"><span class="mark">स</span><span>सचेत <b>न्यूज़</b></span></a>
+    <a href="#home" class="logo"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
     <p class="tagline">सच के साथ, हर पल सचेत</p>
     <nav aria-label="फ़ुटर" id="fcats"></nav>
     <nav aria-label="जानकारी">
@@ -357,7 +358,7 @@ const sorted=()=>[...A].sort((x,y)=>y.t-x.t);
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return "अभी-अभी";if(m<60)return m+" मिनट पहले";const h=Math.round(m/60);return h<24?h+" घंटे पहले":Math.round(h/24)+" दिन पहले"};
 const agoH=t=>`<span class="ago" data-t="${t}">${ago(t)}</span>`;
 const col=a=>COLORS[a.c%COLORS.length];
-const thumb=(a,tag)=>{const [x,y]=col(a);return `<div class="thumb${a.video?" vid":""}" style="--a:${x};--b:${y}">${tag?`<span class="tag${a.breaking?" brk":""}">${a.breaking?"ब्रेकिंग":esc(catName(a.cat))}</span>`:""}</div>`};
+const thumb=(a,tag)=>{const [x,y]=col(a);return `<div class="thumb${a.video?" vid":""}" style="--a:${x};--b:${y}">${tag?`<span class="tag${a.breaking?" brk":""}">${a.breaking?"BREAKING":esc(catName(a.cat))}</span>`:""}</div>`};
 const ttl=a=>(a.live?'<span class="livelbl">LIVE:</span>':"")+esc(a.title);
 const href=a=>"#story-"+a.slug;
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)};
@@ -368,7 +369,7 @@ const sec=(h,link,inner)=>`<section><div class="sh"><h2>${h}</h2>${link||""}</di
 const liveBlock=()=>`<div class="live"><div class="player" id="player"><span class="badge"><span class="dot"></span> LIVE</span>
  <button class="play" id="playBtn" aria-label="लाइव स्ट्रीम चलाएँ"><svg width="26" height="26" viewBox="0 0 24 24" fill="#c8102e"><path d="M8 5v14l11-7z"/></svg></button>
  <div class="lower">● ${esc((sorted().find(a=>a.breaking)||A[0]).title)}</div></div>
- <div class="lb"><h3>सचेत न्यूज़ 24×7 – लाइव टीवी</h3><p>यहाँ अपना YouTube Live या HLS स्ट्रीम जोड़ें।</p></div></div>`;
+ <div class="lb"><h3><span lang="en">Sachet News</span> 24×7 – लाइव टीवी</h3><p>यहाँ अपना YouTube Live या HLS स्ट्रीम जोड़ें।</p></div></div>`;
 
 function setMeta(title,desc,ld){document.title=title;$("#metaDesc").content=desc;$("#ogTitle").content=title;$("#ogDesc").content=desc;$("#ldPage").textContent=JSON.stringify(ld||{})}
 const SITE="https://www.sachetnews.example/";
@@ -412,7 +413,7 @@ story(slug){
   $("#canon").href=url;
   const isS=saved.has(a.slug);
   return `<article class="art"><nav class="crumb" aria-label="ब्रेडक्रम्ब"><a href="#home">होम</a> › <a href="#cat-${a.cat}">${esc(catName(a.cat))}</a></nav>
-  <span class="tag" style="margin-top:12px">${a.breaking?"ब्रेकिंग न्यूज़":esc(catName(a.cat))}</span>
+  <span class="tag" style="margin-top:12px">${a.breaking?"BREAKING NEWS":esc(catName(a.cat))}</span>
   <h1>${ttl(a)}</h1><p class="dek">${esc(a.sum)}</p>
   <div class="byline"><span class="av">${esc(a.author[0])}</span><div class="who"><b>${esc(a.author)}</b><time datetime="${new Date(a.t).toISOString()}">अपडेट ${agoH(a.t)}</time> · ${mins} मिनट में पढ़ें</div>
    <div class="tools"><button id="fsDown" aria-label="छोटा टेक्स्ट">A−</button><button id="fsUp" aria-label="बड़ा टेक्स्ट">A+</button>
