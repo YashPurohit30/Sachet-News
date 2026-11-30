@@ -78,7 +78,6 @@ button{background:none;border:0;cursor:pointer}
 .track{display:flex;flex:none;width:max-content;white-space:nowrap;animation:tick 40s linear infinite}
 .track a{flex:none;display:flex;align-items:center;gap:8px;padding:9px 0}
 .track a::after{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.55);margin:0 22px}
-.track time{flex:none;background:#fff;color:var(--red);font:800 11px/1 Inter,sans-serif;padding:4px 6px;border-radius:4px}
 .track a:hover span{text-decoration:underline}
 .ticker:hover .track,.ticker.paused .track{animation-play-state:paused}
 @keyframes tick{to{transform:translateX(-50%)}}
@@ -450,8 +449,8 @@ function bind(){
   const fu=$("#fsUp");if(fu){fu.onclick=()=>{fs=Math.min(1.4,fs+.1);$("#body").style.setProperty("--fs",fs)};$("#fsDown").onclick=()=>{fs=Math.max(.85,fs-.1);$("#body").style.setProperty("--fs",fs)}}
 }
 // ticker: built once so it never restarts on navigation; constant speed (~60px/s) whatever the number of headlines
-{const tk=$("#ticker"),hm=t=>new Date(t).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false});
- const br=sorted().filter(a=>a.breaking).map(a=>`<a href="${href(a)}"><time>${hm(a.t)}</time><span>${esc(a.title)}</span></a>`).join("");
+{const tk=$("#ticker");
+ const br=sorted().filter(a=>a.breaking).map(a=>`<a href="${href(a)}"><span>${esc(a.title)}</span></a>`).join("");
  tk.innerHTML=br+br;tk.style.animationDuration=Math.max(15,tk.scrollWidth/2/60)+"s";
  const w=$(".ticker");w.addEventListener("touchstart",()=>w.classList.add("paused"),{passive:true});
  w.addEventListener("touchend",()=>w.classList.remove("paused"));w.addEventListener("touchcancel",()=>w.classList.remove("paused"))}
