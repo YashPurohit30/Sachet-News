@@ -73,9 +73,13 @@ button{background:none;border:0;cursor:pointer}
 .cats a.on{background:var(--ink);color:var(--card)}
 .ticker{background:var(--red);color:#fff;display:flex;align-items:center;overflow:hidden;font-size:14px}
 .ticker strong{flex:none;background:var(--red-d);padding:9px 12px;font-weight:800;font-size:12px;letter-spacing:.3px;z-index:1}
-.track{display:flex;gap:40px;white-space:nowrap;padding-left:20px;animation:tick 40s linear infinite}
-.track a:hover{text-decoration:underline}
-.ticker:hover .track{animation-play-state:paused}
+.tick-win{flex:1;overflow:hidden;padding-left:14px}
+.track{display:flex;flex:none;width:max-content;white-space:nowrap;animation:tick 40s linear infinite}
+.track a{flex:none;display:flex;align-items:center;gap:8px;padding:9px 0}
+.track a::after{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.55);margin:0 22px}
+.track time{flex:none;background:#fff;color:var(--red);font:800 11px/1 Inter,sans-serif;padding:4px 6px;border-radius:4px}
+.track a:hover span{text-decoration:underline}
+.ticker:hover .track,.ticker.paused .track{animation-play-state:paused}
 @keyframes tick{to{transform:translateX(-50%)}}
 
 /* blocks */
@@ -241,7 +245,7 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
     </button>
   </div>
   <nav class="cats" id="cats" aria-label="सेक्शन"></nav>
-  <div class="ticker" aria-label="ब्रेकिंग न्यूज़"><strong>ब्रेकिंग न्यूज़</strong><div class="track" id="ticker"></div></div>
+  <div class="ticker" aria-label="ब्रेकिंग न्यूज़"><strong>● ब्रेकिंग न्यूज़</strong><div class="tick-win"><div class="track" id="ticker"></div></div></div>
 </header>
 
 <main id="app" class="wrap"></main>
@@ -351,13 +355,14 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&
 const catName=id=>(CATS.find(x=>x[0]===id)||[0,id])[1];
 const sorted=()=>[...A].sort((x,y)=>y.t-x.t);
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return "अभी-अभी";if(m<60)return m+" मिनट पहले";const h=Math.round(m/60);return h<24?h+" घंटे पहले":Math.round(h/24)+" दिन पहले"};
+const agoH=t=>`<span class="ago" data-t="${t}">${ago(t)}</span>`;
 const col=a=>COLORS[a.c%COLORS.length];
 const thumb=(a,tag)=>{const [x,y]=col(a);return `<div class="thumb${a.video?" vid":""}" style="--a:${x};--b:${y}">${tag?`<span class="tag${a.breaking?" brk":""}">${a.breaking?"ब्रेकिंग":esc(catName(a.cat))}</span>`:""}</div>`};
 const ttl=a=>(a.live?'<span class="livelbl">LIVE:</span>':"")+esc(a.title);
 const href=a=>"#story-"+a.slug;
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)};
-const row=a=>`<article class="row"><a href="${href(a)}" tabindex="-1" aria-hidden="true">${thumb(a)}</a><div><span class="tag">${esc(catName(a.cat))}</span><h3><a href="${href(a)}">${ttl(a)}</a></h3><div class="meta">${ago(a.t)}</div></div></article>`;
-const card=a=>`<article class="card"><a href="${href(a)}">${thumb(a,1)}<div class="cb"><h3>${ttl(a)}</h3><div class="meta">${esc(a.author)} · ${ago(a.t)}</div></div></a></article>`;
+const row=a=>`<article class="row"><a href="${href(a)}" tabindex="-1" aria-hidden="true">${thumb(a)}</a><div><span class="tag">${esc(catName(a.cat))}</span><h3><a href="${href(a)}">${ttl(a)}</a></h3><div class="meta">${agoH(a.t)}</div></div></article>`;
+const card=a=>`<article class="card"><a href="${href(a)}">${thumb(a,1)}<div class="cb"><h3>${ttl(a)}</h3><div class="meta">${esc(a.author)} · ${agoH(a.t)}</div></div></a></article>`;
 const empty=(h,p)=>`<div class="empty"><b>${esc(h)}</b>${esc(p)}</div>`;
 const sec=(h,link,inner)=>`<section><div class="sh"><h2>${h}</h2>${link||""}</div>${inner}</section>`;
 const liveBlock=()=>`<div class="live"><div class="player" id="player"><span class="badge"><span class="dot"></span> LIVE</span>
@@ -374,7 +379,7 @@ home(){
   const top=s.filter(a=>a!==lead).slice(0,4),rest=s.filter(a=>a!==lead&&!top.includes(a));
   setMeta("सचेत न्यूज़ – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़, लाइव टीवी","देश-दुनिया की ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़ और लाइव टीवी।",
     {"@context":"https://schema.org","@type":"ItemList","itemListElement":s.slice(0,10).map((a,i)=>({"@type":"ListItem","position":i+1,"url":SITE+a.cat+"/story/"+a.slug}))});
-  return `<section class="lead"><article class="hero"><a href="${href(lead)}">${thumb(lead,1)}<div class="hb"><span class="tag">बड़ी ख़बर</span><h1>${ttl(lead)}</h1><p>${esc(lead.sum)}</p><div class="meta">${esc(lead.author)} · ${ago(lead.t)}</div></div></a></article>
+  return `<section class="lead"><article class="hero"><a href="${href(lead)}">${thumb(lead,1)}<div class="hb"><span class="tag">बड़ी ख़बर</span><h1>${ttl(lead)}</h1><p>${esc(lead.sum)}</p><div class="meta">${esc(lead.author)} · ${agoH(lead.t)}</div></div></a></article>
    <aside class="box" aria-label="टॉप ख़बरें"><div class="sh" style="margin:12px 0 0"><h2>टॉप ख़बरें</h2></div>${top.map(row).join("")}</aside></section>
   ${sec("आज के भाव","",`<div class="widgets">${RATES.map(r=>`<div class="wd"><small>${r[0]}</small><b>${r[1]}</b><i class="${r[3]}">${r[2]}</i></div>`).join("")}</div>`)}
   ${sec("लाइव टीवी",'<a href="#live">सभी देखें →</a>',liveBlock())}
@@ -409,19 +414,17 @@ story(slug){
   return `<article class="art"><nav class="crumb" aria-label="ब्रेडक्रम्ब"><a href="#home">होम</a> › <a href="#cat-${a.cat}">${esc(catName(a.cat))}</a></nav>
   <span class="tag" style="margin-top:12px">${a.breaking?"ब्रेकिंग न्यूज़":esc(catName(a.cat))}</span>
   <h1>${ttl(a)}</h1><p class="dek">${esc(a.sum)}</p>
-  <div class="byline"><span class="av">${esc(a.author[0])}</span><div class="who"><b>${esc(a.author)}</b><time datetime="${new Date(a.t).toISOString()}">अपडेट ${ago(a.t)}</time> · ${mins} मिनट में पढ़ें</div>
+  <div class="byline"><span class="av">${esc(a.author[0])}</span><div class="who"><b>${esc(a.author)}</b><time datetime="${new Date(a.t).toISOString()}">अपडेट ${agoH(a.t)}</time> · ${mins} मिनट में पढ़ें</div>
    <div class="tools"><button id="fsDown" aria-label="छोटा टेक्स्ट">A−</button><button id="fsUp" aria-label="बड़ा टेक्स्ट">A+</button>
    <button id="saveBtn" class="${isS?"on":""}" aria-pressed="${isS}" aria-label="सेव करें"><svg width="18" height="18" viewBox="0 0 24 24" fill="${isS?"currentColor":"none"}" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
    <button id="shareBtn" aria-label="शेयर करें"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div>
-  ${thumb(a)}<p class="cap">${esc(a.sum)}</p>
+  ${thumb(a)}<p class="cap">प्रतीकात्मक तस्वीर · फ़ोटो: सचेत न्यूज़</p>
   <div class="keys"><b>मुख्य बातें</b><ul>${a.body.map(p=>`<li>${esc(p.split("।")[0])}</li>`).join("")}</ul></div>
   <div class="body" id="body" style="--fs:${fs}">${a.body.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
   ${sec("ये भी पढ़ें","",`<div class="box">${rel.map(row).join("")}</div>`)}</article>`;
 }};
 
 function chrome(r){
-  const br=sorted().filter(a=>a.breaking).map(a=>`<a href="${href(a)}">● ${esc(a.title)}</a>`).join("");
-  $("#ticker").innerHTML=br+br;
   $("#cats").innerHTML=`<a href="#home" class="${r==="home"?"on":""}">होम</a>`+CATS.map(c=>`<a href="#cat-${c[0]}" class="${r==="cat-"+c[0]?"on":""}">${c[1]}</a>`).join("");
   document.querySelectorAll("#bottom a").forEach(a=>a.classList.toggle("on",a.dataset.r===r));
 }
@@ -445,6 +448,12 @@ function bind(){
   const sh=$("#shareBtn");if(sh)sh.onclick=async()=>{const a=A.find(x=>x.slug===location.hash.slice(7));const url=SITE+a.cat+"/story/"+a.slug;try{await navigator.clipboard.writeText(a.title+" "+url);toast("लिंक कॉपी हुआ – WhatsApp पर शेयर करें")}catch(e){toast(url)}};
   const fu=$("#fsUp");if(fu){fu.onclick=()=>{fs=Math.min(1.4,fs+.1);$("#body").style.setProperty("--fs",fs)};$("#fsDown").onclick=()=>{fs=Math.max(.85,fs-.1);$("#body").style.setProperty("--fs",fs)}}
 }
+// ticker: built once so it never restarts on navigation; constant speed (~60px/s) whatever the number of headlines
+{const tk=$("#ticker"),hm=t=>new Date(t).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false});
+ const br=sorted().filter(a=>a.breaking).map(a=>`<a href="${href(a)}"><time>${hm(a.t)}</time><span>${esc(a.title)}</span></a>`).join("");
+ tk.innerHTML=br+br;tk.style.animationDuration=Math.max(15,tk.scrollWidth/2/60)+"s";
+ const w=$(".ticker");w.addEventListener("touchstart",()=>w.classList.add("paused"),{passive:true});
+ w.addEventListener("touchend",()=>w.classList.remove("paused"));w.addEventListener("touchcancel",()=>w.classList.remove("paused"))}
 $("#today").textContent=new Date().toLocaleDateString("hi-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 $("#fcats").innerHTML=CATS.map(c=>`<a href="#cat-${c[0]}">${c[1]}</a>`).join("");
 $("#enEd").onclick=()=>toast("English संस्करण जल्द आ रहा है");
@@ -457,7 +466,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")sheet.classList.remo
 $("#sForm").onsubmit=e=>{e.preventDefault();lastQ=$("#sInput").value.trim();if(!lastQ)return;sheet.classList.remove("open");if(location.hash==="#search")route();else location.hash="search";scrollTo(0,0)};
 addEventListener("hashchange",()=>{if(location.hash==="#search"&&!lastQ){location.hash="home";return}route();scrollTo(0,0)});
 addEventListener("scroll",()=>{const b=$("#body");if(!b)return;const r=b.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight*.6)));$("#prog").style.width=(p*100)+"%"},{passive:true});
-setInterval(()=>rerender(1),60000);
+// every minute refresh only the "X मिनट पहले" labels – no full re-render, so Live TV keeps playing
+setInterval(()=>document.querySelectorAll(".ago").forEach(e=>e.textContent=ago(+e.dataset.t)),60000);
 route();
 }
 </script>
