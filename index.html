@@ -219,6 +219,63 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
 .vid{position:relative}
 .vid::before{content:"";position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6v12l9-6z' fill='%23c8102e'/%3E%3C/svg%3E") center/24px no-repeat;z-index:2}
 @media (min-width:720px){.widgets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* ☰ menu drawer (mobile-first) */
+.drawer{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.drawer.open{opacity:1;visibility:visible}
+.dpanel{position:absolute;top:0;bottom:0;left:0;width:min(86vw,340px);background:var(--card);overflow-y:auto;overscroll-behavior:contain;transform:translateX(-100%);transition:transform .25s;padding:env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom))}
+.drawer.open .dpanel{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+.dl,.dpanel details a{display:flex;align-items:center;min-height:46px;padding:0 18px;font-weight:700}
+.dpanel details a{padding-left:30px;font-weight:600;color:var(--ink2);min-height:44px}
+.dl:hover,.dpanel details a:hover{color:var(--red)}
+.dpanel summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 18px;font-weight:800;cursor:pointer;border-top:1px solid var(--line)}
+.dpanel summary::-webkit-details-marker{display:none}
+.dpanel summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.dpanel details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.dpanel details[open]{padding-bottom:6px}
+.dlbl{font-size:13px;font-weight:800;color:var(--ink3);padding:16px 18px 0;border-top:1px solid var(--line)}
+.dpanel .soc{padding:0 18px}
+/* trending topics + state chips */
+.chips2{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:14px;align-items:center;padding-bottom:2px}
+.chips2::-webkit-scrollbar{display:none}
+.chips2 .lbl{flex:none;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--red);white-space:nowrap}
+.chips2 .lbl svg{width:16px;height:16px}
+.chips2 a,.chips2 button{flex:none;font-size:14px;font-weight:700;padding:0 14px;min-height:40px;display:flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;color:var(--ink);white-space:nowrap}
+.chips2 a.on,.chips2 button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.sh h2 svg{width:18px;height:18px;color:var(--red)}
+/* lead slider */
+.slider{min-width:0}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r);background:#111}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;display:block;color:#fff}
+.slide .thumb{border-radius:0;aspect-ratio:4/3}
+.slide .ov{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:56px 16px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85) 50%)}
+.slide .ov .tag{background:var(--red);color:#fff;padding:3px 8px;border-radius:6px}
+.slide .ttl{font-size:clamp(21px,4.6vw,32px);line-height:1.25;font-weight:800;margin:8px 0 4px;text-wrap:balance;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.slide .livelbl{color:#ffb3bf}
+.slide .meta{color:rgba(255,255,255,.8);margin:0}
+.dots{display:flex;justify-content:center;height:36px;align-items:center}
+.dots button{width:30px;height:36px;display:grid;place-items:center}
+.dots button::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--ink3);opacity:.4;transition:width .2s}
+.dots button[aria-current=true]::before{width:22px;background:var(--red);opacity:1}
+/* ad placeholders – fixed sizes so nothing jumps when real ads load */
+.ad{position:relative;display:grid;place-items:center;width:100%;margin:18px auto 0;background:var(--chip);border:1px dashed var(--line);border-radius:8px;color:var(--ink3);font:600 12px/1.3 Inter,"Noto Sans Devanagari",sans-serif;text-align:center}
+.ad::before{content:"ADVERTISEMENT";position:absolute;top:7px;left:0;right:0;font-size:10px;letter-spacing:1px;opacity:.8}
+.ad-top{height:100px;max-width:728px}
+.ad-mid,.ad-in{height:250px;max-width:336px}
+.ad-in{margin:4px auto 22px}
+.ad .d{display:none}
+/* social */
+.soc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.soc button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--ink2)}
+.soc button:hover{background:var(--red);color:#fff}
+.soc svg{width:20px;height:20px}
+@media (min-width:720px){
+  .slide .thumb{aspect-ratio:16/9}
+  .ad-top{height:90px}.ad-mid{height:90px;max-width:728px}
+  .ad-top .m,.ad-mid .m{display:none}.ad-top .d,.ad-mid .d{display:inline}
+}
+@media (prefers-reduced-motion:reduce){.drawer,.dpanel,.dots button::before{transition:none}}
 </style>
 </head>
 <body>
@@ -228,6 +285,9 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
   <nav class="ed" aria-label="भाषा संस्करण"><a class="on" href="#home" lang="hi">हिन्दी</a><button type="button" id="enEd" lang="en">English</button></nav></div></div>
 <header class="top">
   <div class="wrap bar">
+    <button class="ib" id="openM" aria-label="मेन्यू खोलें" aria-expanded="false" aria-controls="drawer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
     <a href="#home" class="logo" aria-label="सचेत न्यूज़ होम"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
     <div class="sp"></div>
     <button class="ib" id="openS" aria-label="खोजें">
@@ -244,6 +304,7 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
   <div class="wrap">
     <a href="#home" class="logo"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
     <p class="tagline">सच के साथ, हर पल सचेत</p>
+    <div class="soc" id="fsoc" aria-label="सोशल मीडिया"></div>
     <nav aria-label="फ़ुटर" id="fcats"></nav>
     <nav aria-label="जानकारी">
       <a href="#page-about">हमारे बारे में</a><a href="#page-contact">संपर्क करें</a><a href="#page-editorial-policy">संपादकीय नीति</a><a href="#page-privacy-policy">प्राइवेसी पॉलिसी</a><a href="#page-terms">नियम एवं शर्तें</a><a href="#page-disclaimer">अस्वीकरण</a><a href="#page-grievance">शिकायत निवारण</a><a href="#page-correction-policy">सुधार नीति</a>
@@ -265,6 +326,13 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
     <button class="btn" type="submit">खोजें</button>
     <button type="button" class="ib" id="closeS" aria-label="बंद करें">✕</button>
   </form>
+</div>
+<div class="drawer" id="drawer">
+  <nav class="dpanel" aria-label="पूरा मेन्यू">
+    <div class="dhead"><a href="#home" class="logo"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
+      <button type="button" class="ib" id="closeM" aria-label="मेन्यू बंद करें">✕</button></div>
+    <div id="dbody"></div>
+  </nav>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -412,11 +480,24 @@ const PAGES=[
  "ग़लती बताएँ::ख़बर के लिंक के साथ [editor@domain] पर ईमेल करें।",
  "रिकॉर्ड::सभी प्रकाशित ख़बरों का रिकॉर्ड कम से कम 60 दिनों तक सुरक्षित रखा जाता है।"]]];
 
+// trending topics: [english-slug, name, keywords to match in stories]
+const TOPICS=[["cold-wave","शीतलहर",["शीतलहर","ठंड","कोहरे"]],["air-pollution","वायु प्रदूषण",["प्रदूषण","GRAP"]],["share-market","शेयर बाज़ार",["शेयर","Sensex","सेंसेक्स"]],["ind-vs-eng","IND vs ENG",["IND vs ENG","वनडे"]],["parliament-session","संसद सत्र",["संसद","विधेयक"]],["gold-price","Gold Price",["सोना","Gold"]],["board-exam-2027","Board Exam 2027",["Board Exam","परीक्षा"]],["cyber-fraud","साइबर फ्रॉड",["Cyber","ठगी"]],["metro-rail","मेट्रो-रेल",["मेट्रो","रेल कॉरिडोर"]]];
+const STATES=["uttar-pradesh","madhya-pradesh","delhi-ncr","uttarakhand","bihar"];
+const PIN='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const FIRE='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2s1 3.5-1.5 6.5S7 13 7 15.5A5 5 0 0 0 17 15.5c0-2-1-3.5-1-3.5s-.5 2-2 2.5C15 11 12 2 12 2z"/></svg>';
+const SOC=[["Facebook",'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 3H12a4 4 0 0 0-4 4v3H5.5v4H8v7h4v-7h3l.5-4H12V7.5c0-.6.4-1 1-1h1.5z"/></svg>'],
+ ["YouTube",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>'],
+ ["X",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4l14 16M19 4 5 20"/></svg>'],
+ ["Instagram",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'],
+ ["WhatsApp",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.3c0 3.6 2.8 6.6 6.6 6.6l.9-1.6-2-1-1 .9c-1.1-.5-2-1.4-2.5-2.5l.9-1-1-2z" fill="currentColor" stroke="none"/></svg>']];
+
 const RASHI=[["♈","मेष"],["♉","वृषभ"],["♊","मिथुन"],["♋","कर्क"],["♌","सिंह"],["♍","कन्या"],["♎","तुला"],["♏","वृश्चिक"],["♐","धनु"],["♑","मकर"],["♒","कुंभ"],["♓","मीन"]];
 const RATES=[["सोना (10 ग्राम, 24K)","₹78,450","▼ ₹320","dn"],["चाँदी (1 किलो)","₹92,100","▼ ₹540","dn"],["पेट्रोल (दिल्ली)","₹94.72","— स्थिर",""],["Sensex","82,615","▲ 0.8%","up"]];
 
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let saved=new Set(ST.get("sn-saved",[]));
+let myState=ST.get("sn-state","");if(!STATES.includes(myState))myState="";
+let slideT=0;
 let shown=6,fs=1,lastQ="";
 
 const $=s=>document.querySelector(s);
@@ -433,6 +514,14 @@ const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clea
 const row=a=>`<article class="row"><a href="${href(a)}" tabindex="-1" aria-hidden="true">${thumb(a)}</a><div><span class="tag">${esc(catName(a.cat))}</span><h3><a href="${href(a)}">${ttl(a)}</a></h3><div class="meta">${agoH(a.t)}</div></div></article>`;
 const card=a=>`<article class="card"><a href="${href(a)}">${thumb(a,1)}<div class="cb"><h3>${ttl(a)}</h3><div class="meta">${esc(a.author)} · ${agoH(a.t)}</div></div></a></article>`;
 const empty=(h,p)=>`<div class="empty"><b>${esc(h)}</b>${esc(p)}</div>`;
+const ad=k=>k==="in"?'<div class="ad ad-in" role="complementary" aria-label="विज्ञापन"><span>विज्ञापन की जगह · 300×250</span></div>'
+  :`<div class="ad ad-${k}" role="complementary" aria-label="विज्ञापन"><span class="m">विज्ञापन की जगह · ${k==="top"?"320×100":"300×250"}</span><span class="d">विज्ञापन की जगह · 728×90</span></div>`;
+const socBtns=()=>SOC.map(x=>`<button type="button" data-soc="${x[0]}" aria-label="${x[0]} पर सचेत न्यूज़">${x[1]}</button>`).join("");
+const topicStrip=cur=>`<nav class="chips2" aria-label="ट्रेंडिंग विषय"><span class="lbl">${FIRE}ट्रेंडिंग</span>${TOPICS.map(t=>`<a href="#topic-${t[0]}" class="${cur===t[0]?"on":""}">${esc(t[1])}</a>`).join("")}</nav>`;
+const stateStrip=()=>`<div class="chips2" role="group" aria-label="अपना राज्य चुनें"><span class="lbl">${PIN}राज्य चुनें</span>${STATES.map(id=>`<button type="button" data-st="${id}" aria-pressed="${myState===id}">${esc(catName(id))}</button>`).join("")}</div>`;
+const topicItems=t=>{const ks=t[2].map(k=>k.toLowerCase());return sorted().filter(a=>{const x=[a.title,a.sum,...a.body].join(" ").toLowerCase();return ks.some(k=>x.includes(k))})};
+const slider=sl=>`<div class="slider"><div class="slides" id="slides" aria-label="बड़ी ख़बरें">${sl.map((a,i)=>{const h=i?"h2":"h1";return `<a class="slide" href="${href(a)}">${thumb(a)}<div class="ov"><span class="tag">${a.breaking?"BREAKING":i?esc(catName(a.cat)):"बड़ी ख़बर"}</span><${h} class="ttl">${ttl(a)}</${h}><div class="meta">${esc(a.author)} · ${agoH(a.t)}</div></div></a>`}).join("")}</div>
+  <div class="dots" role="group" aria-label="स्लाइड चुनें">${sl.map((a,i)=>`<button type="button" data-i="${i}" aria-label="स्लाइड ${i+1}" aria-current="${i===0}"></button>`).join("")}</div></div>`;
 const sec=(h,link,inner)=>`<section><div class="sh"><h2>${h}</h2>${link||""}</div>${inner}</section>`;
 
 function setMeta(title,desc,ld){document.title=title;$("#metaDesc").content=desc;$("#ogTitle").content=title;$("#ogDesc").content=desc;$("#ldPage").textContent=JSON.stringify(ld||{})}
@@ -440,24 +529,33 @@ const SITE="https://www.sachetnews.example/";
 
 const V={
 home(){
-  const s=sorted(),lead=A.find(a=>a.featured)||s[0];
-  const top=s.filter(a=>a!==lead).slice(0,4),rest=s.filter(a=>a!==lead&&!top.includes(a));
+  const s=sorted();
+  const slides=[...new Set([A.find(a=>a.featured),...s.filter(a=>a.breaking),...s.filter(a=>a.trending)].filter(Boolean))].slice(0,4);
+  const top=s.filter(a=>!slides.includes(a)).slice(0,4),rest=s.filter(a=>!slides.includes(a)&&!top.includes(a));
+  const mine=myState?s.filter(a=>a.cat===myState).slice(0,4):[];
   setMeta("सचेत न्यूज़ – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़","देश-दुनिया की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़।",
     {"@context":"https://schema.org","@type":"ItemList","itemListElement":s.slice(0,10).map((a,i)=>({"@type":"ListItem","position":i+1,"url":SITE+a.cat+"/story/"+a.slug}))});
-  return `<section class="lead"><article class="hero"><a href="${href(lead)}">${thumb(lead,1)}<div class="hb"><span class="tag">बड़ी ख़बर</span><h1>${ttl(lead)}</h1><p>${esc(lead.sum)}</p><div class="meta">${esc(lead.author)} · ${agoH(lead.t)}</div></div></a></article>
+  return `${ad("top")}${topicStrip()}${stateStrip()}
+  <section class="lead">${slider(slides)}
    <aside class="box" aria-label="टॉप ख़बरें"><div class="sh" style="margin:12px 0 0"><h2>टॉप ख़बरें</h2></div>${top.map(row).join("")}</aside></section>
+  ${myState?sec(PIN+esc(catName(myState))+" की ख़बरें",`<a href="#cat-${myState}">और ख़बरें →</a>`,mine.length?`<div class="box">${mine.map(row).join("")}</div>`:empty("अभी इस राज्य की कोई ख़बर नहीं","जल्द ही नई ख़बरें जोड़ी जाएँगी।")):""}
   ${sec("आज के भाव","",`<div class="widgets">${RATES.map(r=>`<div class="wd"><small>${r[0]}</small><b>${r[1]}</b><i class="${r[3]}">${r[2]}</i></div>`).join("")}</div>`)}
+  ${ad("mid")}
   ${sec("वेब स्टोरी","",`<div class="hs">${s.slice(0,7).map(a=>{const[x,y]=col(a);return `<a class="story" href="${href(a)}" style="--a:${y};--b:${x}"><span>${esc(a.title)}</span></a>`}).join("")}</div>`)}
   <div class="cols">${sec("ताज़ा ख़बरें",'<a href="#latest">सभी देखें →</a>',`<div class="grid">${rest.slice(0,6).map(card).join("")}</div>`)}
   <div>${sec("ट्रेंडिंग","",`<div class="box"><ol class="trend">${s.filter(a=>a.trending).slice(0,5).map(a=>`<li><a href="${href(a)}">${esc(a.title)}</a></li>`).join("")}</ol></div>`)}
   ${sec("आज का राशिफल",'<a href="#story-aaj-ka-rashifal-horoscope-today">पढ़ें →</a>',`<div class="rashi">${RASHI.map(r=>`<a href="#story-aaj-ka-rashifal-horoscope-today"><span>${r[0]}</span>${r[1]}</a>`).join("")}</div>`)}
   <section class="signup"><h2>सुबह की ख़बरें, सीधे आपके इनबॉक्स में</h2><p>हर दिन सुबह 7 बजे टॉप 10 ख़बरें।</p><form id="nl"><label class="sr" for="email">ईमेल</label><input id="email" type="email" required placeholder="aapka@email.com" autocomplete="email"><button>सब्सक्राइब</button></form></section></div></div>
+  ${ad("mid")}
   ${CATS.slice(0,4).map(c=>{const it=s.filter(a=>a.cat===c[0]).slice(0,3);return it.length?sec(esc(c[1]),`<a href="#cat-${c[0]}">और ख़बरें →</a>`,`<div class="grid">${it.map(card).join("")}</div>`):""}).join("")}
   <p class="demo">डेमो सामग्री – प्रस्तुति के लिए नमूना ख़बरें और भाव।</p>`;
 },
 list(title,items,more){return sec(esc(title),"",items.length?`<div class="grid">${items.slice(0,more?shown:99).map(card).join("")}</div>${more&&items.length>shown?'<button class="more" id="moreBtn">और ख़बरें देखें</button>':""}`:empty("अभी इस सेक्शन में कोई ख़बर नहीं","जल्द ही नई ख़बरें जोड़ी जाएँगी।"))},
-cat(id){shown=6;const n=catName(id);setMeta(n+" News in Hindi: "+n+" की ताज़ा ख़बरें – सचेत न्यूज़",n+" से जुड़ी ताज़ा हिंदी ख़बरें।",{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"होम","item":SITE},{"@type":"ListItem","position":2,"name":n,"item":SITE+id}]});$("#canon").href=SITE+id;return V.list(n+" की ख़बरें",sorted().filter(a=>a.cat===id),1)},
-latest(){setMeta("Latest News in Hindi: ताज़ा ख़बरें – सचेत न्यूज़","ताज़ा हिंदी ख़बरें।");return V.list("ताज़ा ख़बरें",sorted(),1)},
+cat(id){shown=6;const n=catName(id);setMeta(n+" News in Hindi: "+n+" की ताज़ा ख़बरें – सचेत न्यूज़",n+" से जुड़ी ताज़ा हिंदी ख़बरें।",{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"होम","item":SITE},{"@type":"ListItem","position":2,"name":n,"item":SITE+id}]});$("#canon").href=SITE+id;return ad("top")+V.list(n+" की ख़बरें",sorted().filter(a=>a.cat===id),1)},
+latest(){setMeta("Latest News in Hindi: ताज़ा ख़बरें – सचेत न्यूज़","ताज़ा हिंदी ख़बरें।");return ad("top")+V.list("ताज़ा ख़बरें",sorted(),1)},
+topic(id){const t=TOPICS.find(x=>x[0]===id);if(!t)return empty("विषय नहीं मिला","");
+  setMeta(t[1]+" News in Hindi: "+t[1]+" से जुड़ी ताज़ा ख़बरें – सचेत न्यूज़",t[1]+" से जुड़ी हर ताज़ा ख़बर।");$("#canon").href=SITE+"topic/"+id;
+  return ad("top")+topicStrip(id)+V.list(t[1]+" की ख़बरें",topicItems(t))},
 saved(){setMeta("सेव की गई ख़बरें – सचेत न्यूज़","सेव की गई ख़बरें");const it=sorted().filter(a=>saved.has(a.slug));return it.length?V.list("सेव की गई ख़बरें",it):sec("सेव की गई ख़बरें","",empty("अभी कुछ सेव नहीं है","किसी भी ख़बर पर बुकमार्क दबाकर बाद में पढ़ें।"))},
 search(q){const k=q.trim().toLowerCase();setMeta("खोज: "+q+" – सचेत न्यूज़","खोज परिणाम");
   const it=sorted().filter(a=>[a.title,a.sum,a.slug.replace(/-/g," "),catName(a.cat),a.cat,...a.body].join(" ").toLowerCase().includes(k));
@@ -487,7 +585,7 @@ story(slug){
    <button id="shareBtn" aria-label="शेयर करें"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div>
   ${thumb(a)}<p class="cap">प्रतीकात्मक तस्वीर · फ़ोटो: सचेत न्यूज़</p>
   <div class="keys"><b>मुख्य बातें</b><ul>${a.body.map(p=>`<li>${esc(p.split("।")[0])}</li>`).join("")}</ul></div>
-  <div class="body" id="body" style="--fs:${fs}">${a.body.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+  <div class="body" id="body" style="--fs:${fs}">${a.body.map((p,i)=>`<p>${esc(p)}</p>${i===1?ad("in"):""}`).join("")}</div>
   <p class="note fix">ख़बर में कोई ग़लती दिखी? <a class="link" href="#page-correction-policy">हमें बताएँ</a></p>
   ${sec("ये भी पढ़ें","",`<div class="box">${rel.map(row).join("")}</div>`)}</article>`;
 }};
@@ -503,13 +601,23 @@ function route(){
   if(h.startsWith("story-"))html=V.story(h.slice(6));
   else if(h.startsWith("cat-"))html=V.cat(h.slice(4));
   else if(h.startsWith("page-"))html=V.page(h.slice(5));
+  else if(h.startsWith("topic-"))html=V.topic(h.slice(6));
   else if(h==="search")html=V.search(lastQ);
-  else if(V[h]&&h!=="list"&&h!=="page")html=V[h]();
+  else if(V[h]&&!["list","page","topic","cat","story","search"].includes(h))html=V[h]();
   else{html=V.home();r="home"}
   $("#app").innerHTML=html;chrome(r);bind();$("#prog").style.width="0";
 }
 function rerender(keep){const y=scrollY;route();if(keep)scrollTo(0,y)}
 function bind(){
+  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const id=b.dataset.st;myState=myState===id?"":id;ST.set("sn-state",myState);rerender(1);toast(myState?catName(myState)+" की ख़बरें अब होम पर सबसे ऊपर":"राज्य हटाया गया")});
+  clearInterval(slideT);
+  const sl=$("#slides");if(sl){const dots=[...document.querySelectorAll(".dots button")];let cur=0,hold=false;
+    const go=i=>sl.scrollTo({left:i*sl.clientWidth,behavior:"smooth"});
+    dots.forEach(d=>d.onclick=()=>go(+d.dataset.i));
+    sl.addEventListener("scroll",()=>{const i=Math.round(sl.scrollLeft/sl.clientWidth);if(i!==cur){cur=i;dots.forEach((d,j)=>d.setAttribute("aria-current",j===i))}},{passive:true});
+    ["mouseenter","touchstart","focusin"].forEach(e=>sl.addEventListener(e,()=>hold=true,{passive:true}));
+    ["mouseleave","touchend","focusout"].forEach(e=>sl.addEventListener(e,()=>hold=false));
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)slideT=setInterval(()=>{if(!hold&&!document.hidden)go((cur+1)%dots.length)},5000)}
   const nl=$("#nl");if(nl)nl.onsubmit=e=>{e.preventDefault();toast("सब्सक्राइब हो गया! (डेमो)");nl.reset()};
   const mb=$("#moreBtn");if(mb)mb.onclick=()=>{shown+=6;rerender(1)};
   const sb=$("#saveBtn");if(sb)sb.onclick=()=>{const s=location.hash.slice(7);if(saved.has(s)){saved.delete(s);toast("सेव से हटाया गया")}else{saved.add(s);toast("बाद में पढ़ने के लिए सेव हुआ")}ST.set("sn-saved",[...saved]);rerender(1)};
@@ -522,7 +630,28 @@ function bind(){
  tk.innerHTML=br+br;tk.style.animationDuration=Math.max(15,tk.scrollWidth/2/60)+"s";
  const w=$(".ticker");w.addEventListener("touchstart",()=>w.classList.add("paused"),{passive:true});
  w.addEventListener("touchend",()=>w.classList.remove("paused"));w.addEventListener("touchcancel",()=>w.classList.remove("paused"))}
-$("#today").textContent=new Date().toLocaleDateString("hi-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+// date + time (IST) in the top bar
+const clock=()=>{const d=new Date();$("#today").textContent=d.toLocaleDateString("hi-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"})+" | "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Kolkata"})+" IST"};
+clock();setInterval(clock,15000);
+// ☰ menu drawer
+const lk=(h,t)=>`<a href="#${h}">${esc(t)}</a>`;
+$("#dbody").innerHTML=`<a class="dl" href="#home">होम</a><a class="dl" href="#latest">ताज़ा ख़बरें</a>
+ <details open><summary>राज्य</summary>${STATES.map(id=>lk("cat-"+id,catName(id))).join("")}</details>
+ <details><summary>देश-दुनिया</summary>${lk("cat-india","देश")}${lk("cat-world","अंतरराष्ट्रीय")}</details>
+ <details><summary>और सेक्शन</summary>${["politics","sports","entertainment","business","crime"].map(id=>lk("cat-"+id,catName(id))).join("")}</details>
+ <details><summary>ट्रेंडिंग विषय</summary>${TOPICS.map(t=>lk("topic-"+t[0],t[1])).join("")}</details>
+ <details><summary>जानकारी</summary>${PAGES.map(p=>lk("page-"+p[0],p[1])).join("")}</details>
+ <a class="dl" href="#saved">सेव की गई ख़बरें</a>
+ <p class="dlbl">हमें फ़ॉलो करें</p><div class="soc">${socBtns()}</div>`;
+const drawer=$("#drawer"),openMBtn=$("#openM");
+const openM=()=>{drawer.classList.add("open");openMBtn.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";$("#closeM").focus()};
+const closeM=()=>{if(!drawer.classList.contains("open"))return;drawer.classList.remove("open");openMBtn.setAttribute("aria-expanded","false");document.body.style.overflow="";openMBtn.focus()};
+openMBtn.onclick=openM;$("#closeM").onclick=closeM;
+drawer.addEventListener("click",e=>{if(e.target===drawer||e.target.closest("a[href^='#']"))closeM()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+// social buttons (demo: real links once accounts exist)
+$("#fsoc").innerHTML=socBtns();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-soc]");if(b)toast(b.dataset.soc+" लिंक जल्द जुड़ेगा (डेमो)")});
 $("#fcats").innerHTML=CATS.map(c=>`<a href="#cat-${c[0]}">${c[1]}</a>`).join("");
 $("#enEd").onclick=()=>toast("English संस्करण जल्द आ रहा है");
 const sheet=$("#sheet");
