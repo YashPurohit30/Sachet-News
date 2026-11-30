@@ -125,11 +125,11 @@ section{margin-top:22px}
 .trend li:last-child{border:0}
 .trend li::before{content:counter(t,decimal-leading-zero);font-weight:800;font-size:22px;color:var(--red);min-width:32px;line-height:1}
 .trend a{font-weight:600;font-size:15px;line-height:1.4}
-.signup{background:var(--ink);color:var(--card);border-radius:var(--r);padding:20px}
+.signup{background:var(--ink);color:var(--card);border-radius:var(--r);padding:14px}
 .signup p{opacity:.8;font-size:14px;margin:4px 0 12px}
 .signup form{display:flex;gap:8px}
 .signup input{flex:1;padding:12px 14px;border-radius:10px;border:0;font-size:16px;background:var(--card);color:var(--ink)}
-.signup button{background:var(--red);color:#fff;font-weight:700;padding:0 16px;border-radius:10px}
+.signup button{background:var(--red);color:#fff;font-weight:700;padding:0 16px;border-radius:10px;min-height:46px}
 
 /* article */
 .art{max-width:760px;margin:0 auto}
@@ -305,10 +305,10 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
     <p class="tagline">सच के साथ, हर पल सचेत</p>
     <div class="soc" id="fsoc" aria-label="सोशल मीडिया"></div>
     <nav aria-label="फ़ुटर" id="fcats"></nav>
-    <nav aria-label="जानकारी">
-      <a href="#page-about">हमारे बारे में</a><a href="#page-contact">संपर्क करें</a><a href="#page-editorial-policy">संपादकीय नीति</a><a href="#page-privacy-policy">प्राइवेसी पॉलिसी</a><a href="#page-terms">नियम एवं शर्तें</a><a href="#page-disclaimer">अस्वीकरण</a><a href="#page-grievance">शिकायत निवारण</a><a href="#page-correction-policy">सुधार नीति</a>
+    <nav aria-label="Information" lang="en">
+      <a href="#page-about">About Us</a><a href="#page-contact">Contact Us</a><a href="#page-editorial-policy">Editorial Policy</a><a href="#page-privacy-policy">Privacy Policy</a><a href="#page-terms">Terms &amp; Conditions</a><a href="#page-disclaimer">Disclaimer</a><a href="#page-grievance">Grievance Redressal</a><a href="#page-correction-policy">Correction Policy</a>
     </nav>
-    <small>© 2026 सचेत न्यूज़। सर्वाधिकार सुरक्षित।</small>
+    <small lang="en">© 2026 Sachet News. All rights reserved.</small>
   </div>
 </footer>
 
@@ -539,7 +539,7 @@ home(){
   <div class="cols">${sec("ताज़ा ख़बरें",'<a href="#latest">सभी देखें →</a>',`<div class="grid">${rest.slice(0,6).map(card).join("")}</div>`)}
   <div>${sec("ट्रेंडिंग","",`<div class="box"><ol class="trend">${s.filter(a=>a.trending).slice(0,5).map(a=>`<li><a href="${href(a)}">${esc(a.title)}</a></li>`).join("")}</ol></div>`)}
   ${sec("आज का राशिफल",'<a href="#story-aaj-ka-rashifal-horoscope-today">पढ़ें →</a>',`<div class="rashi">${RASHI.map(r=>`<a href="#story-aaj-ka-rashifal-horoscope-today"><span>${r[0]}</span>${r[1]}</a>`).join("")}</div>`)}
-  <section class="signup"><h2>सुबह की ख़बरें, सीधे आपके इनबॉक्स में</h2><p>हर दिन सुबह 7 बजे टॉप 10 ख़बरें।</p><form id="nl"><label class="sr" for="email">ईमेल</label><input id="email" type="email" required placeholder="aapka@email.com" autocomplete="email"><button>सब्सक्राइब</button></form></section></div></div>
+  <section class="signup" aria-label="न्यूज़लेटर"><form id="nl"><label class="sr" for="email">ईमेल</label><input id="email" type="email" required placeholder="aapka@email.com" autocomplete="email"><button>सब्सक्राइब</button></form></section></div></div>
   ${ad("mid")}
   ${CATS.slice(0,4).map(c=>{const it=s.filter(a=>a.cat===c[0]).slice(0,3);return it.length?sec(esc(c[1]),`<a href="#cat-${c[0]}">और ख़बरें →</a>`,`<div class="grid">${it.map(card).join("")}</div>`):""}).join("")}
   <p class="demo">डेमो सामग्री – प्रस्तुति के लिए नमूना ख़बरें और भाव।</p>`;
