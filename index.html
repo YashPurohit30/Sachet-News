@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>सचेत न्यूज़ – हिंदी न्यूज़</title>
-<meta name="description" id="metaDesc" content="सचेत न्यूज़ पर पढ़ें देश-दुनिया की ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़, राजनीति, बिजनेस, खेल, मनोरंजन, टेक्नोलॉजी और लाइव टीवी।">
+<meta name="description" id="metaDesc" content="सचेत न्यूज़ पर पढ़ें देश-दुनिया की ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़, राजनीति, बिजनेस, खेल, मनोरंजन, और टेक्नोलॉजी।">
 <meta name="keywords" content="हिंदी न्यूज़, ताज़ा ख़बरें, ब्रेकिंग न्यूज़, Hindi News, Latest News in Hindi, aaj ki taza khabar">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#c8102e">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="सचेत न्यूज़">
 <meta property="og:title" id="ogTitle" content="सचेत न्यूज़ – ताज़ा हिंदी ख़बरें">
-<meta property="og:description" id="ogDesc" content="देश-दुनिया की ताज़ा हिंदी ख़बरें और लाइव टीवी।">
+<meta property="og:description" id="ogDesc" content="देश-दुनिया की ताज़ा हिंदी ख़बरें।">
 <meta property="og:locale" content="hi_IN">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,6 @@ button{background:none;border:0;cursor:pointer}
 .lang{display:flex;background:var(--chip);border-radius:999px;padding:3px;font-size:13px;font-weight:700}
 .lang button{padding:7px 11px;border-radius:999px;min-height:34px}
 .lang button[aria-pressed=true]{background:var(--red);color:#fff}
-.lp{display:none;align-items:center;gap:6px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px}
 .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.25}}
 .cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px;max-width:1180px;margin:0 auto}
@@ -104,6 +103,7 @@ section{margin-top:22px}
 .box{padding:4px 14px}
 .row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
+.row>a{flex:none}
 .row .thumb{flex:none;width:104px;aspect-ratio:4/3;border-radius:10px}
 .row h3{font-size:15px;line-height:1.35;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
@@ -111,20 +111,6 @@ section{margin-top:22px}
 .cb{padding:12px 14px 14px}
 .card h3{font-size:16px;line-height:1.35;font-weight:700;margin-top:4px}
 .more{display:block;width:100%;margin-top:14px;padding:13px;border-radius:12px;background:var(--chip);font-weight:700}
-
-/* live */
-.live{background:#0d0f13;color:#fff;border-radius:var(--r);overflow:hidden}
-.player{aspect-ratio:16/9;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#2b0a12,#c8102e 60%,#ff6b3d);overflow:hidden}
-.player.on{background:linear-gradient(120deg,#101a3a,#1f3b8a,#c8102e,#101a3a);background-size:300% 300%;animation:pan 8s ease infinite}
-@keyframes pan{50%{background-position:100% 50%}}
-.player .badge{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:var(--red);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:800}
-.player .lower{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);padding:8px 12px;font-size:13px;display:none}
-.player.on .lower{display:block}
-.play{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-.lb{padding:12px 16px 16px}.lb p{color:#b9bec7;font-size:14px;margin-top:4px}
-.sched{display:grid;gap:0;margin-top:10px}
-.sched div{display:flex;gap:14px;padding:9px 0;border-top:1px solid #262a31;font-size:14px}
-.sched b{min-width:62px;white-space:nowrap;color:#ff8a9b}
 
 /* stories */
 .hs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
@@ -192,14 +178,14 @@ footer small{color:var(--ink3);font-size:13px}
 
 @media (min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1024px){
-  body{padding-bottom:0}.bottom{display:none}.lp{display:flex}
+  body{padding-bottom:0}.bottom{display:none}
   .toast{bottom:24px}
   .lead{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
   .story{width:160px}
 }
-@media (prefers-reduced-motion:reduce){.track{animation:none}.player.on,.dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}.dot{animation:none}}
 </style>
 <style>
 body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height:1.65}
@@ -239,7 +225,6 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
   <div class="wrap bar">
     <a href="#home" class="logo" aria-label="सचेत न्यूज़ होम"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
     <div class="sp"></div>
-    <a href="#live" class="lp"><span class="dot"></span><span>लाइव टीवी</span></a>
     <button class="ib" id="openS" aria-label="खोजें">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     </button>
@@ -264,7 +249,6 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
 
 <nav class="bottom" id="bottom" aria-label="ऐप नेविगेशन">
   <a href="#home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>होम</span></a>
-  <a href="#live" data-r="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="m10 9 5 2.5-5 2.5z" fill="currentColor"/></svg><span>लाइव टीवी</span></a>
   <a href="#latest" data-r="latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>ताज़ा</span></a>
   <a href="#saved" data-r="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>सेव्ड</span></a>
   <a href="#search" data-r="search" id="bSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>खोजें</span></a>
@@ -344,7 +328,6 @@ const A=[
 
 const RASHI=[["♈","मेष"],["♉","वृषभ"],["♊","मिथुन"],["♋","कर्क"],["♌","सिंह"],["♍","कन्या"],["♎","तुला"],["♏","वृश्चिक"],["♐","धनु"],["♑","मकर"],["♒","कुंभ"],["♓","मीन"]];
 const RATES=[["सोना (10 ग्राम, 24K)","₹78,450","▼ ₹320","dn"],["चाँदी (1 किलो)","₹92,100","▼ ₹540","dn"],["पेट्रोल (दिल्ली)","₹94.72","— स्थिर",""],["Sensex","82,615","▲ 0.8%","up"]];
-const SCHED=[["13:00","दोपहर बुलेटिन"],["15:00","बाज़ार की बात"],["18:00","देश की बात – बहस"],["21:00","प्राइम टाइम"]];
 
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let saved=new Set(ST.get("sn-saved",[]));
@@ -365,10 +348,6 @@ const row=a=>`<article class="row"><a href="${href(a)}" tabindex="-1" aria-hidde
 const card=a=>`<article class="card"><a href="${href(a)}">${thumb(a,1)}<div class="cb"><h3>${ttl(a)}</h3><div class="meta">${esc(a.author)} · ${agoH(a.t)}</div></div></a></article>`;
 const empty=(h,p)=>`<div class="empty"><b>${esc(h)}</b>${esc(p)}</div>`;
 const sec=(h,link,inner)=>`<section><div class="sh"><h2>${h}</h2>${link||""}</div>${inner}</section>`;
-const liveBlock=()=>`<div class="live"><div class="player" id="player"><span class="badge"><span class="dot"></span> LIVE</span>
- <button class="play" id="playBtn" aria-label="लाइव स्ट्रीम चलाएँ"><svg width="26" height="26" viewBox="0 0 24 24" fill="#c8102e"><path d="M8 5v14l11-7z"/></svg></button>
- <div class="lower">● ${esc((sorted().find(a=>a.breaking)||A[0]).title)}</div></div>
- <div class="lb"><h3><span lang="en">Sachet News</span> 24×7 – लाइव टीवी</h3><p>यहाँ अपना YouTube Live या HLS स्ट्रीम जोड़ें।</p></div></div>`;
 
 function setMeta(title,desc,ld){document.title=title;$("#metaDesc").content=desc;$("#ogTitle").content=title;$("#ogDesc").content=desc;$("#ldPage").textContent=JSON.stringify(ld||{})}
 const SITE="https://www.sachetnews.example/";
@@ -377,12 +356,11 @@ const V={
 home(){
   const s=sorted(),lead=A.find(a=>a.featured)||s[0];
   const top=s.filter(a=>a!==lead).slice(0,4),rest=s.filter(a=>a!==lead&&!top.includes(a));
-  setMeta("सचेत न्यूज़ – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़, लाइव टीवी","देश-दुनिया की ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़ और लाइव टीवी।",
+  setMeta("सचेत न्यूज़ – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़","देश-दुनिया की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़।",
     {"@context":"https://schema.org","@type":"ItemList","itemListElement":s.slice(0,10).map((a,i)=>({"@type":"ListItem","position":i+1,"url":SITE+a.cat+"/story/"+a.slug}))});
   return `<section class="lead"><article class="hero"><a href="${href(lead)}">${thumb(lead,1)}<div class="hb"><span class="tag">बड़ी ख़बर</span><h1>${ttl(lead)}</h1><p>${esc(lead.sum)}</p><div class="meta">${esc(lead.author)} · ${agoH(lead.t)}</div></div></a></article>
    <aside class="box" aria-label="टॉप ख़बरें"><div class="sh" style="margin:12px 0 0"><h2>टॉप ख़बरें</h2></div>${top.map(row).join("")}</aside></section>
   ${sec("आज के भाव","",`<div class="widgets">${RATES.map(r=>`<div class="wd"><small>${r[0]}</small><b>${r[1]}</b><i class="${r[3]}">${r[2]}</i></div>`).join("")}</div>`)}
-  ${sec("लाइव टीवी",'<a href="#live">सभी देखें →</a>',liveBlock())}
   ${sec("वेब स्टोरी","",`<div class="hs">${s.slice(0,7).map(a=>{const[x,y]=col(a);return `<a class="story" href="${href(a)}" style="--a:${y};--b:${x}"><span>${esc(a.title)}</span></a>`}).join("")}</div>`)}
   <div class="cols">${sec("ताज़ा ख़बरें",'<a href="#latest">सभी देखें →</a>',`<div class="grid">${rest.slice(0,6).map(card).join("")}</div>`)}
   <div>${sec("ट्रेंडिंग","",`<div class="box"><ol class="trend">${s.filter(a=>a.trending).slice(0,5).map(a=>`<li><a href="${href(a)}">${esc(a.title)}</a></li>`).join("")}</ol></div>`)}
@@ -398,8 +376,6 @@ saved(){setMeta("सेव की गई ख़बरें – सचेत न
 search(q){const k=q.trim().toLowerCase();setMeta("खोज: "+q+" – सचेत न्यूज़","खोज परिणाम");
   const it=sorted().filter(a=>[a.title,a.sum,a.slug.replace(/-/g," "),catName(a.cat),a.cat,...a.body].join(" ").toLowerCase().includes(k));
   return sec(`खोज परिणाम: “${esc(q)}”`,"",it.length?`<div class="grid">${it.map(card).join("")}</div>`:empty("कोई ख़बर नहीं मिली","कोई और शब्द आज़माएँ – हिंदी या English दोनों में खोज सकते हैं।"))},
-live(){setMeta("Live TV: सचेत न्यूज़ 24×7 हिंदी न्यूज़ लाइव","सचेत न्यूज़ टीवी पर देखें ताज़ा ख़बरें लाइव।",{"@context":"https://schema.org","@type":"VideoObject","name":"सचेत न्यूज़ 24×7 लाइव टीवी","description":"हिंदी न्यूज़ लाइव","thumbnailUrl":SITE+"live.jpg","uploadDate":"2026-01-01","publication":{"@type":"BroadcastEvent","isLiveBroadcast":true,"startDate":"2026-01-01T00:00:00+05:30"}});
-  return sec("लाइव टीवी","",liveBlock()+`<div class="live" style="margin-top:12px"><div class="lb"><h3>आज का शेड्यूल</h3><div class="sched">${SCHED.map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join("")}</div></div></div>`)+sec("ताज़ा ख़बरें","",`<div class="box">${sorted().slice(0,5).map(row).join("")}</div>`)},
 about(){setMeta("हमारे बारे में – सचेत न्यूज़","सचेत न्यूज़ के बारे में");return `<section class="art"><div class="sh"><h2>सचेत न्यूज़ के बारे में</h2></div><div class="panel"><p>सचेत न्यूज़ एक 24×7 हिंदी न्यूज़ चैनल है जो देश-दुनिया की ख़बरें देता है। यह वेबसाइट का वर्किंग डेमो है।</p><p class="note">संपर्क, संपादकीय नीति, प्राइवेसी पॉलिसी और शिकायत अधिकारी की जानकारी यहाँ आएगी।</p></div></section>`},
 story(slug){
   const a=A.find(x=>x.slug===slug);if(!a)return empty("ख़बर नहीं मिली","");
@@ -442,7 +418,6 @@ function route(){
 function rerender(keep){const y=scrollY;route();if(keep)scrollTo(0,y)}
 function bind(){
   const nl=$("#nl");if(nl)nl.onsubmit=e=>{e.preventDefault();toast("सब्सक्राइब हो गया! (डेमो)");nl.reset()};
-  const pb=$("#playBtn");if(pb)pb.onclick=()=>{const on=$("#player").classList.toggle("on");pb.innerHTML=on?'<svg width="24" height="24" viewBox="0 0 24 24" fill="#c8102e"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg width="26" height="26" viewBox="0 0 24 24" fill="#c8102e"><path d="M8 5v14l11-7z"/></svg>';pb.setAttribute("aria-label",on?"रोकें":"लाइव स्ट्रीम चलाएँ")};
   const mb=$("#moreBtn");if(mb)mb.onclick=()=>{shown+=6;rerender(1)};
   const sb=$("#saveBtn");if(sb)sb.onclick=()=>{const s=location.hash.slice(7);if(saved.has(s)){saved.delete(s);toast("सेव से हटाया गया")}else{saved.add(s);toast("बाद में पढ़ने के लिए सेव हुआ")}ST.set("sn-saved",[...saved]);rerender(1)};
   const sh=$("#shareBtn");if(sh)sh.onclick=async()=>{const a=A.find(x=>x.slug===location.hash.slice(7));const url=SITE+a.cat+"/story/"+a.slug;try{await navigator.clipboard.writeText(a.title+" "+url);toast("लिंक कॉपी हुआ – WhatsApp पर शेयर करें")}catch(e){toast(url)}};
@@ -466,7 +441,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")sheet.classList.remo
 $("#sForm").onsubmit=e=>{e.preventDefault();lastQ=$("#sInput").value.trim();if(!lastQ)return;sheet.classList.remove("open");if(location.hash==="#search")route();else location.hash="search";scrollTo(0,0)};
 addEventListener("hashchange",()=>{if(location.hash==="#search"&&!lastQ){location.hash="home";return}route();scrollTo(0,0)});
 addEventListener("scroll",()=>{const b=$("#body");if(!b)return;const r=b.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight*.6)));$("#prog").style.width=(p*100)+"%"},{passive:true});
-// every minute refresh only the "X मिनट पहले" labels – no full re-render, so Live TV keeps playing
+// every minute refresh only the "X मिनट पहले" labels – no full re-render (keeps scroll and ticker smooth)
 setInterval(()=>document.querySelectorAll(".ago").forEach(e=>e.textContent=ago(+e.dataset.t)),60000);
 route();
 }
