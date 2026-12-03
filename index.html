@@ -7,8 +7,8 @@
 <meta name="description" id="metaDesc" content="सचेत न्यूज़ पर पढ़ें देश-दुनिया की ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़, राजनीति, बिजनेस, खेल, मनोरंजन, और टेक्नोलॉजी।">
 <meta name="keywords" content="हिंदी न्यूज़, ताज़ा ख़बरें, ब्रेकिंग न्यूज़, Hindi News, Latest News in Hindi, aaj ki taza khabar">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#c8102e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23c8102e%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2248%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2240%22%20fill%3D%22%23fff%22%3E%E0%A4%B8%3C/text%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2213%22%20r%3D%225%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b2559">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%230b2559'/%3E%3Ctext%20x='32'%20y='48'%20text-anchor='middle'%20font-family='Arial%2Csans-serif'%20font-weight='900'%20font-size='42'%20fill='%23fff'%3ES%3C/text%3E%3Cpath%20d='M47%207l10%2017H37z'%20fill='%23c8102e'/%3E%3C/svg%3E">
 <link rel="canonical" id="canon" href="https://www.sachetnews.example/">
 <link rel="alternate" hreflang="hi-IN" href="https://www.sachetnews.example/">
 <link rel="alternate" hreflang="x-default" href="https://www.sachetnews.example/">
@@ -283,6 +283,45 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
   .ad-top .m,.ad-mid .m{display:none}.ad-top .d,.ad-mid .d{display:inline}
 }
 @media (prefers-reduced-motion:reduce){.drawer,.dpanel,.dots button::before{transition:none}}
+
+/* navy + red theme, logo option 3 (client 2026-12-03) */
+:root{--navy:#0b2559;--navy-ink:light-dark(#0b2559,#e6ecff)}
+.navy{background:var(--navy);color:#fff}
+.navy .bar{height:64px}
+.navy .ib:hover{background:rgba(255,255,255,.14)}
+.top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
+.logo>.wm{padding-top:0}
+.wm{display:inline-flex;flex-direction:column;align-items:stretch;font:800 26px/1 Inter,sans-serif;color:currentColor}
+.wm1{display:block;white-space:nowrap;letter-spacing:.5px}
+.wa{width:.82em;height:.73em;fill:currentColor;margin:0 .03em}
+.wa .wi{fill:var(--red)}
+.wm2{display:flex;align-items:center;gap:6px;margin-top:5px;color:var(--red);font:800 11px/1 Inter,sans-serif;letter-spacing:.42em}
+.wm2 i{flex:1;height:2px;background:var(--red);min-width:6px}
+.dhead .logo{color:var(--navy-ink)}
+.cats{padding:8px 14px}
+.cats a{background:none;color:var(--navy-ink);position:relative;padding:8px 13px;font-weight:700}
+.cats a:not(:last-child)::after{content:"";position:absolute;right:-3px;top:28%;height:44%;width:1px;background:var(--line)}
+.cats a.on{background:var(--red);color:#fff}
+.cats a.on::after{display:none}
+.sh h2{background:var(--navy);color:#fff;padding:5px 14px 5px 12px;position:relative;margin-right:14px;font-size:19px;line-height:1.35}
+.sh h2::before{display:none}
+.sh h2::after{content:"";position:absolute;right:-13px;top:0;bottom:0;width:9px;background:var(--red);transform:skewX(-22deg)}
+.sh h2 svg{color:#fff}
+.signup{background:var(--navy);color:#fff}
+footer{background:var(--navy);color:#dbe3f5;border-top:0}
+footer .logo{color:#fff}
+footer a:hover{color:#fff;text-decoration:underline}
+footer small,footer .tagline{color:#9fb0d6}
+footer .soc button{background:rgba(255,255,255,.12);color:#fff}
+/* home category blocks: big photo + 2 plain rows + red "और देखें" button */
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 22px}
+.cbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 18px}
+.big{display:block;padding-bottom:12px}
+.big .thumb{aspect-ratio:16/10}
+.big h3{font-size:19px;line-height:1.4;font-weight:800;margin-top:10px}
+.cbox .row{border-bottom:0;border-top:1px solid var(--line)}
+.pill{display:block;width:max-content;max-width:100%;margin:14px auto 0;padding:13px 30px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;text-align:center}
+@media (min-width:900px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -290,16 +329,17 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
 <div class="datebar"><div class="wrap"><span><span id="today"></span></span>
   <nav class="ed" aria-label="भाषा संस्करण"><a class="on" href="#home" lang="hi">हिन्दी</a><button type="button" id="enEd" lang="en">English</button></nav></div></div>
 <header class="top">
-  <div class="wrap bar">
+  <div class="navy"><div class="wrap bar">
     <button class="ib" id="openM" aria-label="मेन्यू खोलें" aria-expanded="false" aria-controls="drawer">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
-    <a href="#home" class="logo" aria-label="सचेत न्यूज़ होम"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
+    <div class="sp"></div>
+    <a href="#home" class="logo" aria-label="सचेत न्यूज़ होम"><span class="wm" lang="en"><span class="wm1">S<svg class="wa" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 100 L38 0 H62 L100 100 H74 L66 76 H34 L26 100Z"/><path class="wi" d="M50 26 L60 58 H40Z"/></svg>CHET</span><span class="wm2"><i></i>NEWS<i></i></span></span></a>
     <div class="sp"></div>
     <button class="ib" id="openS" aria-label="खोजें">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     </button>
-  </div>
+  </div></div>
   <nav class="cats" id="cats" aria-label="सेक्शन"></nav>
   <div class="ticker" aria-label="Breaking News"><strong lang="en">● BREAKING NEWS</strong><div class="tick-win"><div class="track" id="ticker"></div></div></div>
 </header>
@@ -308,7 +348,7 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
 
 <footer>
   <div class="wrap">
-    <a href="#home" class="logo"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
+    <a href="#home" class="logo"><span class="wm" lang="en"><span class="wm1">S<svg class="wa" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 100 L38 0 H62 L100 100 H74 L66 76 H34 L26 100Z"/><path class="wi" d="M50 26 L60 58 H40Z"/></svg>CHET</span><span class="wm2"><i></i>NEWS<i></i></span></span></a>
     <p class="tagline">सच के साथ, हर पल सचेत</p>
     <div class="soc" id="fsoc" aria-label="सोशल मीडिया"></div>
     <nav aria-label="फ़ुटर" id="fcats"></nav>
@@ -335,7 +375,7 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
 </div>
 <div class="drawer" id="drawer">
   <nav class="dpanel" aria-label="पूरा मेन्यू">
-    <div class="dhead"><a href="#home" class="logo"><span class="mark">स</span><span lang="en">Sachet <b>News</b></span></a>
+    <div class="dhead"><a href="#home" class="logo"><span class="wm" lang="en"><span class="wm1">S<svg class="wa" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 100 L38 0 H62 L100 100 H74 L66 76 H34 L26 100Z"/><path class="wi" d="M50 26 L60 58 H40Z"/></svg>CHET</span><span class="wm2"><i></i>NEWS<i></i></span></span></a>
       <button type="button" class="ib" id="closeM" aria-label="मेन्यू बंद करें">✕</button></div>
     <div id="dbody"></div>
   </nav>
@@ -476,7 +516,43 @@ const A=[
 ["train-lost-luggage-how-to-file-complaint","utility",230,8,"","यूटिलिटी डेस्क",
  "ट्रेन में सामान छूट गया? ऐसे दर्ज करें शिकायत और पाएँ मदद",
  "समय रहते रेलवे को सूचना देने से सामान मिलने की संभावना बढ़ जाती है।",
- "ट्रेन में सामान छूट जाए तो तुरंत रेलवे हेल्पलाइन या स्टेशन के आरपीएफ़ को सूचना दें।|शिकायत करते समय टिकट या PNR, कोच नंबर और सामान की पहचान बताएँ।|समय रहते सूचना देने से सामान मिलने की संभावना बढ़ जाती है।"]
+ "ट्रेन में सामान छूट जाए तो तुरंत रेलवे हेल्पलाइन या स्टेशन के आरपीएफ़ को सूचना दें।|शिकायत करते समय टिकट या PNR, कोच नंबर और सामान की पहचान बताएँ।|समय रहते सूचना देने से सामान मिलने की संभावना बढ़ जाती है।"],
+["un-winter-humanitarian-appeal-more-aid","world",300,4,"","विदेश डेस्क",
+ "संयुक्त राष्ट्र की अपील: सर्दियों में राहत सामग्री के लिए और मदद की ज़रूरत",
+ "संगठनों का कहना है कि ठंड में विस्थापित परिवारों को कंबल और भोजन की सबसे ज़्यादा ज़रूरत है।",
+ "संयुक्त राष्ट्र ने सर्दियों के लिए राहत सामग्री जुटाने की अपील की है।|संगठनों का कहना है कि विस्थापित परिवारों को कंबल, भोजन और दवाओं की सबसे ज़्यादा ज़रूरत है।|अपील में सभी देशों से मदद बढ़ाने को कहा गया है।"],
+["europe-heavy-snow-flights-disrupted","world",340,2,"","विदेश डेस्क",
+ "यूरोप में भारी बर्फ़बारी से उड़ानें प्रभावित, कई हवाई अड्डों पर यात्री फँसे",
+ "एयरलाइनों ने यात्रियों से रवाना होने से पहले उड़ान की स्थिति जाँचने को कहा है।",
+ "यूरोप के कई हिस्सों में भारी बर्फ़बारी से उड़ानें प्रभावित हुई हैं।|कई हवाई अड्डों पर यात्री इंतज़ार करते दिखे।|एयरलाइनों ने यात्रियों से रवाना होने से पहले उड़ान की ताज़ा स्थिति जाँचने की सलाह दी है।"],
+["all-party-meeting-before-session-agenda","politics",75,3,"","पॉलिटिकल ब्यूरो",
+ "सत्र से पहले सर्वदलीय बैठक, सरकार ने विपक्ष से सहयोग की अपील की",
+ "बैठक में कामकाज के एजेंडे और बहस के समय पर चर्चा हुई।",
+ "संसद सत्र से पहले सर्वदलीय बैठक हुई, जिसमें कामकाज के एजेंडे पर चर्चा की गई।|सरकार ने सभी दलों से सदन चलाने में सहयोग की अपील की।|विपक्ष ने महँगाई और रोज़गार जैसे मुद्दों पर बहस का समय माँगा।"],
+["assembly-bypoll-dates-announced-preparations","politics",210,6,"","पॉलिटिकल ब्यूरो",
+ "उपचुनाव की तारीख़ों का ऐलान, चुनाव आयोग ने तैयारियाँ शुरू कीं",
+ "प्रशासन को मतदान केंद्रों और सुरक्षा इंतज़ाम की जाँच के निर्देश दिए गए।",
+ "चुनाव आयोग ने उपचुनाव की तारीख़ों का ऐलान कर दिया है।|संबंधित ज़िलों में प्रशासन को मतदान केंद्रों और सुरक्षा इंतज़ाम की जाँच के निर्देश दिए गए हैं।|आयोग ने मतदाताओं से मतदाता सूची में अपना नाम जाँचने की अपील की।"],
+["u19-asia-cup-india-reach-semifinal","sports",165,5,"","स्पोर्ट्स डेस्क",
+ "अंडर-19 एशिया कप: टीम इंडिया सेमीफ़ाइनल में, गेंदबाज़ों ने दिखाया दम",
+ "शुरुआती विकेट जल्दी गिरने के बाद विपक्षी टीम वापसी नहीं कर सकी।",
+ "अंडर-19 एशिया कप में टीम इंडिया ने सेमीफ़ाइनल में जगह बना ली है।|गेंदबाज़ों ने शुरुआती विकेट जल्दी लेकर मैच पर पकड़ बना ली।|कप्तान ने जीत का श्रेय पूरी टीम को दिया।"],
+["kabaddi-league-new-season-opening-day","sports",260,9,"","स्पोर्ट्स डेस्क",
+ "कबड्डी लीग का नया सीज़न शुरू, पहले दिन दिखे रोमांचक मुक़ाबले",
+ "आख़िरी मिनटों तक चले मैचों ने दर्शकों को बाँधे रखा।",
+ "कबड्डी लीग का नया सीज़न शुरू हो गया है।|पहले दिन के दोनों मुक़ाबले आख़िरी मिनटों तक चले और दर्शकों ने जमकर उत्साह बढ़ाया।|आयोजकों के मुताबिक़ इस बार टिकटों की माँग पहले से ज़्यादा है।"],
+["highway-robbery-gang-arrested-recovered","crime",195,11,"","क्राइम डेस्क",
+ "हाईवे पर लूट करने वाला गिरोह गिरफ़्तार, पुलिस ने बरामद किया सामान",
+ "पूछताछ में गिरोह के कई और वारदातों में शामिल होने की बात सामने आई।",
+ "पुलिस ने हाईवे पर लूट की वारदातें करने वाले एक गिरोह को गिरफ़्तार किया है।|आरोपियों के पास से लूटा गया सामान बरामद हुआ है।|पूछताछ में गिरोह के कई और वारदातों में शामिल होने की बात सामने आई है।"],
+["online-job-fraud-police-advisory-beware","crime",330,7,"","क्राइम डेस्क",
+ "ऑनलाइन नौकरी के नाम पर ठगी से रहें सावधान, पुलिस ने जारी की एडवाइज़री",
+ "नौकरी देने के नाम पर पैसे माँगने वालों से सतर्क रहने की अपील।",
+ "पुलिस ने ऑनलाइन नौकरी के नाम पर ठगी को लेकर एडवाइज़री जारी की है।|एडवाइज़री के मुताबिक़ कोई भी असली कंपनी नौकरी देने के लिए पहले पैसे नहीं माँगती।|ठगी होने पर तुरंत 1930 पर कॉल करें।"],
+["new-film-trailer-out-fans-excited","entertainment",125,2,"V","एंटरटेनमेंट डेस्क",
+ "नई फ़िल्म का ट्रेलर रिलीज़, सोशल मीडिया पर फ़ैन्स में उत्साह",
+ "ट्रेलर को कुछ ही घंटों में लाखों व्यूज़ मिले।",
+ "एक नई फ़िल्म का ट्रेलर रिलीज़ हो गया है।|ट्रेलर को कुछ ही घंटों में लाखों व्यूज़ मिले और सोशल मीडिया पर चर्चा शुरू हो गई।|फ़िल्म अगले महीने सिनेमाघरों में आएगी।"]
 ].map(([slug,cat,mins,c,fl,author,title,sum,body])=>({slug,cat,t:Date.now()-mins*6e4,c,author,
   featured:fl.includes("F"),breaking:fl.includes("B"),trending:fl.includes("T"),live:fl.includes("L"),video:fl.includes("V"),
   title,sum,body:body.split("|")}));
@@ -572,6 +648,8 @@ const rowN=a=>`<article class="row r"><div><h3><a href="${href(a)}">${ttl(a)}</a
 const stateList=id=>{const it=sorted().filter(a=>a.cat===id).slice(0,5);return it.length?it.map(rowN).join(""):empty("अभी इस राज्य की कोई ख़बर नहीं","जल्द ही नई ख़बरें जोड़ी जाएँगी।")};
 const stateCard=()=>sec(PIN+"राज्यवार ख़बरें","",`<div class="stcard"><div class="chips2" role="group" aria-label="राज्य चुनें">${STATES.map(id=>`<button type="button" data-stab="${id}" aria-pressed="${myState===id}">${esc(catName(id))}</button>`).join("")}</div><div id="stlist">${stateList(myState)}</div><a class="more" id="stmore" href="#cat-${myState}">${esc(catName(myState))} की और ख़बरें →</a></div>`);
 const subBox=()=>'<section class="signup" aria-label="न्यूज़लेटर"><form class="nl"><input type="email" required aria-label="ईमेल" placeholder="aapka@email.com" autocomplete="email"><button>सब्सक्राइब</button></form></section>';
+const catBlock=id=>{const it=sorted().filter(a=>a.cat===id).slice(0,3);if(!it.length)return"";const[a,...r]=it;
+  return `<section class="cblk"><div class="sh"><h2>${esc(catName(id))}</h2></div><div class="cbox"><a class="big" href="${href(a)}">${thumb(a)}<h3>${ttl(a)}</h3><div class="meta">${agoH(a.t)}</div></a>${r.map(rowN).join("")}<a class="pill" href="#cat-${id}">${esc(catName(id))} की अन्य ख़बरें</a></div></section>`};
 const empty=(h,p)=>`<div class="empty"><b>${esc(h)}</b>${esc(p)}</div>`;
 const ad=k=>k==="in"?'<div class="ad ad-in" role="complementary" aria-label="विज्ञापन"><span>विज्ञापन की जगह · 300×250</span></div>'
   :`<div class="ad ad-${k}" role="complementary" aria-label="विज्ञापन"><span class="m">विज्ञापन की जगह · ${k==="top"?"320×100":"300×250"}</span><span class="d">विज्ञापन की जगह · 728×90</span></div>`;
@@ -583,28 +661,30 @@ const sec=(h,link,inner)=>`<section><div class="sh"><h2>${h}</h2>${link||""}</di
 function setMeta(title,desc,ld){document.title=title;$("#metaDesc").content=desc;$("#ogTitle").content=title;$("#ogDesc").content=desc;$("#ldPage").textContent=JSON.stringify(ld||{})}
 const SITE="https://www.sachetnews.example/";
 
+// Home sections hidden for now (client, 2026-12-03). In the real site these become on/off switches in the CMS (Site settings).
+const SHOW={rates:false,rashi:false,stories:false,trending:false};
+const BLOCKS=["world","india","crime","utility","politics","sports","entertainment","business"];
+
 const V={
 home(){
   const s=sorted();
   const slides=[...new Set([A.find(a=>a.featured),...s.filter(a=>a.breaking),...s.filter(a=>a.trending)].filter(Boolean))].slice(0,4);
-  const top=s.filter(a=>!slides.includes(a)).slice(0,8),rest=s.filter(a=>!slides.includes(a)&&!top.includes(a));
+  const top=s.filter(a=>!slides.includes(a)).slice(0,8);
   setMeta("सचेत न्यूज़ – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़","देश-दुनिया की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़।",
     {"@context":"https://schema.org","@type":"ItemList","itemListElement":s.slice(0,10).map((a,i)=>({"@type":"ListItem","position":i+1,"url":SITE+a.cat+"/story/"+a.slug}))});
   return `${ad("top")}
   <section class="lead">${slider(slides)}
-   <aside class="box" aria-label="टॉप ख़बरें">${top.map(rowN).join("")}</aside></section>
+   <aside class="box" aria-label="ताज़ा ख़बरें"><div class="sh" style="margin:14px 0 4px"><h2>ताज़ा ख़बरें</h2><a href="#latest">सभी देखें →</a></div>${top.map(rowN).join("")}</aside></section>
   ${stateCard()}
   ${subBox()}
-  ${sec("आज के भाव","",`<div class="widgets">${RATES.map(r=>`<div class="wd"><small>${r[0]}</small><b>${r[1]}</b><i class="${r[3]}">${r[2]}</i></div>`).join("")}</div>`)}
+  ${SHOW.rates?sec("आज के भाव","",`<div class="widgets">${RATES.map(r=>`<div class="wd"><small>${r[0]}</small><b>${r[1]}</b><i class="${r[3]}">${r[2]}</i></div>`).join("")}</div>`):""}
+  ${SHOW.stories?sec("वेब स्टोरी","",`<div class="hs">${s.slice(0,7).map(a=>{const[x,y]=col(a);return `<a class="story" href="${href(a)}" style="--a:${y};--b:${x}"><span>${esc(a.title)}</span></a>`}).join("")}</div>`):""}
+  ${SHOW.trending?sec("ट्रेंडिंग","",`<div class="box"><ol class="trend">${s.filter(a=>a.trending).slice(0,5).map(a=>`<li><a href="${href(a)}">${esc(a.title)}</a></li>`).join("")}</ol></div>`):""}
+  ${SHOW.rashi?sec("आज का राशिफल",'<a href="#story-aaj-ka-rashifal-horoscope-today">पढ़ें →</a>',`<div class="rashi">${RASHI.map(r=>`<a href="#story-aaj-ka-rashifal-horoscope-today"><span>${r[0]}</span>${r[1]}</a>`).join("")}</div>`):""}
+  <div class="cgrid">${BLOCKS.map(catBlock).join("")}</div>
   ${ad("mid")}
-  ${sec("वेब स्टोरी","",`<div class="hs">${s.slice(0,7).map(a=>{const[x,y]=col(a);return `<a class="story" href="${href(a)}" style="--a:${y};--b:${x}"><span>${esc(a.title)}</span></a>`}).join("")}</div>`)}
-  <div class="cols">${sec("ताज़ा ख़बरें",'<a href="#latest">सभी देखें →</a>',`<div class="grid">${rest.slice(0,6).map(card).join("")}</div>`)}
-  <div>${sec("ट्रेंडिंग","",`<div class="box"><ol class="trend">${s.filter(a=>a.trending).slice(0,5).map(a=>`<li><a href="${href(a)}">${esc(a.title)}</a></li>`).join("")}</ol></div>`)}
-  ${sec("आज का राशिफल",'<a href="#story-aaj-ka-rashifal-horoscope-today">पढ़ें →</a>',`<div class="rashi">${RASHI.map(r=>`<a href="#story-aaj-ka-rashifal-horoscope-today"><span>${r[0]}</span>${r[1]}</a>`).join("")}</div>`)}
-  ${subBox()}</div></div>
-  ${ad("mid")}
-  ${CATS.slice(0,4).map(c=>{const it=s.filter(a=>a.cat===c[0]).slice(0,3);return it.length?sec(esc(c[1]),`<a href="#cat-${c[0]}">और ख़बरें →</a>`,`<div class="grid">${it.map(card).join("")}</div>`):""}).join("")}
-  <p class="demo">डेमो सामग्री – प्रस्तुति के लिए नमूना ख़बरें और भाव।</p>`;
+  ${subBox()}
+  <p class="demo">डेमो सामग्री – प्रस्तुति के लिए नमूना ख़बरें।</p>`;
 },
 list(title,items,more){return sec(esc(title),"",items.length?`<div class="grid">${items.slice(0,more?shown:99).map(card).join("")}</div>${more&&items.length>shown?'<button class="more" id="moreBtn">और ख़बरें देखें</button>':""}`:empty("अभी इस सेक्शन में कोई ख़बर नहीं","जल्द ही नई ख़बरें जोड़ी जाएँगी।"))},
 cat(id){shown=6;const n=catName(id);setMeta(n+" News in Hindi: "+n+" की ताज़ा ख़बरें – सचेत न्यूज़",n+" से जुड़ी ताज़ा हिंदी ख़बरें।",{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"होम","item":SITE},{"@type":"ListItem","position":2,"name":n,"item":SITE+id}]});$("#canon").href=SITE+id;return ad("top")+V.list(n+" की ख़बरें",sorted().filter(a=>a.cat===id),1)},
