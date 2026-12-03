@@ -106,6 +106,13 @@ section{margin-top:22px}
 .row>a{flex:none}
 .row .thumb{flex:none;width:104px;aspect-ratio:4/3;border-radius:10px}
 .row h3{font-size:15px;line-height:1.35;font-weight:700}
+.row.r>div{flex:1}
+.row.r h3{font-size:16px;line-height:1.4;font-weight:600}
+.row.r .thumb{width:112px;aspect-ratio:4/3}
+.stcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px}
+.stcard .chips2{margin-top:0;padding-bottom:6px}
+.stcard .more{margin-top:6px;text-align:center;color:var(--red)}
+.dtop{border-top:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .card .thumb{border-radius:0}
 .cb{padding:12px 14px 14px}
@@ -337,7 +344,7 @@ body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;line-height
 
 <script>
 {
-const CATS=[["india","देश"],["world","अंतरराष्ट्रीय"],["uttar-pradesh","उत्तर प्रदेश"],["madhya-pradesh","मध्य प्रदेश"],["delhi-ncr","दिल्ली-एनसीआर"],["uttarakhand","उत्तराखंड"],["bihar","बिहार"],["politics","राजनीति"],["sports","खेल"],["entertainment","मनोरंजन"],["business","बिजनेस"],["crime","क्राइम"]];
+const CATS=[["india","देश"],["world","अंतरराष्ट्रीय"],["utility","यूटिलिटी"],["uttar-pradesh","उत्तर प्रदेश"],["madhya-pradesh","मध्य प्रदेश"],["delhi-ncr","दिल्ली-एनसीआर"],["uttarakhand","उत्तराखंड"],["bihar","बिहार"],["politics","राजनीति"],["sports","खेल"],["entertainment","मनोरंजन"],["business","बिजनेस"],["crime","क्राइम"]];
 const COLORS=[["#1d3557","#e63946"],["#264653","#2a9d8f"],["#3a0ca3","#4cc9f0"],["#6a4c93","#ff595e"],["#14213d","#fca311"],["#003049","#d62828"],["#2b2d42","#8d99ae"],["#5f0f40","#fb8b24"],["#1b4332","#74c69d"],["#03045e","#00b4d8"],["#7f5539","#ddb892"],["#432818","#bb9457"],["#7b2cbf","#ff9e00"]];
 
 // [english-slug, category, minutes ago, colour, flags (F lead, B breaking, T trending, L live, V video), author, title, summary, body]
@@ -417,7 +424,59 @@ const A=[
 ["cyber-fraud-gang-fake-kyc-calls-busted","crime",70,5,"T","क्राइम डेस्क",
  "Cyber Fraud: फ़र्ज़ी KYC कॉल से ठगी करने वाला गिरोह पकड़ा, पुलिस ने बताए बचाव के तरीक़े",
  "पुलिस ने लोगों से OTP और बैंक जानकारी किसी से साझा न करने की अपील की।",
- "पुलिस ने फ़र्ज़ी KYC अपडेट के नाम पर कॉल करके लोगों से ठगी करने वाले एक गिरोह को पकड़ा है।|पुलिस के मुताबिक़ आरोपी बैंक अधिकारी बनकर लोगों से OTP माँगते थे।|ठगी होने पर तुरंत 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत दर्ज करें। बैंक कभी फ़ोन पर OTP नहीं माँगता।"]
+ "पुलिस ने फ़र्ज़ी KYC अपडेट के नाम पर कॉल करके लोगों से ठगी करने वाले एक गिरोह को पकड़ा है।|पुलिस के मुताबिक़ आरोपी बैंक अधिकारी बनकर लोगों से OTP माँगते थे।|ठगी होने पर तुरंत 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत दर्ज करें। बैंक कभी फ़ोन पर OTP नहीं माँगता।"],
+["kanpur-leather-cluster-winter-export-orders","uttar-pradesh",95,4,"","यूपी डेस्क",
+ "कानपुर: सर्दियों में चमड़ा उद्योग को मिले नए ऑर्डर, कारीगरों को राहत",
+ "कारोबारियों के मुताबिक़ त्योहारों के बाद माँग में सुधार दिखा है।",
+ "कानपुर के चमड़ा उद्योग को सर्दियों के मौसम में नए ऑर्डर मिले हैं।|कारोबारियों के मुताबिक़ त्योहारों के बाद माँग में सुधार दिखा है।|कारख़ानों में काम बढ़ने से कारीगरों को भी राहत मिली है।"],
+["varanasi-ghat-evening-aarti-new-arrangements","uttar-pradesh",190,7,"","यूपी डेस्क",
+ "वाराणसी: घाटों पर शाम की आरती के लिए नई व्यवस्था, भीड़ रहेगी नियंत्रित",
+ "प्रशासन ने श्रद्धालुओं के लिए अलग रास्ते और बैठने की जगह तय की।",
+ "वाराणसी में घाटों पर शाम की आरती के दौरान भीड़ संभालने के लिए नई व्यवस्था की गई है।|श्रद्धालुओं के लिए आने-जाने के अलग रास्ते और बैठने की जगह तय की गई है।|प्रशासन ने लोगों से निर्देशों का पालन करने की अपील की है।"],
+["bhopal-lake-cleanup-drive-volunteers","madhya-pradesh",130,3,"","एमपी डेस्क",
+ "भोपाल: झील की सफ़ाई के अभियान में जुटे सैकड़ों स्वयंसेवक",
+ "रविवार सुबह हुई सफ़ाई में स्कूली बच्चे भी शामिल हुए।",
+ "भोपाल में झील की सफ़ाई के लिए चलाए गए अभियान में सैकड़ों स्वयंसेवक जुटे।|स्कूली बच्चों और स्थानीय संगठनों ने भी इसमें हिस्सा लिया।|आयोजकों ने लोगों से झील में कचरा न डालने की अपील की।"],
+["gwalior-dense-fog-trains-delayed","madhya-pradesh",205,10,"","एमपी डेस्क",
+ "ग्वालियर: घने कोहरे से कई ट्रेनें लेट, स्टेशन पर यात्री परेशान",
+ "रेलवे ने यात्रियों से रवाना होने से पहले ट्रेन की स्थिति जाँचने को कहा है।",
+ "ग्वालियर में घने कोहरे की वजह से कई ट्रेनें देरी से चल रही हैं।|स्टेशन पर यात्रियों को लंबा इंतज़ार करना पड़ा।|रेलवे ने यात्रियों को घर से निकलने से पहले ट्रेन की ताज़ा स्थिति जाँचने की सलाह दी है।"],
+["noida-metro-extra-trips-winter-mornings","delhi-ncr",85,11,"","दिल्ली डेस्क",
+ "नोएडा: ठंडी सुबह में मेट्रो की अतिरिक्त फेरियों की माँग, यात्रियों को भीड़ से राहत की उम्मीद",
+ "यात्रियों का कहना है कि सुबह के समय डिब्बों में भीड़ बहुत रहती है।",
+ "नोएडा में रोज़ मेट्रो से सफ़र करने वालों ने सुबह के समय अतिरिक्त फेरियाँ चलाने की माँग की है।|यात्रियों का कहना है कि दफ़्तर के समय डिब्बों में भीड़ बहुत रहती है।|मेट्रो प्रशासन ने कहा है कि माँग पर विचार किया जा रहा है।"],
+["delhi-winter-night-shelters-open","delhi-ncr",250,0,"","दिल्ली डेस्क",
+ "दिल्ली: कड़ाके की ठंड में रैन बसेरे खुले, बेघरों को मिलेगा सहारा",
+ "अधिकारियों ने ज़रूरतमंदों को पास के रैन बसेरे तक पहुँचाने की व्यवस्था की है।",
+ "दिल्ली में ठंड बढ़ने के साथ रैन बसेरे खोल दिए गए हैं।|अधिकारियों के अनुसार ज़रूरतमंदों को पास के रैन बसेरे तक पहुँचाने की व्यवस्था की गई है।|लोग सड़क पर ठंड से परेशान किसी व्यक्ति को देखें तो हेल्पलाइन पर सूचना दे सकते हैं।"],
+["dehradun-school-timings-change-cold","uttarakhand",150,12,"","उत्तराखंड डेस्क",
+ "देहरादून: ठंड के कारण स्कूलों के समय में बदलाव, नया शेड्यूल जारी",
+ "अब कक्षाएँ कुछ देर से शुरू होंगी, शिक्षा विभाग ने आदेश जारी किया।",
+ "देहरादून में बढ़ती ठंड को देखते हुए स्कूलों के समय में बदलाव किया गया है।|अब कक्षाएँ कुछ देर से शुरू होंगी और छुट्टी भी उसी हिसाब से होगी।|शिक्षा विभाग ने सभी स्कूलों को नए शेड्यूल का पालन करने को कहा है।"],
+["nainital-tourist-season-snowfall-hopes","uttarakhand",280,6,"","उत्तराखंड डेस्क",
+ "नैनीताल: पर्यटक सीज़न शुरू, बर्फ़बारी की उम्मीद में बढ़ी होटलों की बुकिंग",
+ "कारोबारियों को आने वाले हफ़्तों में सैलानियों की संख्या बढ़ने की उम्मीद है।",
+ "नैनीताल में पर्यटक सीज़न शुरू हो गया है।|बर्फ़बारी की उम्मीद में होटलों की बुकिंग बढ़ी है।|कारोबारियों को आने वाले हफ़्तों में सैलानियों की संख्या और बढ़ने की उम्मीद है।"],
+["patna-book-fair-opens-readers-turn-up","bihar",140,5,"","बिहार डेस्क",
+ "पटना पुस्तक मेले की शुरुआत, पहले दिन बड़ी संख्या में पहुँचे पाठक",
+ "मेले में हिंदी साहित्य और बच्चों की किताबों के स्टॉल सबसे ज़्यादा चर्चा में रहे।",
+ "पटना में पुस्तक मेले की शुरुआत हो गई है।|पहले दिन बड़ी संख्या में पाठक पहुँचे, हिंदी साहित्य और बच्चों की किताबों के स्टॉल पर ख़ास भीड़ रही।|आयोजकों के अनुसार मेले में रोज़ साहित्यिक कार्यक्रम भी होंगे।"],
+["gaya-tilkut-market-sankranti-preparation","bihar",310,9,"","बिहार डेस्क",
+ "गया: मकर संक्रांति से पहले तिलकुट बाज़ार गुलज़ार, कारीगरों की बढ़ी व्यस्तता",
+ "दुकानदारों के मुताबिक़ बाहर के शहरों से भी ऑर्डर आ रहे हैं।",
+ "मकर संक्रांति से पहले गया का तिलकुट बाज़ार गुलज़ार हो गया है।|कारीगर सुबह से देर रात तक तिलकुट बनाने में जुटे हैं।|दुकानदारों के मुताबिक़ बाहर के शहरों से भी ऑर्डर आ रहे हैं।"],
+["how-to-link-pan-with-aadhaar-online-steps","utility",55,1,"","यूटिलिटी डेस्क",
+ "PAN-Aadhaar लिंक कैसे करें? घर बैठे ऑनलाइन करें, ये हैं आसान स्टेप्स",
+ "आयकर विभाग के आधिकारिक पोर्टल से कुछ मिनट में प्रक्रिया पूरी हो सकती है।",
+ "PAN और Aadhaar को लिंक करने के लिए आयकर विभाग के आधिकारिक पोर्टल पर जाएँ।|वहाँ ‘Link Aadhaar’ का विकल्प चुनें, PAN और Aadhaar नंबर भरें और मोबाइल पर आए OTP से पुष्टि करें।|किसी अनजान लिंक या कॉल पर अपनी जानकारी साझा न करें; हमेशा आधिकारिक वेबसाइट ही इस्तेमाल करें।"],
+["bank-holidays-december-state-wise-list","utility",170,2,"","यूटिलिटी डेस्क",
+ "Bank Holidays: दिसंबर में कितने दिन बंद रहेंगे बैंक? राज्यवार छुट्टियों की सूची देखें",
+ "छुट्टियाँ राज्य के हिसाब से अलग हो सकती हैं, इसलिए शाखा जाने से पहले जाँच लें।",
+ "बैंकों की छुट्टियों की सूची भारतीय रिज़र्व बैंक के कैलेंडर के आधार पर तय होती है।|कई छुट्टियाँ राज्य के हिसाब से अलग-अलग होती हैं, इसलिए अपने शहर की सूची ज़रूर देखें।|ऑनलाइन बैंकिंग और UPI छुट्टी के दिन भी चलते हैं, पर ज़रूरी काम पहले निपटा लें।"],
+["train-lost-luggage-how-to-file-complaint","utility",230,8,"","यूटिलिटी डेस्क",
+ "ट्रेन में सामान छूट गया? ऐसे दर्ज करें शिकायत और पाएँ मदद",
+ "समय रहते रेलवे को सूचना देने से सामान मिलने की संभावना बढ़ जाती है।",
+ "ट्रेन में सामान छूट जाए तो तुरंत रेलवे हेल्पलाइन या स्टेशन के आरपीएफ़ को सूचना दें।|शिकायत करते समय टिकट या PNR, कोच नंबर और सामान की पहचान बताएँ।|समय रहते सूचना देने से सामान मिलने की संभावना बढ़ जाती है।"]
 ].map(([slug,cat,mins,c,fl,author,title,sum,body])=>({slug,cat,t:Date.now()-mins*6e4,c,author,
   featured:fl.includes("F"),breaking:fl.includes("B"),trending:fl.includes("T"),live:fl.includes("L"),video:fl.includes("V"),
   title,sum,body:body.split("|")}));
@@ -492,7 +551,7 @@ const RATES=[["सोना (10 ग्राम, 24K)","₹78,450","▼ ₹320",
 
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let saved=new Set(ST.get("sn-saved",[]));
-let myState=ST.get("sn-state","");if(!STATES.includes(myState))myState="";
+let myState=ST.get("sn-state","");if(!STATES.includes(myState))myState=STATES[0];
 let slideT=0;
 let shown=6,fs=1,lastQ="";
 
@@ -509,11 +568,14 @@ const href=a=>"#story-"+a.slug;
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)};
 const row=a=>`<article class="row"><a href="${href(a)}" tabindex="-1" aria-hidden="true">${thumb(a)}</a><div><span class="tag">${esc(catName(a.cat))}</span><h3><a href="${href(a)}">${ttl(a)}</a></h3><div class="meta">${agoH(a.t)}</div></div></article>`;
 const card=a=>`<article class="card"><a href="${href(a)}">${thumb(a,1)}<div class="cb"><h3>${ttl(a)}</h3><div class="meta">${esc(a.author)} · ${agoH(a.t)}</div></div></a></article>`;
+const rowN=a=>`<article class="row r"><div><h3><a href="${href(a)}">${ttl(a)}</a></h3><div class="meta">${agoH(a.t)}</div></div><a href="${href(a)}" tabindex="-1" aria-hidden="true">${thumb(a)}</a></article>`;
+const stateList=id=>{const it=sorted().filter(a=>a.cat===id).slice(0,5);return it.length?it.map(rowN).join(""):empty("अभी इस राज्य की कोई ख़बर नहीं","जल्द ही नई ख़बरें जोड़ी जाएँगी।")};
+const stateCard=()=>sec(PIN+"राज्यवार ख़बरें","",`<div class="stcard"><div class="chips2" role="group" aria-label="राज्य चुनें">${STATES.map(id=>`<button type="button" data-stab="${id}" aria-pressed="${myState===id}">${esc(catName(id))}</button>`).join("")}</div><div id="stlist">${stateList(myState)}</div><a class="more" id="stmore" href="#cat-${myState}">${esc(catName(myState))} की और ख़बरें →</a></div>`);
+const subBox=()=>'<section class="signup" aria-label="न्यूज़लेटर"><form class="nl"><input type="email" required aria-label="ईमेल" placeholder="aapka@email.com" autocomplete="email"><button>सब्सक्राइब</button></form></section>';
 const empty=(h,p)=>`<div class="empty"><b>${esc(h)}</b>${esc(p)}</div>`;
 const ad=k=>k==="in"?'<div class="ad ad-in" role="complementary" aria-label="विज्ञापन"><span>विज्ञापन की जगह · 300×250</span></div>'
   :`<div class="ad ad-${k}" role="complementary" aria-label="विज्ञापन"><span class="m">विज्ञापन की जगह · ${k==="top"?"320×100":"300×250"}</span><span class="d">विज्ञापन की जगह · 728×90</span></div>`;
 const socBtns=()=>SOC.map(x=>`<button type="button" data-soc="${x[0]}" aria-label="${x[0]} पर सचेत न्यूज़">${x[1]}</button>`).join("");
-const stateStrip=()=>`<div class="chips2" role="group" aria-label="अपना राज्य चुनें"><span class="lbl">${PIN}राज्य चुनें</span>${STATES.map(id=>`<button type="button" data-st="${id}" aria-pressed="${myState===id}">${esc(catName(id))}</button>`).join("")}</div>`;
 const slider=sl=>`<div class="slider"><div class="slides" id="slides" aria-label="बड़ी ख़बरें">${sl.map((a,i)=>{const h=i?"h2":"h1";return `<a class="slide" href="${href(a)}">${thumb(a)}<div class="ov"><span class="tag">${a.breaking?"BREAKING":i?esc(catName(a.cat)):"बड़ी ख़बर"}</span><${h} class="ttl">${ttl(a)}</${h}><div class="meta">${esc(a.author)} · ${agoH(a.t)}</div></div></a>`}).join("")}</div>
   <div class="dots" role="group" aria-label="स्लाइड चुनें">${sl.map((a,i)=>`<button type="button" data-i="${i}" aria-label="स्लाइड ${i+1}" aria-current="${i===0}"></button>`).join("")}</div></div>`;
 const sec=(h,link,inner)=>`<section><div class="sh"><h2>${h}</h2>${link||""}</div>${inner}</section>`;
@@ -525,21 +587,21 @@ const V={
 home(){
   const s=sorted();
   const slides=[...new Set([A.find(a=>a.featured),...s.filter(a=>a.breaking),...s.filter(a=>a.trending)].filter(Boolean))].slice(0,4);
-  const top=s.filter(a=>!slides.includes(a)).slice(0,4),rest=s.filter(a=>!slides.includes(a)&&!top.includes(a));
-  const mine=myState?s.filter(a=>a.cat===myState).slice(0,4):[];
+  const top=s.filter(a=>!slides.includes(a)).slice(0,8),rest=s.filter(a=>!slides.includes(a)&&!top.includes(a));
   setMeta("सचेत न्यूज़ – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़","देश-दुनिया की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़।",
     {"@context":"https://schema.org","@type":"ItemList","itemListElement":s.slice(0,10).map((a,i)=>({"@type":"ListItem","position":i+1,"url":SITE+a.cat+"/story/"+a.slug}))});
-  return `${ad("top")}${stateStrip()}
+  return `${ad("top")}
   <section class="lead">${slider(slides)}
-   <aside class="box" aria-label="टॉप ख़बरें"><div class="sh" style="margin:12px 0 0"><h2>टॉप ख़बरें</h2></div>${top.map(row).join("")}</aside></section>
-  ${myState?sec(PIN+esc(catName(myState))+" की ख़बरें",`<a href="#cat-${myState}">और ख़बरें →</a>`,mine.length?`<div class="box">${mine.map(row).join("")}</div>`:empty("अभी इस राज्य की कोई ख़बर नहीं","जल्द ही नई ख़बरें जोड़ी जाएँगी।")):""}
+   <aside class="box" aria-label="टॉप ख़बरें">${top.map(rowN).join("")}</aside></section>
+  ${stateCard()}
+  ${subBox()}
   ${sec("आज के भाव","",`<div class="widgets">${RATES.map(r=>`<div class="wd"><small>${r[0]}</small><b>${r[1]}</b><i class="${r[3]}">${r[2]}</i></div>`).join("")}</div>`)}
   ${ad("mid")}
   ${sec("वेब स्टोरी","",`<div class="hs">${s.slice(0,7).map(a=>{const[x,y]=col(a);return `<a class="story" href="${href(a)}" style="--a:${y};--b:${x}"><span>${esc(a.title)}</span></a>`}).join("")}</div>`)}
   <div class="cols">${sec("ताज़ा ख़बरें",'<a href="#latest">सभी देखें →</a>',`<div class="grid">${rest.slice(0,6).map(card).join("")}</div>`)}
   <div>${sec("ट्रेंडिंग","",`<div class="box"><ol class="trend">${s.filter(a=>a.trending).slice(0,5).map(a=>`<li><a href="${href(a)}">${esc(a.title)}</a></li>`).join("")}</ol></div>`)}
   ${sec("आज का राशिफल",'<a href="#story-aaj-ka-rashifal-horoscope-today">पढ़ें →</a>',`<div class="rashi">${RASHI.map(r=>`<a href="#story-aaj-ka-rashifal-horoscope-today"><span>${r[0]}</span>${r[1]}</a>`).join("")}</div>`)}
-  <section class="signup" aria-label="न्यूज़लेटर"><form id="nl"><label class="sr" for="email">ईमेल</label><input id="email" type="email" required placeholder="aapka@email.com" autocomplete="email"><button>सब्सक्राइब</button></form></section></div></div>
+  ${subBox()}</div></div>
   ${ad("mid")}
   ${CATS.slice(0,4).map(c=>{const it=s.filter(a=>a.cat===c[0]).slice(0,3);return it.length?sec(esc(c[1]),`<a href="#cat-${c[0]}">और ख़बरें →</a>`,`<div class="grid">${it.map(card).join("")}</div>`):""}).join("")}
   <p class="demo">डेमो सामग्री – प्रस्तुति के लिए नमूना ख़बरें और भाव।</p>`;
@@ -599,7 +661,9 @@ function route(){
 }
 function rerender(keep){const y=scrollY;route();if(keep)scrollTo(0,y)}
 function bind(){
-  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const id=b.dataset.st;myState=myState===id?"":id;ST.set("sn-state",myState);rerender(1);toast(myState?catName(myState)+" की ख़बरें अब होम पर सबसे ऊपर":"राज्य हटाया गया")});
+  document.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{myState=b.dataset.stab;ST.set("sn-state",myState);
+    document.querySelectorAll("[data-stab]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("#stlist").innerHTML=stateList(myState);const m=$("#stmore");m.href="#cat-"+myState;m.textContent=catName(myState)+" की और ख़बरें →"});
   clearInterval(slideT);
   const sl=$("#slides");if(sl){const dots=[...document.querySelectorAll(".dots button")];let cur=0,hold=false;
     const go=i=>sl.scrollTo({left:i*sl.clientWidth,behavior:"smooth"});
@@ -608,7 +672,7 @@ function bind(){
     ["mouseenter","touchstart","focusin"].forEach(e=>sl.addEventListener(e,()=>hold=true,{passive:true}));
     ["mouseleave","touchend","focusout"].forEach(e=>sl.addEventListener(e,()=>hold=false));
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches)slideT=setInterval(()=>{if(!hold&&!document.hidden)go((cur+1)%dots.length)},5000)}
-  const nl=$("#nl");if(nl)nl.onsubmit=e=>{e.preventDefault();toast("सब्सक्राइब हो गया! (डेमो)");nl.reset()};
+  document.querySelectorAll(".nl").forEach(nl=>nl.onsubmit=e=>{e.preventDefault();toast("सब्सक्राइब हो गया! (डेमो)");nl.reset()});
   const mb=$("#moreBtn");if(mb)mb.onclick=()=>{shown+=6;rerender(1)};
   const sb=$("#saveBtn");if(sb)sb.onclick=()=>{const s=location.hash.slice(7);if(saved.has(s)){saved.delete(s);toast("सेव से हटाया गया")}else{saved.add(s);toast("बाद में पढ़ने के लिए सेव हुआ")}ST.set("sn-saved",[...saved]);rerender(1)};
   const sh=$("#shareBtn");if(sh)sh.onclick=async()=>{const a=A.find(x=>x.slug===location.hash.slice(7));const url=SITE+a.cat+"/story/"+a.slug;try{await navigator.clipboard.writeText(a.title+" "+url);toast("लिंक कॉपी हुआ – WhatsApp पर शेयर करें")}catch(e){toast(url)}};
@@ -628,8 +692,8 @@ const lk=(h,t)=>`<a href="#${h}">${esc(t)}</a>`;
 $("#dbody").innerHTML=`<a class="dl" href="#home">होम</a><a class="dl" href="#latest">ताज़ा ख़बरें</a>
  <details open><summary>राज्य</summary>${STATES.map(id=>lk("cat-"+id,catName(id))).join("")}</details>
  <details><summary>देश-दुनिया</summary>${lk("cat-india","देश")}${lk("cat-world","अंतरराष्ट्रीय")}</details>
- <details><summary>और सेक्शन</summary>${["politics","sports","entertainment","business","crime"].map(id=>lk("cat-"+id,catName(id))).join("")}</details>
- <details><summary>जानकारी</summary>${PAGES.map(p=>lk("page-"+p[0],p[1])).join("")}</details>
+ <details><summary>अन्य</summary>${["utility","politics","sports","entertainment","business","crime"].map(id=>lk("cat-"+id,catName(id))).join("")}</details>
+ <a class="dl dtop" href="#page-about">हमारे बारे में</a><a class="dl" href="#page-contact">संपर्क करें</a>
  <a class="dl" href="#saved">सेव की गई ख़बरें</a>
  <p class="dlbl">हमें फ़ॉलो करें</p><div class="soc">${socBtns()}</div>`;
 const drawer=$("#drawer"),openMBtn=$("#openM");
