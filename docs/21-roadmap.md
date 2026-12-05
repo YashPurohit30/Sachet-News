@@ -9,6 +9,9 @@
 3. Image sitemap, ads.txt, consent banner, ad slots with reserved sizes.
 4. Deploy (Vercel Pro or VPS), Cloudflare, Search Console + GA4, Publisher Center.
 
+## CMS polish (from `docs/22-publive-cms-review.md`)
+Editor fields + approval status, banners, featured ranking, dashboard stats, tags manager.
+
 ## Later
 - English edition (`/en/`, hreflang), Web Stories, rates/horoscope widgets (toggles already in `site-settings`), push notifications, optional FastAPI AI service.
 
