@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     payload.find({ collection: 'authors', limit: 500, depth: 0, pagination: false, where: { isDesk: { not_equals: true } } }),
     payload.find({ collection: 'pages', limit: 100, depth: 0, pagination: false, where: { _status: { equals: 'published' } } }),
   ])
+  const stories = await payload.find({ collection: 'web-stories', limit: 500, depth: 0, pagination: false, where: { _status: { equals: 'published' } } })
   const out: MetadataRoute.Sitemap = [{ url: SITE_URL, changeFrequency: 'hourly', priority: 1 }]
   for (const c of cats.docs) out.push({ url: categoryUrl(c.slug), changeFrequency: 'hourly', priority: 0.7 })
   for (const a of arts.docs) {
@@ -20,5 +21,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const au of authors.docs) out.push({ url: authorUrl(au.slug), changeFrequency: 'weekly', priority: 0.3 })
   for (const p of pages.docs) out.push({ url: `${SITE_URL}/page/${p.slug}`, changeFrequency: 'yearly', priority: 0.3 })
+  for (const st of stories.docs) out.push({ url: `${SITE_URL}/web-stories/${st.slug}`, lastModified: st.updatedAt, priority: 0.4 })
   return out
 }

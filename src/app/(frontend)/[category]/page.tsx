@@ -5,6 +5,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { StoryList } from '@/components/StoryList'
 import { toCard, type Card } from '@/lib/content'
 import { SITE_NAME_HI, SITE_URL, categoryUrl, getPayloadClient } from '@/lib/site'
+import { followRedirect } from '@/lib/redirects'
 import { breadcrumbLd, categoryPageLd } from '@/lib/schema'
 
 export const revalidate = 60
@@ -39,7 +40,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { category } = await params
   const page = Math.max(1, Number((await searchParams).page) || 1)
   const data = await load(category, page)
-  if (!data) notFound()
+  if (!data) {
+    await followRedirect(`/${category}`)
+    notFound()
+  }
   const { cat, list } = data
   const items = list.docs.map(toCard).filter((x): x is Card => !!x)
   return (

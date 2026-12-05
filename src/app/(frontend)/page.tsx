@@ -3,12 +3,19 @@ import { Ad, CatBlock, Empty, RowN, Section } from '@/components/Cards'
 import { Slider } from '@/components/home/Slider'
 import { StateCard } from '@/components/home/StateCard'
 import { SubscribeBox } from '@/components/home/SubscribeBox'
+import { getLatestHoroscope, getStories, dayLabel, signLabel } from '@/lib/extras'
+import Image from 'next/image'
+import type { Media } from '@/payload-types'
 import { HOME_BLOCKS, STATE_SLUGS, getCategories, getLatest, getSettings } from '@/lib/content'
 
 export const revalidate = 60
 
 export default async function HomePage() {
   const [all, cats, settings] = await Promise.all([getLatest(80), getCategories(), getSettings()])
+  const [horo, stories] = await Promise.all([
+    settings.homeSections?.showHoroscope ? getLatestHoroscope() : null,
+    settings.homeSections?.showWebStories ? getStories(8) : [],
+  ])
   const name = (slug: string) => cats.find((c) => c.slug === slug)?.name ?? slug
   const sections = settings.homeSections
 
@@ -45,6 +52,25 @@ export default async function HomePage() {
                 <i className="text-[13px] font-bold whitespace-nowrap not-italic">{r.change}</i>
               </div>
             ))}
+          </div>
+        </Section>
+      )}
+      {stories && stories.length > 0 && (
+        <Section title="वेब स्टोरी" more={{ href: '/web-stories', label: 'सभी देखें →' }}>
+          <div className="flex gap-3 overflow-x-auto pb-1">
+            {stories.map((st) => { const c = st.cover as Media | null; return (
+              <Link key={st.id} href={`/web-stories/${st.slug}`} className="relative block aspect-[9/16] w-[140px] flex-none overflow-hidden rounded-xl bg-chip">
+                {c?.url && <Image src={c.sizes?.card?.url || c.url} alt={c.alt} fill sizes="140px" className="object-cover" />}
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-8 text-[13px] leading-snug font-bold text-white">{st.title}</span>
+              </Link>) })}
+          </div>
+        </Section>
+      )}
+      {horo && horo.signs && (
+        <Section title="आज का राशिफल" more={{ href: '/rashifal', label: 'सभी राशियाँ →' }}>
+          <p className="mb-2 text-[13px] text-ink3">{dayLabel(horo.date)}</p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {horo.signs.map((x) => <Link key={x.id} href="/rashifal" className="rounded-xl border border-line bg-card py-3 text-center font-bold">{signLabel[x.sign] ?? x.sign}</Link>)}
           </div>
         </Section>
       )}

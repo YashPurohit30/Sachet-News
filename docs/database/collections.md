@@ -21,6 +21,11 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 | `liveUpdates[]` | array | `postedAt`, `text`, optional `image` (live only) |
 | `heroImage`, `ogImage` | → `media` | |
 | `sources[]`, `corrections[]` | arrays | shown on the page |
+| `editedBy` | rel → authors | optional "Edited by" in byline + `editor` in JSON-LD |
+| `titleEn` | text | English headline → `alternativeHeadline` (SEO) |
+| `tags[]` | text[] | internal keywords → JSON-LD `keywords`; NO public tag pages |
+| `factCheck{claim,claimant,rating}` | group | box on page + `ClaimReview` JSON-LD, only when claim + verdict are filled |
+| `videoUrl` | text | YouTube link → lazy `youtube-nocookie` embed |
 | `contentLabel` | select | staff / agency / opinion / sponsored / ugc |
 | `featured`, `breaking`, `trending` | checkbox | placement flags |
 | `publishedAt` | date | stamped on first publish, never changed |
@@ -49,3 +54,7 @@ Payload auth; `role` = admin / editor / reporter.
 
 ## Cross-System References
 None. Cloudinary / external storage is not wired yet (see [06-tech-stack.md](../06-tech-stack.md)).
+
+
+## Other collections added 2026-12-05
+- `web-stories` (slides 3–20), `horoscopes` (one doc/day, 12 signs), `subscribers` (newsletter emails, admin/editor read only), `redirects` (301/302 manager, plugin) – see `docs/20-deployment.md` for migrations/backup.

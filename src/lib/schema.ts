@@ -43,7 +43,7 @@ export const breadcrumbLd = (items: { name: string; url: string }[]) => ({
 })
 
 /** NewsArticle for type=article; LiveBlogPosting (with liveBlogUpdate) for type=live. Only visible content. */
-export function articleLd(a: Article, cat: Category, author: Author) {
+export function articleLd(a: Article, cat: Category, author: Author, editor?: Author | null) {
   const url = articleUrl(cat.slug, a.slug)
   const image = [img(a.heroImage)].filter(Boolean)
   const published = iso(a.publishedAt)
@@ -60,6 +60,9 @@ export function articleLd(a: Article, cat: Category, author: Author) {
     dateModified: modified,
     articleSection: cat.name,
     author: [author.isDesk ? { '@type': 'Organization', name: author.name } : { '@type': 'Person', name: author.name, url: authorUrl(author.slug) }],
+    ...(editor ? { editor: { '@type': 'Person', name: editor.name } } : {}),
+    ...(a.titleEn ? { alternativeHeadline: a.titleEn } : {}),
+    ...(a.tags && a.tags.length ? { keywords: a.tags.join(', ') } : {}),
     publisher: { '@id': `${SITE_URL}/#org` },
   }
   if (a.type !== 'live') return { ...base, articleBody: lexicalToText(a.body).slice(0, 5000) || undefined }
@@ -78,3 +81,21 @@ export const authorLd = (au: Author) => ({
 })
 
 export const categoryPageLd = (c: Category) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.name, url: categoryUrl(c.slug), inLanguage: 'hi-IN' })
+
+const RATING: Record<string, [number, string]> = { true: [5, 'सही'], partly: [4, 'आंशिक रूप से सही'], unproven: [3, 'सबूत नहीं'], misleading: [2, 'भ्रामक'], false: [1, 'ग़लत'] }
+/** ClaimReview – only when the editor filled a real fact-check (claim + verdict). */
+export function claimReviewLd(a: Article, url: string) {
+  const f = a.factCheck
+  if (!f?.claim || !f.rating) return null
+  const [value, name] = RATING[f.rating]
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ClaimReview',
+    url,
+    claimReviewed: f.claim,
+    datePublished: iso(a.publishedAt),
+    author: { '@id': `${SITE_URL}/#org` },
+    itemReviewed: { '@type': 'Claim', ...(f.claimant ? { author: { '@type': 'Person', name: f.claimant } } : {}) },
+    reviewRating: { '@type': 'Rating', ratingValue: value, bestRating: 5, worstRating: 1, alternateName: name },
+  }
+}

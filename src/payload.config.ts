@@ -4,6 +4,8 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -11,7 +13,12 @@ import { Categories } from './collections/Categories'
 import { Authors } from './collections/Authors'
 import { Articles } from './collections/Articles'
 import { Pages } from './collections/Pages'
+import { WebStories } from './collections/WebStories'
+import { Horoscopes } from './collections/Horoscopes'
+import { Subscribers } from './collections/Subscribers'
 import { SiteSettings } from './globals/SiteSettings'
+import { cloudinaryAdapter, cloudinaryEnabled } from './storage/cloudinary'
+import { isAdmin, isEditorOrAdmin } from './access'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -24,7 +31,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Articles, Categories, Authors, Pages, Media, Users],
+  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Pages, Media, Subscribers, Users],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
@@ -35,7 +42,22 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // Dev: schema auto-sync. Production: never auto-change the DB – run `npm run migrate` (see docs/20-deployment.md).
+    push: process.env.NODE_ENV !== 'production',
+    migrationDir: path.resolve(dirname, 'migrations'),
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    // 301/302 redirect manager (editor adds old URL → new page). Applied by src/lib/redirects.ts on 404.
+    redirectsPlugin({
+      collections: ['articles', 'pages'],
+      redirectTypes: ['301', '302'],
+      overrides: { admin: { group: 'Admin' }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin } },
+    }),
+    // Photos go to Cloudinary when CLOUDINARY_* env vars are set; otherwise local disk (development).
+    cloudStoragePlugin({
+      enabled: cloudinaryEnabled,
+      collections: { media: { adapter: cloudinaryAdapter(), disableLocalStorage: true, disablePayloadAccessControl: true } },
+    }),
+  ],
 })
