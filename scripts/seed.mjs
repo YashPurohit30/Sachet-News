@@ -1,0 +1,75 @@
+// Dev-only SAMPLE data via the REST API (dev server must be running: npm run dev).
+// Usage: npm run seed      (never publish this content as real news)
+const BASE = process.env.SEED_URL || 'http://localhost:3000'
+const EMAIL = 'admin@sachet.local'
+const PASSWORD = process.env.SEED_PASSWORD || 'Sachet#Dev2026' // local dev DB only
+
+const lex = (paras) => ({
+  root: {
+    type: 'root', format: '', indent: 0, version: 1, direction: 'ltr',
+    children: paras.map((t) => ({
+      type: 'paragraph', format: '', indent: 0, version: 1, direction: 'ltr', textFormat: 0, textStyle: '',
+      children: [{ type: 'text', text: t, format: 0, detail: 0, mode: 'normal', style: '', version: 1 }],
+    })),
+  },
+})
+
+const CATS = [
+  ['india', 'देश', 'national'], ['world', 'अंतरराष्ट्रीय', 'national'], ['utility', 'यूटिलिटी', 'other'],
+  ['uttar-pradesh', 'उत्तर प्रदेश', 'state'], ['madhya-pradesh', 'मध्य प्रदेश', 'state'], ['delhi-ncr', 'दिल्ली-एनसीआर', 'state'],
+  ['uttarakhand', 'उत्तराखंड', 'state'], ['bihar', 'बिहार', 'state'],
+  ['politics', 'राजनीति', 'other'], ['sports', 'खेल', 'other'], ['entertainment', 'मनोरंजन', 'other'], ['business', 'बिजनेस', 'other'], ['crime', 'क्राइम', 'other'],
+]
+const PAGES = [
+  ['about-us', 'हमारे बारे में'], ['contact-us', 'संपर्क करें'], ['editorial-policy', 'संपादकीय नीति'], ['privacy-policy', 'प्राइवेसी पॉलिसी'],
+  ['terms-and-conditions', 'नियम एवं शर्तें'], ['disclaimer', 'अस्वीकरण'], ['grievance-redressal', 'शिकायत निवारण'], ['correction-policy', 'सुधार नीति'],
+]
+
+let token = ''
+const api = async (path, method = 'GET', body) => {
+  const r = await fetch(BASE + '/api' + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `JWT ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(`${method} ${path} -> ${r.status} ${JSON.stringify(j).slice(0, 300)}`)
+  return j
+}
+const find = async (col, slug) => (await api(`/${col}?where[slug][equals]=${slug}&limit=1&depth=0&draft=true`)).docs[0]
+
+// 1. admin user (first-register works only while there are no users)
+const has = (await api('/users/init')).initialized
+if (!has) await api('/users/first-register', 'POST', { email: EMAIL, password: PASSWORD, name: 'Dev Admin', role: 'admin' })
+token = (await api('/users/login', 'POST', { email: EMAIL, password: PASSWORD })).token
+console.log('logged in')
+
+// 2. categories
+const cat = {}
+for (const [i, [slug, name, group]] of CATS.entries())
+  cat[slug] = (await find('categories', slug)) ?? (await api('/categories', 'POST', { slug, name, group, order: i + 1, intro: `${name} से जुड़ी ताज़ा हिंदी ख़बरें।` })).doc
+console.log('categories', Object.keys(cat).length)
+
+// 3. desk author
+const desk = (await find('authors', 'news-desk')) ?? (await api('/authors', 'POST', { name: 'न्यूज़ डेस्क', slug: 'news-desk', isDesk: true, role: 'सचेत न्यूज़ टीम', bio: 'सचेत न्यूज़ की न्यूज़ डेस्क – डेमो प्रोफ़ाइल, असली जानकारी लॉन्च से पहले भरें।' })).doc
+
+// 4. info pages
+for (const [slug, title] of PAGES)
+  if (!(await find('pages', slug))) await api('/pages', 'POST', { slug, title, content: lex([`${title} – डेमो ड्राफ़्ट। असली जानकारी लॉन्च से पहले भरें।`]), _status: 'published' })
+
+// 5. sample stories
+if (!(await find('articles', 'delhi-varanasi-high-speed-rail-corridor-approved')))
+  await api('/articles', 'POST', {
+    title: 'दिल्ली–वाराणसी हाई-स्पीड रेल कॉरिडोर को मंज़ूरी (नमूना)', slug: 'delhi-varanasi-high-speed-rail-corridor-approved', type: 'article',
+    summary: 'नमूना ख़बर: निर्माण तीन चरणों में शुरू होगा, पहला हिस्सा 2030 तक खुलेगा।', category: cat.india.id, author: desk.id, contentLabel: 'staff', featured: true, breaking: true,
+    body: lex(['यह एक नमूना ख़बर है, असली ख़बर नहीं।', 'निर्माण तीन चरणों में होगा और रास्ते के बड़े शहरों में स्टेशन बनेंगे।']), _status: 'published',
+  })
+if (!(await find('articles', 'ioa-election-live-updates-sample')))
+  await api('/articles', 'POST', {
+    title: 'IOA चुनाव: अध्यक्ष और उपाध्यक्ष पदों के नतीजे, पल-पल की अपडेट (नमूना)', slug: 'ioa-election-live-updates-sample', type: 'live',
+    summary: 'नमूना लाइव पेज: मतगणना जारी है; हर नतीजे की जानकारी इसी पेज पर आती रहेगी।', category: cat.sports.id, author: desk.id, contentLabel: 'staff', breaking: true,
+    liveIntro: lex(['नमूना लाइव कवरेज – असली घटना नहीं।']),
+    liveUpdates: [
+      { postedAt: new Date(Date.now() - 8 * 60e3).toISOString(), text: 'उपाध्यक्ष पद के नतीजे घोषित, विजेता उम्मीदवार को समर्थकों ने घेरा।' },
+      { postedAt: new Date(Date.now() - 22 * 60e3).toISOString(), text: 'अध्यक्ष पद पर मतगणना का दूसरा राउंड शुरू।' },
+      { postedAt: new Date(Date.now() - 65 * 60e3).toISOString(), text: 'मतदान पूरा, मतपेटियाँ गिनती के लिए खोली गईं।' },
+    ],
+    _status: 'published',
+  })
+console.log('seed done')

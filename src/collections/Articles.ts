@@ -1,0 +1,152 @@
+import type { CollectionConfig } from 'payload'
+import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
+import { slugField } from '../fields/slug'
+
+/**
+ * One collection, two post types:
+ *  - article: normal story
+ *  - live:    live blog (timeline of short updates) -> LiveBlogPosting schema
+ * Public URL: /{category.slug}/{slug}   (clean, lowercase, English, stable)
+ */
+export const Articles: CollectionConfig = {
+  slug: 'articles',
+  admin: {
+    useAsTitle: 'title',
+    group: 'Content',
+    defaultColumns: ['title', 'type', 'category', 'author', '_status', 'publishedAt'],
+    listSearchableFields: ['title', 'slug', 'summary'],
+  },
+  access: {
+    read: publishedOrStaff,
+    create: isStaff, // reporters can create drafts
+    update: isStaff,
+    delete: isEditorOrAdmin,
+  },
+  versions: { drafts: { autosave: { interval: 2000 }, schedulePublish: true }, maxPerDoc: 25 },
+  hooks: {
+    beforeChange: [
+      ({ data, originalDoc, req }) => {
+        const role = (req.user as { role?: string } | null)?.role
+        // Reporters may only save drafts; publishing is for editors/admin.
+        if (role === 'reporter' && data._status === 'published') data._status = 'draft'
+        // First publish -> stamp publishedAt (never changed afterwards: no fake dates).
+        if (data._status === 'published' && !data.publishedAt && !originalDoc?.publishedAt) {
+          data.publishedAt = new Date().toISOString()
+        }
+        // "Significant update" checkbox -> stamp modifiedAt (dateModified), then reset the box.
+        if (data.markUpdated) {
+          data.modifiedAt = new Date().toISOString()
+          data.markUpdated = false
+        }
+        return data
+      },
+    ],
+  },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Story',
+          fields: [
+            { name: 'title', type: 'text', required: true, label: 'शीर्षक (Hindi headline)', admin: { description: 'Precise, not sensational. Keep key search words (e.g. IND vs ENG, Sensex) in Latin script.' } },
+            { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'सार (dek / summary)' },
+            {
+              name: 'heroImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Main image',
+              admin: { description: 'Min 1200px wide, original or licensed, with alt + credit.' },
+            },
+            {
+              name: 'body',
+              type: 'richText',
+              label: 'Body',
+              admin: { condition: (_, s) => s?.type !== 'live', description: 'Put the key facts (who/what/where/when) in the first paragraph.' },
+            },
+            {
+              name: 'liveIntro',
+              type: 'richText',
+              label: 'Live intro (optional)',
+              admin: { condition: (_, s) => s?.type === 'live' },
+            },
+            {
+              name: 'liveUpdates',
+              type: 'array',
+              label: 'Live updates (newest is shown first)',
+              admin: { condition: (_, s) => s?.type === 'live', initCollapsed: false },
+              labels: { singular: 'Update', plural: 'Updates' },
+              fields: [
+                { name: 'postedAt', type: 'date', required: true, defaultValue: () => new Date().toISOString(), admin: { date: { pickerAppearance: 'dayAndTime' } } },
+                { name: 'text', type: 'textarea', required: true },
+                { name: 'image', type: 'upload', relationTo: 'media' },
+              ],
+            },
+            {
+              name: 'sources',
+              type: 'array',
+              label: 'Sources / references',
+              admin: { description: 'Link primary documents, official statements, data (builds trust).' },
+              fields: [
+                { name: 'label', type: 'text', required: true },
+                { name: 'url', type: 'text' },
+              ],
+            },
+            {
+              name: 'corrections',
+              type: 'array',
+              label: 'Corrections / clarifications',
+              admin: { description: 'Shown at the end of the story (see Correction Policy).' },
+              fields: [
+                { name: 'note', type: 'textarea', required: true },
+                { name: 'date', type: 'date', required: true, defaultValue: () => new Date().toISOString() },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'SEO',
+          fields: [
+            { name: 'metaTitle', type: 'text', maxLength: 60, admin: { description: '≤ 60 chars. Empty = headline.' } },
+            { name: 'metaDescription', type: 'textarea', maxLength: 160, admin: { description: '≤ 160 chars. Empty = summary.' } },
+            { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
+            { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Do not index this story' },
+          ],
+        },
+      ],
+    },
+
+    // ---- sidebar ----
+    { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar' }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
+    slugField(),
+    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, admin: { position: 'sidebar' } },
+    { name: 'author', type: 'relationship', relationTo: 'authors', required: true, index: true, admin: { position: 'sidebar' } },
+    {
+      name: 'contentLabel',
+      type: 'select',
+      defaultValue: 'staff',
+      required: true,
+      admin: { position: 'sidebar', description: 'Readers must be able to tell these apart.' },
+      options: [
+        { label: 'Staff reporting', value: 'staff' },
+        { label: 'Agency copy', value: 'agency' },
+        { label: 'Opinion', value: 'opinion' },
+        { label: 'Sponsored', value: 'sponsored' },
+        { label: 'Reader submitted', value: 'ugc' },
+      ],
+    },
+    {
+      type: 'row',
+      admin: { position: 'sidebar' },
+      fields: [
+        { name: 'featured', type: 'checkbox', label: 'Lead', defaultValue: false },
+        { name: 'breaking', type: 'checkbox', label: 'Breaking', defaultValue: false },
+        { name: 'trending', type: 'checkbox', label: 'Trending', defaultValue: false },
+      ],
+    },
+    { name: 'videoUrl', type: 'text', label: 'YouTube URL', admin: { position: 'sidebar' } },
+    { name: 'publishedAt', type: 'date', index: true, admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' }, description: 'Set automatically on first publish. Not changed later.' } },
+    { name: 'modifiedAt', type: 'date', admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'Public "updated" time. Only changes when you tick the box below.' } },
+    { name: 'markUpdated', type: 'checkbox', defaultValue: false, label: 'Significant update (changes the public updated time)', admin: { position: 'sidebar' } },
+  ],
+}

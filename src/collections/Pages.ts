@@ -1,0 +1,17 @@
+import type { CollectionConfig } from 'payload'
+import { isAdmin, isEditorOrAdmin, publishedOrStaff } from '../access'
+import { slugField } from '../fields/slug'
+
+// About, Contact, Editorial Policy, Privacy, Terms, Disclaimer, Grievance, Correction Policy.
+export const Pages: CollectionConfig = {
+  slug: 'pages',
+  admin: { useAsTitle: 'title', group: 'Content' },
+  access: { read: publishedOrStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
+  versions: { drafts: true, maxPerDoc: 15 },
+  fields: [
+    { name: 'title', type: 'text', required: true },
+    slugField('e.g. about-us, privacy-policy, grievance-redressal'),
+    { name: 'content', type: 'richText', required: true },
+    { name: 'metaDescription', type: 'textarea', maxLength: 160 },
+  ],
+}
