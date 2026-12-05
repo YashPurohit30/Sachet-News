@@ -27,8 +27,10 @@
 | Alt text + credit required on every image | `src/collections/Media.ts` |
 | Empty author pages are `noindex` | `src/app/(frontend)/author/[slug]/page.tsx` |
 
+Search page `/search` (noindex, disallowed in robots) is built in `src/app/(frontend)/search/page.tsx`; `/latest` and `/live` list pages exist.
+
 > [!TODO]
-> Still to build: `/search` page (referenced by SearchAction and disallowed in robots), image sitemap, ads.txt, consent banner, `hreflang` (only when an English edition exists), Web Stories, 404/410 handling for removed stories, Organization `sameAs` social URLs, og:image fallback.
+> Still to build: image sitemap, ads.txt, consent banner, `hreflang` (only when an English edition exists), Web Stories, 404/410 handling for removed stories, Organization `sameAs` social URLs, og:image fallback.
 
 ## Known Hot Paths
 > [!TODO]

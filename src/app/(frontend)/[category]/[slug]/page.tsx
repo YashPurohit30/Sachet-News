@@ -3,8 +3,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { Ad, Section, RowN } from '@/components/Cards'
+import { ArticleTools } from '@/components/ArticleTools'
+import { Ago } from '@/components/Ago'
 import { JsonLd } from '@/components/JsonLd'
-import { SITE_URL, articleUrl, categoryUrl, getPayloadClient, iso } from '@/lib/site'
+import { ReadProgress } from '@/components/ReadProgress'
+import { toCard, type Card } from '@/lib/content'
+import { SITE_URL, articleUrl, categoryUrl, getPayloadClient, iso, lexicalToText } from '@/lib/site'
 import { articleLd, breadcrumbLd, mediaUrl } from '@/lib/schema'
 import type { Author, Category, Media } from '@/payload-types'
 
@@ -35,6 +40,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const fmt = (d?: string | null) => (d ? new Intl.DateTimeFormat('hi-IN', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(d)) + ' IST' : '')
+const clock = (d: string) => new Intl.DateTimeFormat('hi-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(d)) + ' IST'
+const LABEL: Record<string, string> = { agency: 'एजेंसी', opinion: 'राय (Opinion)', sponsored: 'Sponsored', ugc: 'पाठक की ओर से' }
+
+type LexRoot = { root: { children: unknown[] } & Record<string, unknown> }
+/** Split rich text after the 2nd paragraph so an ad slot can sit in the middle of the story. */
+function splitBody(body: unknown): [LexRoot | null, LexRoot | null] {
+  const b = body as LexRoot | null
+  if (!b?.root?.children) return [null, null]
+  const kids = b.root.children
+  if (kids.length <= 2) return [b, null]
+  return [{ root: { ...b.root, children: kids.slice(0, 2) } }, { root: { ...b.root, children: kids.slice(2) } }]
+}
 
 export default async function ArticlePage({ params }: Props) {
   const { category, slug } = await params
@@ -44,51 +61,105 @@ export default async function ArticlePage({ params }: Props) {
   const author = a.author as Author
   // Wrong category in URL → one-to-one permanent redirect to the canonical URL.
   if (cat.slug !== category) permanentRedirect(`/${cat.slug}/${a.slug}`)
+
+  const payload = await getPayloadClient()
+  const { docs: relDocs } = await payload.find({ collection: 'articles', depth: 2, limit: 3, sort: '-publishedAt', where: { _status: { equals: 'published' }, category: { equals: cat.id }, id: { not_equals: a.id } } })
+  const related = relDocs.map(toCard).filter((x): x is Card => !!x)
+
   const hero = a.heroImage as Media | null | undefined
+  const isLive = a.type === 'live'
   const updates = [...(a.liveUpdates ?? [])].sort((x, y) => +new Date(y.postedAt) - +new Date(x.postedAt))
   const showModified = a.modifiedAt && a.publishedAt && a.modifiedAt !== a.publishedAt
+  const [head, tail] = splitBody(a.body)
+  const words = lexicalToText(a.body).split(/\s+/).filter(Boolean).length
+  const mins = Math.max(1, Math.round(words / 180))
+  const keyPoints = !isLive && a.body ? lexicalToText(a.body).split('।').map((s) => s.trim()).filter(Boolean).slice(0, 3) : []
+
   return (
-    <article>
+    <article className="mx-auto max-w-[760px]">
+      <ReadProgress />
       <JsonLd data={articleLd(a, cat, author)} />
       <JsonLd data={breadcrumbLd([{ name: 'होम', url: SITE_URL }, { name: cat.name, url: categoryUrl(cat.slug) }, { name: a.title, url: articleUrl(cat.slug, a.slug) }])} />
-      <nav className="crumbs" aria-label="ब्रेडक्रम्ब"><Link href="/">होम</Link> › <Link href={`/${cat.slug}`}>{cat.name}</Link></nav>
-      {a.contentLabel && a.contentLabel !== 'staff' && <span className="tag">{({ agency: 'एजेंसी', opinion: 'राय (Opinion)', sponsored: 'Sponsored', ugc: 'पाठक की ओर से' } as Record<string, string>)[a.contentLabel]}</span>}
-      <h1>{a.type === 'live' && <span className="tag">LIVE: </span>}{a.title}</h1>
-      <p className="dek">{a.summary}</p>
-      <p className="meta">
-        {author.isDesk ? author.name : <Link href={`/author/${author.slug}`}>{author.name}</Link>} ·{' '}
-        <time dateTime={iso(a.publishedAt)}>प्रकाशित: {fmt(a.publishedAt)}</time>
-        {showModified && <> · <time dateTime={iso(a.modifiedAt)}>अपडेट: {fmt(a.modifiedAt)}</time></>}
-      </p>
+
+      <nav className="mt-4 flex flex-wrap gap-1.5 text-[13px] text-ink3" aria-label="ब्रेडक्रम्ब">
+        <Link className="font-semibold text-red" href="/">होम</Link> › <Link className="font-semibold text-red" href={`/${cat.slug}`}>{cat.name}</Link>
+      </nav>
+      <span className="mt-3 inline-block font-latin text-xs font-extrabold text-red">
+        {isLive ? <><i className="ldot" />LIVE</> : a.breaking ? 'BREAKING NEWS' : cat.name}
+        {a.contentLabel && a.contentLabel !== 'staff' && <span className="ml-2 rounded bg-chip px-1.5 py-0.5 text-ink2">{LABEL[a.contentLabel]}</span>}
+      </span>
+      <h1 className="my-2.5 text-[clamp(26px,5vw,40px)] leading-[1.25] font-extrabold tracking-[-0.4px] text-balance">
+        {isLive && <span className="mr-1 font-latin text-red">LIVE:</span>}{a.title}
+      </h1>
+      <p className="text-lg leading-normal text-ink2">{a.summary}</p>
+
+      <div className="my-4 flex flex-wrap items-center gap-2.5 border-y border-line py-3">
+        <span className="grid size-10 place-items-center rounded-full bg-red font-extrabold text-white" aria-hidden="true">{author.name[0]}</span>
+        <div className="min-w-[140px] flex-1 text-sm">
+          <b className="block">{author.isDesk ? author.name : <Link href={`/author/${author.slug}`}>{author.name}</Link>}</b>
+          <time dateTime={iso(a.publishedAt)}>प्रकाशित: {fmt(a.publishedAt)}</time>
+          {showModified && <> · <time dateTime={iso(a.modifiedAt)}>अपडेट: {fmt(a.modifiedAt)}</time></>}
+          {!isLive && <> · {mins} मिनट में पढ़ें</>}
+        </div>
+        <ArticleTools title={a.title} />
+      </div>
+
       {hero?.url && (
-        <figure>
-          <Image src={hero.sizes?.hero?.url || hero.url} alt={hero.alt} width={1200} height={675} priority sizes="(max-width: 860px) 100vw, 860px" />
-          <figcaption className="meta">{[hero.caption, hero.credit].filter(Boolean).join(' · ')}</figcaption>
+        <figure className="my-1.5">
+          <div className="thumb !rounded-[14px]">
+            <Image src={hero.sizes?.hero?.url || hero.url} alt={hero.alt} fill priority sizes="(max-width: 760px) 100vw, 760px" />
+          </div>
+          <figcaption className="mt-1.5 mb-[18px] text-[13px] text-ink3">{[hero.caption, hero.credit].filter(Boolean).join(' · ')}</figcaption>
         </figure>
       )}
-      {a.type === 'live' ? (
+
+      {keyPoints.length > 0 && (
+        <div className="mt-1 mb-[22px] rounded-xl border border-line border-l-4 border-l-red bg-card px-4 py-3.5">
+          <b className="mb-1.5 block">मुख्य बातें</b>
+          <ul className="list-disc pl-[18px] text-[15px]">{keyPoints.map((k, n) => <li key={n} className="my-1">{k}</li>)}</ul>
+        </div>
+      )}
+
+      {isLive ? (
         <>
-          {a.liveIntro && <RichText data={a.liveIntro} />}
-          <h2>लाइव अपडेट</h2>
-          <ol className="live-tl">
-            {updates.map((u) => (
-              <li key={u.id}>
-                <time dateTime={iso(u.postedAt)}>{fmt(u.postedAt)}</time>
-                <p>{u.text}</p>
-              </li>
-            ))}
-          </ol>
+          {a.liveIntro && <div className="prose-hi"><RichText data={a.liveIntro} /></div>}
+          <section className="my-[22px]" aria-label="लाइव अपडेट">
+            <div className="sh"><h2><i className="ldot" style={{ background: '#fff' }} />लाइव अपडेट</h2>{updates[0] && <span className="text-[13px] text-ink3">आख़िरी अपडेट <Ago at={updates[0].postedAt} /></span>}</div>
+            <ol className="tl">
+              {updates.map((u) => {
+                const im = u.image as Media | null | undefined
+                return (
+                  <li key={u.id}>
+                    <time dateTime={iso(u.postedAt)}>{clock(u.postedAt)}</time>
+                    <p className="mb-2 leading-[1.7]">{u.text}</p>
+                    {im?.url && (
+                      <div className="thumb !mt-1.5 !rounded-[10px]"><Image src={im.sizes?.card?.url || im.url} alt={im.alt} fill sizes="(max-width: 760px) 100vw, 700px" /></div>
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
         </>
       ) : (
-        a.body && <RichText data={a.body} />
+        <div className="prose-hi">
+          {head && <RichText data={head as never} />}
+          <Ad kind="in" />
+          {tail && <RichText data={tail as never} />}
+        </div>
       )}
+
       {a.sources && a.sources.length > 0 && (
-        <section><h2>स्रोत</h2><ul>{a.sources.map((s) => <li key={s.id}>{s.url ? <a href={s.url} rel="noopener nofollow">{s.label}</a> : s.label}</li>)}</ul></section>
+        <Section title="स्रोत"><ul className="list-disc pl-5">{a.sources.map((s) => <li key={s.id}>{s.url ? <a className="font-semibold text-red underline" href={s.url} rel="noopener nofollow">{s.label}</a> : s.label}</li>)}</ul></Section>
       )}
       {a.corrections && a.corrections.length > 0 && (
-        <section className="card"><h2>सुधार</h2>{a.corrections.map((c) => <p key={c.id}><b>{fmt(c.date)}:</b> {c.note}</p>)}</section>
+        <section className="mt-5 rounded-xl border border-line bg-card p-4"><h2 className="mb-2 font-extrabold">सुधार</h2>{a.corrections.map((c) => <p key={c.id}><b>{fmt(c.date)}:</b> {c.note}</p>)}</section>
       )}
-      <p className="meta">ख़बर में कोई ग़लती दिखी? <Link href="/page/correction-policy">हमें बताएँ</Link></p>
+      <p className="mt-1 text-[13px] text-ink3">ख़बर में कोई ग़लती दिखी? <Link className="font-bold text-red" href="/page/correction-policy">हमें बताएँ</Link></p>
+
+      {related.length > 0 && (
+        <Section title="ये भी पढ़ें"><div className="rounded-[14px] border border-line bg-card px-3.5">{related.map((c) => <RowN key={c.id} c={c} />)}</div></Section>
+      )}
     </article>
   )
 }

@@ -10,7 +10,7 @@ A Hindi-first, mobile-first news website for a news channel ("Sachet" = alert; t
 > Name options listed by the client: Sachet Now, Sachet Wire, Sachet News, THE PULSE, THE POINT, THE Flash, BHARAT PULSE. Decide, then check trademark (IP India), social handles and domain.
 
 ## Current Phase
-Backend foundation: Payload CMS + Postgres + SEO layer are scaffolded (`src/payload.config.ts`, `src/app/`). The approved design lives in the separate HTML demo repo (`YashPurohit30/Sachet-News`, index.html, live at https://sachet-news.vercel.app, always `noindex`). Porting that design to Tailwind is the next step (not started; the current frontend uses minimal CSS in `src/app/(frontend)/styles.css`).
+Backend foundation: Payload CMS + Postgres + SEO layer are scaffolded (`src/payload.config.ts`, `src/app/`). The approved design lives in the separate HTML demo repo (`YashPurohit30/Sachet-News`, index.html, live at https://sachet-news.vercel.app, always `noindex`). The design is ported to Tailwind 4 (header, drawer, ticker, slider, state card, category blocks, article, live timeline, footer). Still to port: saved stories/bookmarks, web stories, horoscope widget.
 
 ## Key Features
 1. **Articles + Live posts:** one `articles` collection with `type: article | live` (`src/collections/Articles.ts`); live posts have a `liveUpdates` timeline and emit `LiveBlogPosting` schema.
