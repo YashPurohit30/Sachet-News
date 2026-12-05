@@ -322,6 +322,19 @@ footer .soc button{background:rgba(255,255,255,.12);color:#fff}
 .cbox .row{border-bottom:0;border-top:1px solid var(--line)}
 .pill{display:block;width:max-content;max-width:100%;margin:14px auto 0;padding:13px 30px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;text-align:center}
 @media (min-width:900px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* live blog */
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:middle;animation:lp 1.4s infinite}
+@keyframes lp{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.ldot{animation:none}}
+.lvchip{font-weight:800}
+.lv{margin:22px 0}
+.lvs{font-size:13px;color:var(--ink3)}
+.tl{list-style:none;margin:8px 0 0 6px;padding:0 0 0 14px;border-left:2px solid var(--red)}
+.tl li{position:relative;padding:0 0 22px 12px}
+.tl li::before{content:"";position:absolute;left:-22px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--bg)}
+.tl time{display:block;font:700 13px Inter,sans-serif;color:var(--red);margin-bottom:4px}
+.tl p{margin:0 0 8px;line-height:1.7}
+.tl .thumb{aspect-ratio:16/9;border-radius:10px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -393,7 +406,7 @@ const A=[
  "दिल्ली–वाराणसी हाई-स्पीड रेल कॉरिडोर को मंज़ूरी, 4 घंटे से कम में पूरा होगा सफ़र",
  "अधिकारियों के अनुसार निर्माण अगले साल तीन चरणों में शुरू होगा, पहला हिस्सा 2030 तक खुलेगा।",
  "सरकार ने दिल्ली और वाराणसी को जोड़ने वाले नए हाई-स्पीड रेल कॉरिडोर को मंज़ूरी दे दी है। अधिकारियों के मुताबिक़ इससे सफ़र चार घंटे से भी कम का हो जाएगा।|निर्माण तीन चरणों में होगा। दिल्ली से आगरा तक का पहला हिस्सा 2030 तक खुलने की उम्मीद है, और रास्ते के बड़े शहरों में स्टेशन बनेंगे।|अधिकारियों ने कहा कि इस परियोजना से निर्माण के दौरान हज़ारों नौकरियाँ बनेंगी और मौजूदा ट्रेनों पर दबाव कम होगा।"],
-["cold-wave-alert-north-india-school-timings","india",10,6,"BTL","मौसम डेस्क",
+["cold-wave-alert-north-india-school-timings","india",10,6,"BT","मौसम डेस्क",
  "शीतलहर का अलर्ट: उत्तर भारत के 6 राज्यों में पारा गिरा, कई ज़िलों में स्कूलों का समय बदला",
  "मौसम विभाग के मुताबिक़ अगले तीन दिनों में तापमान और गिर सकता है।",
  "मौसम विभाग ने छह उत्तरी राज्यों में शीतलहर का अलर्ट जारी किया है।|कई ज़िलों में स्कूलों का समय बदला गया है, और सुबह घने कोहरे से ट्रेनें और उड़ानें प्रभावित हो सकती हैं।|डॉक्टरों ने बुज़ुर्गों और बच्चों को गर्म कपड़े पहनने और सुबह जल्दी बाहर न निकलने की सलाह दी है।"],
@@ -552,8 +565,17 @@ const A=[
 ["new-film-trailer-out-fans-excited","entertainment",125,2,"V","एंटरटेनमेंट डेस्क",
  "नई फ़िल्म का ट्रेलर रिलीज़, सोशल मीडिया पर फ़ैन्स में उत्साह",
  "ट्रेलर को कुछ ही घंटों में लाखों व्यूज़ मिले।",
- "एक नई फ़िल्म का ट्रेलर रिलीज़ हो गया है।|ट्रेलर को कुछ ही घंटों में लाखों व्यूज़ मिले और सोशल मीडिया पर चर्चा शुरू हो गई।|फ़िल्म अगले महीने सिनेमाघरों में आएगी।"]
-].map(([slug,cat,mins,c,fl,author,title,sum,body])=>({slug,cat,t:Date.now()-mins*6e4,c,author,
+ "एक नई फ़िल्म का ट्रेलर रिलीज़ हो गया है।|ट्रेलर को कुछ ही घंटों में लाखों व्यूज़ मिले और सोशल मीडिया पर चर्चा शुरू हो गई।|फ़िल्म अगले महीने सिनेमाघरों में आएगी।"],
+["ioa-election-live-updates-sample","sports",8,9,"BL","स्पोर्ट्स डेस्क",
+ "IOA चुनाव: अध्यक्ष और उपाध्यक्ष पदों के नतीजे, पल-पल की अपडेट",
+ "मतगणना जारी है; हर नतीजे की जानकारी इसी पेज पर आती रहेगी।",
+ "भारतीय ओलंपिक संघ के चुनाव में मतदान पूरा हो चुका है और मतगणना जारी है।|हर पद का नतीजा आते ही इस पेज पर जोड़ा जाएगा।",
+ [[8,"उपाध्यक्ष पद के नतीजे घोषित, विजेता उम्मीदवार को समर्थकों ने घेरा।",1],
+  [22,"अध्यक्ष पद पर मतगणना का दूसरा राउंड शुरू।",-1],
+  [41,"कोषाध्यक्ष पद के लिए उम्मीदवार सबसे आगे चल रहे हैं।",-1],
+  [65,"मतदान पूरा, मतपेटियाँ गिनती के लिए खोली गईं।",4],
+  [95,"मतदान केंद्र पर सुबह से ही लंबी कतारें, 90% से ज़्यादा प्रतिनिधियों ने वोट डाला।",-1]]],
+].map(([slug,cat,mins,c,fl,author,title,sum,body,up])=>({slug,cat,t:Date.now()-mins*6e4,c,author,up:(up||[]).map(([m,x,ph])=>({t:Date.now()-m*6e4,x,ph})),
   featured:fl.includes("F"),breaking:fl.includes("B"),trending:fl.includes("T"),live:fl.includes("L"),video:fl.includes("V"),
   title,sum,body:body.split("|")}));
 
@@ -638,8 +660,9 @@ const sorted=()=>[...A].sort((x,y)=>y.t-x.t);
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return "अभी-अभी";if(m<60)return m+" मिनट पहले";const h=Math.round(m/60);return h<24?h+" घंटे पहले":Math.round(h/24)+" दिन पहले"};
 const agoH=t=>`<span class="ago" data-t="${t}">${ago(t)}</span>`;
 const col=a=>COLORS[a.c%COLORS.length];
-const thumb=(a,tag)=>{const [x,y]=col(a);return `<div class="thumb${a.video?" vid":""}" style="--a:${x};--b:${y}">${tag?`<span class="tag${a.breaking?" brk":""}">${a.breaking?"BREAKING":esc(catName(a.cat))}</span>`:""}</div>`};
+const thumb=(a,tag)=>{const [x,y]=col(a);return `<div class="thumb${a.video?" vid":""}" style="--a:${x};--b:${y}">${tag?`<span class="tag${a.breaking?" brk":""}">${a.live?"● LIVE":a.breaking?"BREAKING":esc(catName(a.cat))}</span>`:""}</div>`};
 const ttl=a=>(a.live?'<span class="livelbl">LIVE:</span>':"")+esc(a.title);
+const lives=()=>sorted().filter(a=>a.live);
 const href=a=>"#story-"+a.slug;
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)};
 const row=a=>`<article class="row"><a href="${href(a)}" tabindex="-1" aria-hidden="true">${thumb(a)}</a><div><span class="tag">${esc(catName(a.cat))}</span><h3><a href="${href(a)}">${ttl(a)}</a></h3><div class="meta">${agoH(a.t)}</div></div></article>`;
@@ -654,7 +677,7 @@ const empty=(h,p)=>`<div class="empty"><b>${esc(h)}</b>${esc(p)}</div>`;
 const ad=k=>k==="in"?'<div class="ad ad-in" role="complementary" aria-label="विज्ञापन"><span>विज्ञापन की जगह · 300×250</span></div>'
   :`<div class="ad ad-${k}" role="complementary" aria-label="विज्ञापन"><span class="m">विज्ञापन की जगह · ${k==="top"?"320×100":"300×250"}</span><span class="d">विज्ञापन की जगह · 728×90</span></div>`;
 const socBtns=()=>SOC.map(x=>`<button type="button" data-soc="${x[0]}" aria-label="${x[0]} पर सचेत न्यूज़">${x[1]}</button>`).join("");
-const slider=sl=>`<div class="slider"><div class="slides" id="slides" aria-label="बड़ी ख़बरें">${sl.map((a,i)=>{const h=i?"h2":"h1";return `<a class="slide" href="${href(a)}">${thumb(a)}<div class="ov"><span class="tag">${a.breaking?"BREAKING":i?esc(catName(a.cat)):"बड़ी ख़बर"}</span><${h} class="ttl">${ttl(a)}</${h}><div class="meta">${esc(a.author)} · ${agoH(a.t)}</div></div></a>`}).join("")}</div>
+const slider=sl=>`<div class="slider"><div class="slides" id="slides" aria-label="बड़ी ख़बरें">${sl.map((a,i)=>{const h=i?"h2":"h1";return `<a class="slide" href="${href(a)}">${thumb(a)}<div class="ov"><span class="tag">${a.live?"● LIVE":a.breaking?"BREAKING":i?esc(catName(a.cat)):"बड़ी ख़बर"}</span><${h} class="ttl">${ttl(a)}</${h}><div class="meta">${esc(a.author)} · ${agoH(a.t)}</div></div></a>`}).join("")}</div>
   <div class="dots" role="group" aria-label="स्लाइड चुनें">${sl.map((a,i)=>`<button type="button" data-i="${i}" aria-label="स्लाइड ${i+1}" aria-current="${i===0}"></button>`).join("")}</div></div>`;
 const sec=(h,link,inner)=>`<section><div class="sh"><h2>${h}</h2>${link||""}</div>${inner}</section>`;
 
@@ -688,6 +711,7 @@ home(){
 },
 list(title,items,more){return sec(esc(title),"",items.length?`<div class="grid">${items.slice(0,more?shown:99).map(card).join("")}</div>${more&&items.length>shown?'<button class="more" id="moreBtn">और ख़बरें देखें</button>':""}`:empty("अभी इस सेक्शन में कोई ख़बर नहीं","जल्द ही नई ख़बरें जोड़ी जाएँगी।"))},
 cat(id){shown=6;const n=catName(id);setMeta(n+" News in Hindi: "+n+" की ताज़ा ख़बरें – सचेत न्यूज़",n+" से जुड़ी ताज़ा हिंदी ख़बरें।",{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"होम","item":SITE},{"@type":"ListItem","position":2,"name":n,"item":SITE+id}]});$("#canon").href=SITE+id;return ad("top")+V.list(n+" की ख़बरें",sorted().filter(a=>a.cat===id),1)},
+live(){setMeta("Live Updates in Hindi: लाइव अपडेट – सचेत न्यूज़","पल-पल की लाइव अपडेट।");const it=lives();return ad("top")+sec("● LIVE अपडेट","",it.length?`<div class="grid">${it.map(card).join("")}</div>`:empty("अभी कोई लाइव कवरेज नहीं","किसी बड़ी घटना पर लाइव पेज यहाँ दिखेगा।"))},
 latest(){setMeta("Latest News in Hindi: ताज़ा ख़बरें – सचेत न्यूज़","ताज़ा हिंदी ख़बरें।");return ad("top")+V.list("ताज़ा ख़बरें",sorted(),1)},
 saved(){setMeta("सेव की गई ख़बरें – सचेत न्यूज़","सेव की गई ख़बरें");const it=sorted().filter(a=>saved.has(a.slug));return it.length?V.list("सेव की गई ख़बरें",it):sec("सेव की गई ख़बरें","",empty("अभी कुछ सेव नहीं है","किसी भी ख़बर पर बुकमार्क दबाकर बाद में पढ़ें।"))},
 search(q){const k=q.trim().toLowerCase();setMeta("खोज: "+q+" – सचेत न्यूज़","खोज परिणाम");
@@ -710,21 +734,24 @@ story(slug){
   $("#canon").href=url;
   const isS=saved.has(a.slug);
   return `<article class="art"><nav class="crumb" aria-label="ब्रेडक्रम्ब"><a href="#home">होम</a> › <a href="#cat-${a.cat}">${esc(catName(a.cat))}</a></nav>
-  <span class="tag" style="margin-top:12px">${a.breaking?"BREAKING NEWS":esc(catName(a.cat))}</span>
+  <span class="tag" style="margin-top:12px">${a.live?"● LIVE":a.breaking?"BREAKING NEWS":esc(catName(a.cat))}</span>
   <h1>${ttl(a)}</h1><p class="dek">${esc(a.sum)}</p>
   <div class="byline"><span class="av">${esc(a.author[0])}</span><div class="who"><b>${esc(a.author)}</b><time datetime="${new Date(a.t).toISOString()}">अपडेट ${agoH(a.t)}</time> · ${mins} मिनट में पढ़ें</div>
    <div class="tools"><button id="fsDown" aria-label="छोटा टेक्स्ट">A−</button><button id="fsUp" aria-label="बड़ा टेक्स्ट">A+</button>
    <button id="saveBtn" class="${isS?"on":""}" aria-pressed="${isS}" aria-label="सेव करें"><svg width="18" height="18" viewBox="0 0 24 24" fill="${isS?"currentColor":"none"}" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
    <button id="shareBtn" aria-label="शेयर करें"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div>
   ${thumb(a)}<p class="cap">प्रतीकात्मक तस्वीर · फ़ोटो: सचेत न्यूज़</p>
-  <div class="keys"><b>मुख्य बातें</b><ul>${a.body.map(p=>`<li>${esc(p.split("।")[0])}</li>`).join("")}</ul></div>
+  ${a.live?"":`<div class="keys"><b>मुख्य बातें</b><ul>${a.body.map(p=>`<li>${esc(p.split("।")[0])}</li>`).join("")}</ul></div>`}
   <div class="body" id="body" style="--fs:${fs}">${a.body.map((p,i)=>`<p>${esc(p)}</p>${i===1?ad("in"):""}`).join("")}</div>
+  ${a.live?liveTL(a):""}
   <p class="note fix">ख़बर में कोई ग़लती दिखी? <a class="link" href="#page-correction-policy">हमें बताएँ</a></p>
   ${sec("ये भी पढ़ें","",`<div class="box">${rel.map(row).join("")}</div>`)}</article>`;
 }};
 
+const clk=t=>new Date(t).toLocaleTimeString("hi-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
+const liveTL=a=>{const u=[...a.up].sort((x,y)=>y.t-x.t);return `<section class="lv" aria-label="लाइव अपडेट"><div class="sh"><h2><i class="ldot"></i>लाइव अपडेट</h2><span class="lvs">आख़िरी अपडेट ${agoH(u[0].t)}</span></div><ol class="tl">${u.map(e=>`<li><time datetime="${new Date(e.t).toISOString()}">${clk(e.t)} IST</time><p>${esc(e.x)}</p>${e.ph>=0?`<div class="thumb" style="--a:${COLORS[e.ph%COLORS.length][0]};--b:${COLORS[e.ph%COLORS.length][1]}"></div><p class="cap">प्रतीकात्मक तस्वीर</p>`:""}</li>`).join("")}</ol></section>`};
 function chrome(r){
-  $("#cats").innerHTML=`<a href="#home" class="${r==="home"?"on":""}">होम</a><a href="#latest" class="${r==="latest"?"on":""}">ताज़ा ख़बरें</a>`+CATS.map(c=>`<a href="#cat-${c[0]}" class="${r==="cat-"+c[0]?"on":""}">${c[1]}</a>`).join("");
+  $("#cats").innerHTML=`<a href="#home" class="${r==="home"?"on":""}">होम</a><a href="#latest" class="${r==="latest"?"on":""}">ताज़ा ख़बरें</a>${lives().length?`<a href="#live" class="lvchip ${r==="live"?"on":""}"><i class="ldot"></i>LIVE</a>`:""}`+CATS.map(c=>`<a href="#cat-${c[0]}" class="${r==="cat-"+c[0]?"on":""}">${c[1]}</a>`).join("");
   document.querySelectorAll("#bottom a").forEach(a=>a.classList.toggle("on",a.dataset.r===r));
 }
 function route(){
@@ -769,7 +796,7 @@ const clock=()=>{const d=new Date();$("#today").textContent=d.toLocaleDateString
 clock();setInterval(clock,15000);
 // ☰ menu drawer
 const lk=(h,t)=>`<a href="#${h}">${esc(t)}</a>`;
-$("#dbody").innerHTML=`<a class="dl" href="#home">होम</a><a class="dl" href="#latest">ताज़ा ख़बरें</a>
+$("#dbody").innerHTML=`<a class="dl" href="#home">होम</a><a class="dl" href="#latest">ताज़ा ख़बरें</a>${lives().length?'<a class="dl" href="#live">● LIVE अपडेट</a>':""}
  <details open><summary>राज्य</summary>${STATES.map(id=>lk("cat-"+id,catName(id))).join("")}</details>
  <details><summary>देश-दुनिया</summary>${lk("cat-india","देश")}${lk("cat-world","अंतरराष्ट्रीय")}</details>
  <details><summary>अन्य</summary>${["utility","politics","sports","entertainment","business","crime"].map(id=>lk("cat-"+id,catName(id))).join("")}</details>
