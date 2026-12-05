@@ -10,7 +10,8 @@ import { JsonLd } from '@/components/JsonLd'
 import { ReadProgress } from '@/components/ReadProgress'
 import { toCard, type Card } from '@/lib/content'
 import { SITE_URL, articleUrl, categoryUrl, getPayloadClient, iso, lexicalToText } from '@/lib/site'
-import { articleLd, breadcrumbLd, mediaUrl } from '@/lib/schema'
+import { followRedirect } from '@/lib/redirects'
+import { articleLd, breadcrumbLd, claimReviewLd, mediaUrl } from '@/lib/schema'
 import type { Author, Category, Media } from '@/payload-types'
 
 export const revalidate = 60
@@ -41,6 +42,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const fmt = (d?: string | null) => (d ? new Intl.DateTimeFormat('hi-IN', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(d)) + ' IST' : '')
 const clock = (d: string) => new Intl.DateTimeFormat('hi-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(d)) + ' IST'
+const VERDICT: Record<string, string> = { true: 'सही', false: 'ग़लत', misleading: 'भ्रामक', partly: 'आंशिक रूप से सही', unproven: 'सबूत नहीं' }
+/** Only real YouTube links become an embed (privacy-friendly domain, lazy-loaded). */
+function youtubeId(u?: string | null) {
+  const m = u?.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)
+  return m?.[1] ?? null
+}
 const LABEL: Record<string, string> = { agency: 'एजेंसी', opinion: 'राय (Opinion)', sponsored: 'Sponsored', ugc: 'पाठक की ओर से' }
 
 type LexRoot = { root: { children: unknown[] } & Record<string, unknown> }
@@ -56,9 +63,15 @@ function splitBody(body: unknown): [LexRoot | null, LexRoot | null] {
 export default async function ArticlePage({ params }: Props) {
   const { category, slug } = await params
   const a = await load(slug)
-  if (!a || typeof a.category !== 'object' || typeof a.author !== 'object') notFound()
+  if (!a || typeof a.category !== 'object' || typeof a.author !== 'object') {
+    await followRedirect(`/${category}/${slug}`) // editor-defined 301/302 for moved stories
+    notFound()
+  }
   const cat = a.category as Category
   const author = a.author as Author
+  const editor = typeof a.editedBy === 'object' ? (a.editedBy as Author | null) : null
+  const yt = youtubeId(a.videoUrl)
+  const claimLd = claimReviewLd(a, articleUrl(cat.slug, a.slug))
   // Wrong category in URL → one-to-one permanent redirect to the canonical URL.
   if (cat.slug !== category) permanentRedirect(`/${cat.slug}/${a.slug}`)
 
@@ -78,7 +91,8 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <article className="mx-auto max-w-[760px]">
       <ReadProgress />
-      <JsonLd data={articleLd(a, cat, author)} />
+      <JsonLd data={articleLd(a, cat, author, editor)} />
+      {claimLd && <JsonLd data={claimLd} />}
       <JsonLd data={breadcrumbLd([{ name: 'होम', url: SITE_URL }, { name: cat.name, url: categoryUrl(cat.slug) }, { name: a.title, url: articleUrl(cat.slug, a.slug) }])} />
 
       <nav className="mt-4 flex flex-wrap gap-1.5 text-[13px] text-ink3" aria-label="ब्रेडक्रम्ब">
@@ -99,6 +113,7 @@ export default async function ArticlePage({ params }: Props) {
           <b className="block">{author.isDesk ? author.name : <Link href={`/author/${author.slug}`}>{author.name}</Link>}</b>
           <time dateTime={iso(a.publishedAt)}>प्रकाशित: {fmt(a.publishedAt)}</time>
           {showModified && <> · <time dateTime={iso(a.modifiedAt)}>अपडेट: {fmt(a.modifiedAt)}</time></>}
+          {editor && <> · संपादन: {editor.isDesk ? editor.name : <Link href={`/author/${editor.slug}`}>{editor.name}</Link>}</>}
           {!isLive && <> · {mins} मिनट में पढ़ें</>}
         </div>
         <ArticleTools title={a.title} />
@@ -111,6 +126,20 @@ export default async function ArticlePage({ params }: Props) {
           </div>
           <figcaption className="mt-1.5 mb-[18px] text-[13px] text-ink3">{[hero.caption, hero.credit].filter(Boolean).join(' · ')}</figcaption>
         </figure>
+      )}
+
+      {a.factCheck?.claim && a.factCheck.rating && (
+        <div className="mt-1 mb-[18px] rounded-xl border border-line border-l-4 border-l-navy bg-card px-4 py-3.5">
+          <b className="block font-latin text-xs text-red">FACT CHECK</b>
+          <p className="my-1 text-[15px]"><b>दावा:</b> {a.factCheck.claim}{a.factCheck.claimant && <> <span className="text-ink3">({a.factCheck.claimant})</span></>}</p>
+          <p className="text-[15px]"><b>नतीजा:</b> {VERDICT[a.factCheck.rating]}</p>
+        </div>
+      )}
+
+      {yt && (
+        <div className="relative my-4 aspect-video overflow-hidden rounded-xl bg-black">
+          <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={a.title} loading="lazy" allowFullScreen className="absolute inset-0 size-full border-0" referrerPolicy="strict-origin-when-cross-origin" />
+        </div>
       )}
 
       {keyPoints.length > 0 && (

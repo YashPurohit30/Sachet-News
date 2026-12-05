@@ -10,6 +10,7 @@ import { slugField } from '../fields/slug'
  */
 export const Articles: CollectionConfig = {
   slug: 'articles',
+  labels: { singular: 'ख़बर (Article)', plural: 'ख़बरें (Articles)' },
   admin: {
     useAsTitle: 'title',
     group: 'Content',
@@ -22,7 +23,7 @@ export const Articles: CollectionConfig = {
     update: isStaff,
     delete: isEditorOrAdmin,
   },
-  versions: { drafts: { autosave: { interval: 2000 }, schedulePublish: true }, maxPerDoc: 25 },
+  versions: { drafts: { schedulePublish: true }, maxPerDoc: 25 }, // manual "Save draft" – no autosave, so no blank drafts pile up
   hooks: {
     beforeChange: [
       ({ data, originalDoc, req }) => {
@@ -102,6 +103,17 @@ export const Articles: CollectionConfig = {
                 { name: 'date', type: 'date', required: true, defaultValue: () => new Date().toISOString() },
               ],
             },
+            {
+              name: 'factCheck',
+              type: 'group',
+              label: 'Fact-check (only for genuine fact-check stories)',
+              admin: { description: 'Fill ALL of claim + rating only if this story fact-checks a specific claim. Leave empty otherwise.' },
+              fields: [
+                { name: 'claim', type: 'textarea', label: 'Claim checked' },
+                { name: 'claimant', type: 'text', label: 'Who made the claim' },
+                { name: 'rating', type: 'select', label: 'Verdict', options: [{ label: 'सही (True)', value: 'true' }, { label: 'ग़लत (False)', value: 'false' }, { label: 'भ्रामक (Misleading)', value: 'misleading' }, { label: 'आंशिक रूप से सही (Partly true)', value: 'partly' }, { label: 'सबूत नहीं (Unproven)', value: 'unproven' }] },
+              ],
+            },
           ],
         },
         {
@@ -110,6 +122,8 @@ export const Articles: CollectionConfig = {
             { name: 'metaTitle', type: 'text', maxLength: 60, admin: { description: '≤ 60 chars. Empty = headline.' } },
             { name: 'metaDescription', type: 'textarea', maxLength: 160, admin: { description: '≤ 160 chars. Empty = summary.' } },
             { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
+            { name: 'titleEn', type: 'text', label: 'English title (optional)', admin: { description: 'For English search. Used as alternative headline in structured data; not shown as the main title.' } },
+            { name: 'tags', type: 'text', hasMany: true, label: 'Tags / keywords (internal)', admin: { description: 'Type a keyword and press Enter. Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).' } },
             { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Do not index this story' },
           ],
         },
@@ -120,7 +134,8 @@ export const Articles: CollectionConfig = {
     { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar' }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
     slugField(),
     { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, admin: { position: 'sidebar' } },
-    { name: 'author', type: 'relationship', relationTo: 'authors', required: true, index: true, admin: { position: 'sidebar' } },
+    { name: 'author', type: 'relationship', relationTo: 'authors', required: true, index: true, label: 'Written by', admin: { position: 'sidebar' } },
+    { name: 'editedBy', type: 'relationship', relationTo: 'authors', label: 'Edited by (optional)', admin: { position: 'sidebar' } },
     {
       name: 'contentLabel',
       type: 'select',

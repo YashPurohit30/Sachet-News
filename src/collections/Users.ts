@@ -3,6 +3,7 @@ import { isAdmin, isAdminField } from '../access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'यूज़र (User)', plural: 'यूज़र्स (Users)' },
   admin: { useAsTitle: 'email', group: 'Admin' },
   auth: true,
   access: {

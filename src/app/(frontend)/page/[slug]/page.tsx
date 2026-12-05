@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { followRedirect } from '@/lib/redirects'
 import { SITE_URL, getPayloadClient } from '@/lib/site'
 
 export const revalidate = 300
@@ -19,8 +20,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function InfoPage({ params }: Props) {
-  const p = await load((await params).slug)
-  if (!p) notFound()
+  const slug = (await params).slug
+  const p = await load(slug)
+  if (!p) {
+    await followRedirect(`/page/${slug}`)
+    notFound()
+  }
   return (
     <article className="mx-auto max-w-[760px]">
       <div className="sh mt-[22px]"><h2>{p.title}</h2></div>

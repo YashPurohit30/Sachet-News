@@ -5,6 +5,7 @@ import { isEditorOrAdmin, isStaff } from '../access'
 // Storage is local for now; move to Cloudinary (or S3) before launch.
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: 'मीडिया (Media)', plural: 'मीडिया (Media)' },
   admin: { group: 'Content' },
   access: { read: () => true, create: isStaff, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   upload: {

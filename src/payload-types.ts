@@ -68,11 +68,15 @@ export interface Config {
   blocks: {};
   collections: {
     articles: Article;
+    'web-stories': WebStory;
+    horoscopes: Horoscope;
     categories: Category;
     authors: Author;
     pages: Page;
     media: Media;
+    subscribers: Subscriber;
     users: User;
+    redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -82,11 +86,15 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'web-stories': WebStoriesSelect<false> | WebStoriesSelect<true>;
+    horoscopes: HoroscopesSelect<false> | HoroscopesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -214,6 +222,14 @@ export interface Article {
       }[]
     | null;
   /**
+   * Fill ALL of claim + rating only if this story fact-checks a specific claim. Leave empty otherwise.
+   */
+  factCheck?: {
+    claim?: string | null;
+    claimant?: string | null;
+    rating?: ('true' | 'false' | 'misleading' | 'partly' | 'unproven') | null;
+  };
+  /**
    * ≤ 60 chars. Empty = headline.
    */
   metaTitle?: string | null;
@@ -222,6 +238,14 @@ export interface Article {
    */
   metaDescription?: string | null;
   ogImage?: (number | null) | Media;
+  /**
+   * For English search. Used as alternative headline in structured data; not shown as the main title.
+   */
+  titleEn?: string | null;
+  /**
+   * Type a keyword and press Enter. Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).
+   */
+  tags?: string[] | null;
   noindex?: boolean | null;
   type: 'article' | 'live';
   /**
@@ -230,6 +254,7 @@ export interface Article {
   slug: string;
   category: number | Category;
   author: number | Author;
+  editedBy?: (number | null) | Author;
   /**
    * Readers must be able to tell these apart.
    */
@@ -363,6 +388,70 @@ export interface Author {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "web-stories".
+ */
+export interface WebStory {
+  id: number;
+  title: string;
+  /**
+   * English, lowercase, hyphens only. Do not change after publishing.
+   */
+  slug: string;
+  cover: number | Media;
+  slides?:
+    | {
+        image: number | Media;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "horoscopes".
+ */
+export interface Horoscope {
+  id: number;
+  /**
+   * The day this horoscope is for
+   */
+  date: string;
+  /**
+   * Exactly 12 – one per sign
+   */
+  signs?:
+    | {
+        sign:
+          | 'aries'
+          | 'taurus'
+          | 'gemini'
+          | 'cancer'
+          | 'leo'
+          | 'virgo'
+          | 'libra'
+          | 'scorpio'
+          | 'sagittarius'
+          | 'capricorn'
+          | 'aquarius'
+          | 'pisces';
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Who wrote it (credit the astrologer)
+   */
+  author?: (number | null) | Author;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -394,6 +483,20 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  /**
+   * User submitted the form themselves
+   */
+  consent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -419,6 +522,30 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null);
+    url?: string | null;
+  };
+  type: '301' | '302';
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -541,6 +668,14 @@ export interface PayloadLockedDocument {
         value: number | Article;
       } | null)
     | ({
+        relationTo: 'web-stories';
+        value: number | WebStory;
+      } | null)
+    | ({
+        relationTo: 'horoscopes';
+        value: number | Horoscope;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
@@ -557,8 +692,16 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -634,14 +777,24 @@ export interface ArticlesSelect<T extends boolean = true> {
         date?: T;
         id?: T;
       };
+  factCheck?:
+    | T
+    | {
+        claim?: T;
+        claimant?: T;
+        rating?: T;
+      };
   metaTitle?: T;
   metaDescription?: T;
   ogImage?: T;
+  titleEn?: T;
+  tags?: T;
   noindex?: T;
   type?: T;
   slug?: T;
   category?: T;
   author?: T;
+  editedBy?: T;
   contentLabel?: T;
   featured?: T;
   breaking?: T;
@@ -650,6 +803,44 @@ export interface ArticlesSelect<T extends boolean = true> {
   publishedAt?: T;
   modifiedAt?: T;
   markUpdated?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "web-stories_select".
+ */
+export interface WebStoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  cover?: T;
+  slides?:
+    | T
+    | {
+        image?: T;
+        text?: T;
+        id?: T;
+      };
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "horoscopes_select".
+ */
+export interface HoroscopesSelect<T extends boolean = true> {
+  date?: T;
+  signs?:
+    | T
+    | {
+        sign?: T;
+        text?: T;
+        id?: T;
+      };
+  author?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -760,6 +951,16 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  consent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -782,6 +983,23 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+      };
+  type?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
