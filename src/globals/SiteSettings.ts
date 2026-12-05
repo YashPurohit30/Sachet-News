@@ -1,0 +1,60 @@
+import type { GlobalConfig } from 'payload'
+import { isAdminField, isEditorOrAdmin } from '../access'
+
+// Replaces the demo's SHOW flags: the editor can switch home sections on/off without a developer.
+export const SiteSettings: GlobalConfig = {
+  slug: 'site-settings',
+  admin: { group: 'Admin' },
+  access: { read: () => true, update: isEditorOrAdmin },
+  fields: [
+    { name: 'siteName', type: 'text', defaultValue: 'Sachet News', required: true },
+    { name: 'tagline', type: 'text', defaultValue: 'सच के साथ, हर पल सचेत' },
+    {
+      name: 'homeSections',
+      type: 'group',
+      label: 'Home page sections',
+      fields: [
+        { name: 'showTicker', type: 'checkbox', defaultValue: true, label: 'Breaking ticker' },
+        { name: 'showRates', type: 'checkbox', defaultValue: false, label: 'आज के भाव (gold/petrol/Sensex)' },
+        { name: 'showHoroscope', type: 'checkbox', defaultValue: false, label: 'आज का राशिफल' },
+        { name: 'showWebStories', type: 'checkbox', defaultValue: false, label: 'वेब स्टोरी' },
+        { name: 'showTrending', type: 'checkbox', defaultValue: false, label: 'ट्रेंडिंग' },
+      ],
+    },
+    {
+      name: 'rates',
+      type: 'array',
+      label: 'Rates widget values',
+      admin: { condition: (d) => Boolean(d?.homeSections?.showRates) },
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'value', type: 'text', required: true },
+        { name: 'change', type: 'text' },
+      ],
+    },
+    {
+      name: 'social',
+      type: 'group',
+      fields: [
+        { name: 'facebook', type: 'text' },
+        { name: 'youtube', type: 'text' },
+        { name: 'x', type: 'text' },
+        { name: 'instagram', type: 'text' },
+        { name: 'whatsapp', type: 'text' },
+      ],
+    },
+    {
+      name: 'organization',
+      type: 'group',
+      label: 'Publisher identity (used for schema + About)',
+      access: { update: isAdminField },
+      fields: [
+        { name: 'legalName', type: 'text' },
+        { name: 'email', type: 'email' },
+        { name: 'phone', type: 'text' },
+        { name: 'address', type: 'textarea' },
+        { name: 'logo', type: 'upload', relationTo: 'media' },
+      ],
+    },
+  ],
+}

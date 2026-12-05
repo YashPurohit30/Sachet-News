@@ -1,0 +1,36 @@
+import type { CollectionConfig } from 'payload'
+import { isAdmin, isAdminField } from '../access'
+
+export const Users: CollectionConfig = {
+  slug: 'users',
+  admin: { useAsTitle: 'email', group: 'Admin' },
+  auth: true,
+  access: {
+    // Anyone logged in may read the user list (needed for pickers); only admin manages accounts.
+    read: ({ req }) => Boolean(req.user),
+    // Allow creating the very first user (admin) from the empty /admin screen.
+    create: async ({ req }) => {
+      if ((req.user as { role?: string } | null)?.role === 'admin') return true
+      const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true })
+      return totalDocs === 0
+    },
+    update: ({ req, id }) => (req.user as { role?: string } | null)?.role === 'admin' || req.user?.id === id,
+    delete: isAdmin,
+  },
+  fields: [
+    { name: 'name', type: 'text' },
+    {
+      name: 'role',
+      type: 'select',
+      required: true,
+      defaultValue: 'admin', // first user becomes admin; create others explicitly
+      saveToJWT: true,
+      options: [
+        { label: 'Admin (developer)', value: 'admin' },
+        { label: 'Editor (can publish)', value: 'editor' },
+        { label: 'Reporter (drafts only)', value: 'reporter' },
+      ],
+      access: { update: isAdminField },
+    },
+  ],
+}

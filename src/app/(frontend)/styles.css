@@ -1,0 +1,25 @@
+/* Minimal functional styles. The approved demo design is ported to Tailwind in the next step. */
+:root { --navy:#1d4695; --red:#c8102e; --ink:#14161a; --line:#e7e8eb; --bg:#f4f5f7; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin:0; font-family: var(--font-deva), var(--font-inter), system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.75; }
+a { color: inherit; }
+.site-header { background: var(--navy); color:#fff; padding: 10px 16px; position: sticky; top:0; z-index:10; }
+.logo { display:block; text-align:center; font: 800 26px/1 var(--font-inter), sans-serif; text-decoration:none; }
+.logo span { display:block; color:#ff4d5e; font-size:14px; letter-spacing:.34em; margin-top:4px; }
+.site-header nav { display:flex; gap:16px; overflow-x:auto; padding-top:10px; white-space:nowrap; }
+.site-header nav a { text-decoration:none; font-weight:600; padding:6px 0; min-height:44px; display:inline-flex; align-items:center; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+h1 { line-height:1.4; font-size: 1.7rem; margin:.4em 0; }
+.dek { font-size:1.1rem; color:#4a4f57; }
+.meta { color:#6b717b; font-size:.9rem; }
+.crumbs { font-size:.9rem; color:#6b717b; }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:10px 0; }
+.card h2, .card h3 { margin:0 0 4px; font-size:1.1rem; line-height:1.5; }
+.tag { color: var(--red); font-weight:800; font-size:.8rem; }
+.live-tl { border-left:2px solid var(--red); margin:12px 0 12px 6px; padding-left:16px; list-style:none; }
+.live-tl li { margin-bottom: 18px; }
+.live-tl time { display:block; color: var(--red); font-weight:700; font-size:.85rem; }
+article img { max-width:100%; height:auto; border-radius:10px; }
+.pager { display:flex; gap:12px; justify-content:space-between; margin:20px 0; }
+.site-footer { background: var(--navy); color:#fff; padding:24px 16px; text-align:center; }
+.site-footer nav { display:flex; flex-wrap:wrap; gap:10px 16px; justify-content:center; }
