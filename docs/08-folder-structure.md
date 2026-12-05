@@ -12,8 +12,8 @@ sachet-news-web/
 │   ├── collections/           # Articles, Categories, Authors, Pages, Media, Users
 │   ├── globals/               # SiteSettings
 │   ├── fields/                # reusable field configs (slug)
-│   ├── components/            # shared React components (JsonLd)
-│   ├── lib/                   # site.ts (URLs, Payload client), schema.ts (JSON-LD builders)
+│   ├── components/            # shared UI: Cards, Thumb, Logo, Social, Footer, header/*, home/*, JsonLd
+│   ├── lib/                   # site.ts (URLs, Payload client), schema.ts (JSON-LD builders), content.ts (Card shape, home queries)
 │   ├── access.ts              # role-based access helpers
 │   ├── payload.config.ts      # CMS config
 │   └── payload-types.ts       # generated — run npm run generate:types

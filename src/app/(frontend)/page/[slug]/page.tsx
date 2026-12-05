@@ -22,9 +22,9 @@ export default async function InfoPage({ params }: Props) {
   const p = await load((await params).slug)
   if (!p) notFound()
   return (
-    <article>
-      <h1>{p.title}</h1>
-      <RichText data={p.content} />
+    <article className="mx-auto max-w-[760px]">
+      <div className="sh mt-[22px]"><h2>{p.title}</h2></div>
+      <div className="prose-hi rounded-[14px] border border-line bg-card p-4"><RichText data={p.content} /></div>
     </article>
   )
 }

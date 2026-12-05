@@ -1,0 +1,19 @@
+import type { Metadata } from 'next'
+import { StoryList } from '@/components/StoryList'
+import { toCard, type Card } from '@/lib/content'
+import { getPayloadClient } from '@/lib/site'
+
+export const revalidate = 60
+type Props = { searchParams: Promise<{ page?: string }> }
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const page = Math.max(1, Number((await searchParams).page) || 1)
+  return { title: 'Latest News in Hindi: ताज़ा ख़बरें', description: 'सचेत न्यूज़ की सबसे ताज़ा हिंदी ख़बरें।', alternates: { canonical: page > 1 ? `/latest?page=${page}` : '/latest' } }
+}
+
+export default async function LatestPage({ searchParams }: Props) {
+  const page = Math.max(1, Number((await searchParams).page) || 1)
+  const payload = await getPayloadClient()
+  const list = await payload.find({ collection: 'articles', depth: 2, limit: 12, page, sort: '-publishedAt', where: { _status: { equals: 'published' } } })
+  return <StoryList title="ताज़ा ख़बरें" items={list.docs.map(toCard).filter((x): x is Card => !!x)} base="/latest" page={page} hasNext={list.hasNextPage} hasPrev={list.hasPrevPage} />
+}

@@ -3,21 +3,19 @@
 > Source of truth for the approved look is the demo repo's index.html (`YashPurohit30/Sachet-News`). This file records what is already applied here.
 
 ## Tokens
-- Navy `#1d4695` (lightened on client feedback 2026-12-05), red `#c8102e`, bright red for "NEWS" on navy `#ff4d5e`, ink `#14161a`, line `#e7e8eb`, background `#f4f5f7` — CSS variables in `src/app/(frontend)/styles.css`.
+- Navy `#1d4695` (lightened on client feedback 2026-12-05), red `#c8102e`, bright red for "NEWS" on navy `#ff4d5e`. Colours are CSS variables using `light-dark()` in `src/app/(frontend)/styles.css`, exposed to Tailwind via `@theme inline` (`bg-navy`, `text-red`, `bg-card`, `border-line`, `bg-page`, `text-ink2`…). Breakpoints: `sm` 720px, `md` 900px, `lg` 1024px.
 
 ## Typography
 - Hindi body: Noto Sans Devanagari; Latin/numbers/logo: Inter (`src/app/(frontend)/layout.tsx`). Body line-height 1.75.
 
 ## Theming
-> [!TODO]
-> Dark mode (`prefers-color-scheme`) exists in the demo but is not ported yet.
+Dark mode follows `prefers-color-scheme` automatically via `light-dark()` tokens (checked in the browser pane).
 
 ## Logo
-- Wordmark "SACHET" (white, red triangle inside the A) with red "NEWS" between two red lines (client's logo option 3). Currently plain text in the header; SVG port is TODO.
+- Wordmark "SACHET" (white, red triangle inside the A) with red "NEWS" between two red lines (client's logo option 3). SVG component `src/components/Logo.tsx`, used in header, drawer and footer.
 
 ## Component Primitives
-> [!TODO]
-> Tailwind + shared components are not set up yet.
+Shared components live in `src/components/` (`Cards.tsx`: RowN, StoryCard, CatBlock, Section, Ad; `Thumb.tsx`; `Social.tsx`; `header/*`; `home/*`). Component classes (`.sh`, `.thumb`, `.tagpill`, `.ad-*`, `.tl`, `.prose-hi`, drawer, slider, ticker) are in `styles.css` under `@layer components`. Image placeholders use a gradient until an editor adds a photo.
 
 ## Voice & Copy
 - Site and menus in Hindi (Devanagari); keep searchable terms in Latin script (IND vs ENG, Sensex, UPI). Labels BREAKING / LIVE are English. Footer links are English.

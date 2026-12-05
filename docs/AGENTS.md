@@ -26,7 +26,7 @@ The CMS and SEO layer are real (Payload + Postgres). The visual design is still 
 
 ## 3. Tech Stack Restrictions
 
-- **Styling:** plain CSS in `src/app/(frontend)/styles.css` today; Tailwind CSS is the planned standard (do not add another styling system).
+- **Styling:** Tailwind CSS 4 utilities + the tokens/component classes in `src/app/(frontend)/styles.css`. No other styling system; colours come from the theme tokens, not hard-coded hex.
 - **Icons:** none chosen yet (inline SVG in the demo). Pick one library before adding icons.
 - **Charts:** not used.
 - **Animations:** CSS only; respect `prefers-reduced-motion`.

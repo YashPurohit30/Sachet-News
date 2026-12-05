@@ -73,3 +73,22 @@ if (!(await find('articles', 'ioa-election-live-updates-sample')))
     _status: 'published',
   })
 console.log('seed done')
+
+// 6. more sample stories so the home layout can be reviewed (3 per category; SAMPLE only)
+const TOPICS = ['नई योजना का ऐलान', 'बड़ी बैठक में अहम फ़ैसले', 'ताज़ा आँकड़े जारी', 'अधिकारियों ने दी जानकारी']
+let n = 0
+for (const [slug, name] of CATS) {
+  for (let k = 1; k <= 3; k++) {
+    const s = `sample-${slug}-${k}`
+    if (await find('articles', s)) continue
+    n++
+    await api('/articles', 'POST', {
+      title: `${name}: ${TOPICS[(k + n) % TOPICS.length]} (नमूना)`, slug: s, type: 'article',
+      summary: `नमूना ख़बर – ${name} सेक्शन के लिए लेआउट जाँचने हेतु।`, category: cat[slug].id, author: desk.id, contentLabel: 'staff',
+      trending: k === 1 && n % 3 === 0, publishedAt: new Date(Date.now() - (n * 17 + k * 5) * 60e3).toISOString(),
+      body: lex(['यह एक नमूना ख़बर है, असली ख़बर नहीं। इसका उपयोग सिर्फ़ डिज़ाइन जाँचने के लिए है।', 'दूसरा पैराग्राफ़ – विज्ञापन की जगह इसके बाद दिखेगी।', 'तीसरा पैराग्राफ़ – बाक़ी ख़बर यहाँ से शुरू होती है।']),
+      _status: 'published',
+    })
+  }
+}
+console.log('extra stories created:', n)

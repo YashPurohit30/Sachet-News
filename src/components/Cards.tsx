@@ -1,0 +1,95 @@
+import Link from 'next/link'
+import type { Card } from '@/lib/content'
+import { Ago } from './Ago'
+import { Thumb } from './Thumb'
+
+export const Title = ({ c }: { c: Card }) => (
+  <>
+    {c.live && <span className="mr-1 font-latin font-extrabold text-red">LIVE:</span>}
+    {c.title}
+  </>
+)
+
+/** Plain row: headline left, photo right, no category label (client's layout). */
+export function RowN({ c }: { c: Card }) {
+  return (
+    <article className="flex gap-3 border-b border-line py-3 last:border-0">
+      <div className="flex-1">
+        <h3 className="text-base leading-[1.4] font-semibold">
+          <Link href={c.href}><Title c={c} /></Link>
+        </h3>
+        <div className="mt-1.5 text-[13px] text-ink3"><Ago at={c.at} /></div>
+      </div>
+      <Link href={c.href} tabIndex={-1} aria-hidden="true" className="flex-none">
+        <Thumb c={c} className="!w-28 !rounded-[10px]" sizes="112px" />
+      </Link>
+    </article>
+  )
+}
+
+/** Card with category tag over the photo (category / latest / search pages). */
+export function StoryCard({ c }: { c: Card }) {
+  return (
+    <article className="overflow-hidden rounded-[14px] border border-line bg-card">
+      <Link href={c.href} className="block">
+        <Thumb c={c} tag className="!rounded-none" />
+        <div className="px-3.5 pt-3 pb-3.5">
+          <h3 className="text-base leading-[1.35] font-bold"><Title c={c} /></h3>
+          <div className="mt-1.5 text-[13px] text-ink3">{c.author} · <Ago at={c.at} /></div>
+        </div>
+      </Link>
+    </article>
+  )
+}
+
+export function Section({ title, more, children }: { title: React.ReactNode; more?: { href: string; label: string }; children: React.ReactNode }) {
+  return (
+    <section className="mt-[22px]">
+      <div className="sh">
+        <h2>{title}</h2>
+        {more && <Link href={more.href}>{more.label}</Link>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** Home block: 1 big photo story + 2 plain rows + red "X की अन्य ख़बरें" button. */
+export function CatBlock({ name, slug, items }: { name: string; slug: string; items: Card[] }) {
+  if (!items.length) return null
+  const [big, ...rest] = items
+  return (
+    <Section title={name}>
+      <div className="rounded-[14px] border border-line bg-card px-3.5 pt-3 pb-[18px]">
+        <Link href={big.href} className="block pb-3">
+          <Thumb c={big} className="!aspect-[16/10]" sizes="(max-width: 900px) 100vw, 560px" />
+          <h3 className="mt-2.5 text-[19px] leading-[1.4] font-extrabold"><Title c={big} /></h3>
+          <div className="mt-1.5 text-[13px] text-ink3"><Ago at={big.at} /></div>
+        </Link>
+        {rest.map((c) => (
+          <div key={c.id} className="border-t border-line"><RowN c={c} /></div>
+        ))}
+        <Link href={`/${slug}`} className="mx-auto mt-3.5 block w-max max-w-full rounded-full bg-red px-[30px] py-[13px] text-center font-bold text-white">
+          {name} की अन्य ख़बरें
+        </Link>
+      </div>
+    </Section>
+  )
+}
+
+export function Ad({ kind }: { kind: 'top' | 'mid' | 'in' }) {
+  const m = kind === 'top' ? '320×100' : '300×250'
+  return (
+    <div className={`ad ad-${kind}`} role="complementary" aria-label="विज्ञापन">
+      <span className="sm:hidden">विज्ञापन की जगह · {m}</span>
+      <span className="hidden sm:inline">विज्ञापन की जगह · {kind === 'in' ? '300×250' : '728×90'}</span>
+    </div>
+  )
+}
+
+export const Empty = ({ title, text }: { title: string; text?: string }) => (
+  <div className="px-4 py-10 text-center text-ink3">
+    <b className="mb-1.5 block text-lg text-ink">{title}</b>
+    {text}
+  </div>
+)
