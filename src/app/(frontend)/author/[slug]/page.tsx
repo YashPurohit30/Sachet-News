@@ -2,11 +2,15 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { SITE_URL, authorUrl, getPayloadClient } from '@/lib/site'
-import { authorLd, breadcrumbLd } from '@/lib/schema'
+import { authorLd, breadcrumbLd, mediaUrl } from '@/lib/schema'
+import { pageMeta, robotsMeta } from '@/lib/seo'
 import { Section, RowN } from '@/components/Cards'
 import { toCard, type Card } from '@/lib/content'
 
 export const revalidate = 300
+export async function generateStaticParams() {
+  return []
+}
 type Props = { params: Promise<{ slug: string }> }
 
 async function load(slug: string) {
@@ -20,9 +24,10 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load((await params).slug)
-  if (!d) return { robots: { index: false } }
+  if (!d) return { robots: robotsMeta(true) }
   // Empty author pages are thin content → noindex until there is at least one published story.
-  return { title: `${d.au.name} – लेखक`, description: d.au.bio.slice(0, 160), alternates: { canonical: authorUrl(d.au.slug) }, robots: d.list.totalDocs === 0 ? { index: false, follow: true } : undefined }
+  const photo = typeof d.au.photo === 'object' ? mediaUrl(d.au.photo) : undefined
+  return pageMeta({ title: `${d.au.name} – लेखक / Author`, description: d.au.bio, canonical: authorUrl(d.au.slug), noindex: d.list.totalDocs === 0, type: 'profile', images: photo ? [{ url: photo }] : undefined })
 }
 
 export default async function AuthorPage({ params }: Props) {

@@ -1,13 +1,17 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/seo'
 import { getLatestHoroscope, dayLabel, signLabel } from '@/lib/extras'
 import { Empty } from '@/components/Cards'
 
 export const revalidate = 300
-export const metadata: Metadata = { title: 'आज का राशिफल (Rashifal Today in Hindi)', description: 'सभी 12 राशियों का आज का राशिफल हिंदी में।', alternates: { canonical: '/rashifal' } }
+export async function generateMetadata(): Promise<Metadata> {
+  const h = await getLatestHoroscope()
+  return pageMeta({ title: 'आज का राशिफल (Rashifal Today in Hindi)', description: 'मेष से मीन तक सभी 12 राशियों का आज का राशिफल हिंदी में – करियर, सेहत, परिवार और धन की भविष्यवाणी।', canonical: '/rashifal', noindex: !h })
+}
 
 export default async function Rashifal() {
   const h = await getLatestHoroscope()
-  if (!h) return <Empty title="राशिफल जल्द आएगा" text="आज का राशिफल अभी प्रकाशित नहीं हुआ है।" />
+  if (!h) return <><h1 className="mt-4 text-[clamp(24px,5vw,34px)] font-extrabold">आज का राशिफल</h1><Empty title="राशिफल जल्द आएगा" text="आज का राशिफल अभी प्रकाशित नहीं हुआ है।" /></>
   return (
     <div className="mx-auto max-w-[760px]">
       <h1 className="mt-4 mb-1 text-[clamp(24px,5vw,34px)] font-extrabold">आज का राशिफल</h1>

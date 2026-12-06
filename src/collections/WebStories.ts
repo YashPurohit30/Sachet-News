@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
+import { refreshAll } from '../lib/revalidate'
 import { slugField } from '../fields/slug'
 
 // Vertical full-screen stories (Google Discover). Home section is switched on in Site settings.
@@ -8,6 +9,7 @@ export const WebStories: CollectionConfig = {
   labels: { singular: 'वेब स्टोरी (Web Story)', plural: 'वेब स्टोरीज़ (Web Stories)' },
   admin: { useAsTitle: 'title', group: 'Content Creation' },
   access: { read: publishedOrStaff, create: isStaff, update: isEditorOrAdmin, delete: isAdmin },
+  hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 10 },
   fields: [
     { name: 'title', type: 'text', required: true, label: 'शीर्षक' },

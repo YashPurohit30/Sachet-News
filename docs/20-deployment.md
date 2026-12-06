@@ -27,5 +27,16 @@
 5. Keep `ALLOW_INDEXING=false` while testing; flip to `true` only at launch.
 6. Check: `/robots.txt`, `/sitemap.xml`, `/news-sitemap.xml`, upload one photo (must land in Cloudinary).
 
+## Two permanent environments (staging for the SEO team + production)
+| | Staging | Production |
+|---|---|---|
+| URL | `staging.<domain>` (or the `*.vercel.app` URL until the domain exists) | `www.<domain>` |
+| Vercel | second project (or Preview env) on branch `web-app` | project on the release branch |
+| Database | Neon **branch** of the main DB (free, copy of real data) or a separate free DB with sample data (`npm run seed`) | Neon main |
+| `ALLOW_INDEXING` | `false` (always) | `true` from launch day |
+| `NEXT_PUBLIC_SITE_URL` | the staging URL | the live URL |
+
+Staging sends `noindex` on every response but is **not** password-protected and **not** blocked in robots.txt, so Google's testing tools (Rich Results Test, PageSpeed Insights, URL Inspection on a verified property) and crawlers like Screaming Frog can read it. Give the SEO team a **reporter or editor** login there, never admin. Guide for them: `docs/23-seo-testing.md`.
+
 ## Roles
 admin = developer; editor = can publish; reporter = drafts only. Redirects (301/302) are managed in Admin → Redirects.

@@ -7,7 +7,8 @@
 > Not measured yet — no production deployment. Measure with PageSpeed / Search Console after launch.
 
 ## Fetching Strategy
-- Pages render on the server and use ISR (`export const revalidate = 60` on home/category/article; 300 on author/info pages). Data comes from the Payload Local API (`src/lib/site.ts`).
+- Pages render on the server and use ISR (`export const revalidate = 60` on home/article; 300 on author/info pages). Detail routes export an empty `generateStaticParams()` so each story is cached after its first visit (before 2026-12-06 they were `no-store`). Category/latest pages read `?page` and stay dynamic.
+- On-demand refresh: publishing/updating/deleting a story calls `revalidatePath` for the story, its categories, home, latest, live, sitemaps and RSS (`src/lib/revalidate.ts`); settings, banners, categories, pages, authors refresh the whole site.
 - Category archives paginate with crawlable `?page=N` links (12 per page, `src/app/(frontend)/[category]/page.tsx`).
 
 ## Rendering
@@ -22,7 +23,18 @@
 | Sitemap at /sitemap.xml (published, indexable only) | `src/app/sitemap.ts` |
 | Google News sitemap (last 48 h only) | `src/app/news-sitemap.xml/route.ts` |
 | RSS | `src/app/rss.xml/route.ts` |
-| robots.txt + global noindex until launch | `src/app/robots.ts`, `layout.tsx`, env `ALLOW_INDEXING` |
+| Indexing switch: `robotsMeta()` used by every page + `X-Robots-Tag` header; robots.txt always crawlable (blocks `/admin`, `/api/` except `/api/media/`, `/search`, `/subscribe`) | `src/lib/seo.ts`, `next.config.ts`, `src/app/robots.ts`, env `ALLOW_INDEXING` |
+| `pageMeta()` – one helper for title, description (clipped 160), canonical, OG (siteName, locale, image), X card | `src/lib/seo.ts` |
+| Default share image 1200×630, publisher logo, favicon, app icons, web manifest (drawn in code) | `src/lib/brand/marks.tsx`, `src/app/og-default.png`, `logo.png`, `favicon.ico`, `(frontend)/icon.tsx`, `apple-icon.tsx`, `src/app/manifest.ts` |
+| Exactly one H1 on every page type; list cards use H2 under it | `Section`/`StoryList h1`, page files |
+| Real 404 page (status 404, noindex) and `?page=N` beyond the end → 404 (no soft 404) | `src/app/(frontend)/not-found.tsx`, category/latest pages |
+| Uppercase URLs → 301 to lowercase; trailing slash → 308 | `src/proxy.ts`, Next default |
+| Paginated titles/descriptions get " – पेज N" | `pageSuffix()` |
+| Empty category / author / web-stories / rashifal pages are noindex and left out of the sitemap | page files, `sitemap.ts` |
+| Image sitemap entries, `lastmod` for home/categories/authors, syndicated (`canonicalUrl`) stories excluded | `src/app/sitemap.ts`, news sitemap, RSS |
+| Publisher inline in NewsArticle (name + logo), image fallback, `sameAs` from Site settings → social, LiveBlogPosting `coverageEndTime` when "Live coverage finished" | `src/lib/schema.ts` |
+| ads.txt served from Site settings | `src/app/ads.txt/route.ts` |
+| Live SEO score in the article editor | `src/components/admin/SeoChecklist.tsx` |
 | Real published/updated dates (`modifiedAt` changes only on "Significant update") | `src/collections/Articles.ts` hook |
 | Alt text + credit required on every image | `src/collections/Media.ts` |
 | Empty author pages are `noindex` | `src/app/(frontend)/author/[slug]/page.tsx` |
@@ -30,7 +42,7 @@
 Search page `/search` (noindex, disallowed in robots) is built in `src/app/(frontend)/search/page.tsx`; `/latest` and `/live` list pages exist.
 
 > [!TODO]
-> Still to build: image sitemap, ads.txt, consent banner, `hreflang` (only when an English edition exists), Web Stories, 404/410 handling for removed stories, Organization `sameAs` social URLs, og:image fallback.
+> Still to build: consent banner (before ads), `hreflang` (only when an English edition exists), AMP Web Stories (Google shows Web Stories only in AMP format – current `/web-stories` pages are normal pages; build before switching the section on), 410 for intentionally removed stories, sitemap index when articles pass ~45 000. Measure real Core Web Vitals with PageSpeed Insights on the staging URL – local Lighthouse numbers vary with laptop load (benchmark index).
 
 ## Known Hot Paths
 > [!TODO]

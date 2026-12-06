@@ -28,7 +28,7 @@ export default async function QuickActions({ payload }: { payload: Payload }) {
   const [recent, pending, live] = await Promise.all([
     payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, publishedAt: { greater_than_equal: since } }, select: { createdAt: true, publishedAt: true }, limit: 1000, depth: 0 }),
     payload.count({ collection: 'articles', where: { needsApproval: { equals: true } } }),
-    payload.count({ collection: 'articles', where: { _status: { equals: 'published' }, type: { equals: 'live' } } }),
+    payload.count({ collection: 'articles', where: { _status: { equals: 'published' }, type: { equals: 'live' }, liveEnded: { not_equals: true } } }),
   ])
   const gaps = recent.docs.filter((d) => d.publishedAt).map((d) => +new Date(d.publishedAt!) - +new Date(d.createdAt)).filter((g) => g > 0) // imported/backdated stories ignored
   const avg = gaps.length ? gaps.reduce((s, x) => s + x, 0) / gaps.length : NaN
@@ -36,7 +36,7 @@ export default async function QuickActions({ payload }: { payload: Payload }) {
     { value: String(recent.totalDocs), label: 'Content Velocity', hint: 'posts published · last 30 days' },
     { value: duration(avg), label: 'Avg Time To Publish', hint: 'created → published · last 30 days' },
     { value: String(pending.totalDocs), label: 'Pending Approval', hint: 'reporter drafts waiting', href: PENDING },
-    { value: String(live.totalDocs), label: 'Live Posts', hint: 'live blogs published', href: '/admin/collections/articles?where[type][equals]=live' },
+    { value: String(live.totalDocs), label: 'Live Posts', hint: 'live blogs running now', href: '/admin/collections/articles?where[type][equals]=live' },
   ]
   return (
     <section className="sn-qa" aria-label="Dashboard">

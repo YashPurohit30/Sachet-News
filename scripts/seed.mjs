@@ -53,17 +53,29 @@ const desk = (await find('authors', 'news-desk')) ?? (await api('/authors', 'POS
 for (const [slug, title] of PAGES)
   if (!(await find('pages', slug))) await api('/pages', 'POST', { slug, title, content: lex([`${title} – डेमो ड्राफ़्ट। असली जानकारी लॉन्च से पहले भरें।`]), _status: 'published' })
 
+// 4b. one SAMPLE cover image (the site's own branded share image) – a published story needs a main image
+let cover = (await api('/media?where[alt][equals]=' + encodeURIComponent('नमूना कवर इमेज') + '&limit=1&depth=0')).docs[0]
+if (!cover) {
+  const png = await (await fetch(BASE + '/og-default.png')).blob()
+  const fd = new FormData()
+  fd.append('file', png, 'sample-cover.png')
+  fd.append('_payload', JSON.stringify({ alt: 'नमूना कवर इमेज', credit: 'सचेत न्यूज़ (नमूना)' }))
+  const r = await fetch(BASE + '/api/media', { method: 'POST', headers: { Authorization: `JWT ${token}` }, body: fd })
+  if (!r.ok) throw new Error('cover upload failed ' + r.status)
+  cover = (await r.json()).doc
+}
+
 // 5. sample stories
 if (!(await find('articles', 'delhi-varanasi-high-speed-rail-corridor-approved')))
   await api('/articles', 'POST', {
     title: 'दिल्ली–वाराणसी हाई-स्पीड रेल कॉरिडोर को मंज़ूरी (नमूना)', slug: 'delhi-varanasi-high-speed-rail-corridor-approved', type: 'article',
-    summary: 'नमूना ख़बर: निर्माण तीन चरणों में शुरू होगा, पहला हिस्सा 2030 तक खुलेगा।', category: cat.india.id, author: desk.id, contentLabel: 'staff', featured: true, breaking: true,
+    summary: 'नमूना ख़बर: निर्माण तीन चरणों में शुरू होगा, पहला हिस्सा 2030 तक खुलेगा।', category: cat.india.id, author: desk.id, contentLabel: 'staff', featured: true, breaking: true, heroImage: cover.id,
     body: lex(['यह एक नमूना ख़बर है, असली ख़बर नहीं।', 'निर्माण तीन चरणों में होगा और रास्ते के बड़े शहरों में स्टेशन बनेंगे।']), _status: 'published',
   })
 if (!(await find('articles', 'ioa-election-live-updates-sample')))
   await api('/articles', 'POST', {
     title: 'IOA चुनाव: अध्यक्ष और उपाध्यक्ष पदों के नतीजे, पल-पल की अपडेट (नमूना)', slug: 'ioa-election-live-updates-sample', type: 'live',
-    summary: 'नमूना लाइव पेज: मतगणना जारी है; हर नतीजे की जानकारी इसी पेज पर आती रहेगी।', category: cat.sports.id, author: desk.id, contentLabel: 'staff', breaking: true,
+    summary: 'नमूना लाइव पेज: मतगणना जारी है; हर नतीजे की जानकारी इसी पेज पर आती रहेगी।', category: cat.sports.id, author: desk.id, contentLabel: 'staff', breaking: true, heroImage: cover.id,
     liveIntro: lex(['नमूना लाइव कवरेज – असली घटना नहीं।']),
     liveUpdates: [
       { postedAt: new Date(Date.now() - 8 * 60e3).toISOString(), text: 'उपाध्यक्ष पद के नतीजे घोषित, विजेता उम्मीदवार को समर्थकों ने घेरा।' },
@@ -84,7 +96,7 @@ for (const [slug, name] of CATS) {
     n++
     await api('/articles', 'POST', {
       title: `${name}: ${TOPICS[(k + n) % TOPICS.length]} (नमूना)`, slug: s, type: 'article',
-      summary: `नमूना ख़बर – ${name} सेक्शन के लिए लेआउट जाँचने हेतु।`, category: cat[slug].id, author: desk.id, contentLabel: 'staff',
+      summary: `नमूना ख़बर – ${name} सेक्शन के लिए लेआउट जाँचने हेतु।`, category: cat[slug].id, author: desk.id, contentLabel: 'staff', heroImage: cover.id,
       trending: k === 1 && n % 3 === 0, publishedAt: new Date(Date.now() - (n * 17 + k * 5) * 60e3).toISOString(),
       body: lex(['यह एक नमूना ख़बर है, असली ख़बर नहीं। इसका उपयोग सिर्फ़ डिज़ाइन जाँचने के लिए है।', 'दूसरा पैराग्राफ़ – विज्ञापन की जगह इसके बाद दिखेगी।', 'तीसरा पैराग्राफ़ – बाक़ी ख़बर यहाँ से शुरू होती है।']),
       _status: 'published',
@@ -92,3 +104,8 @@ for (const [slug, name] of CATS) {
   }
 }
 console.log('extra stories created:', n)
+
+// 7. older sample stories created before the main image became required → give them the sample cover
+const missing = (await api('/articles?where[heroImage][exists]=false&where[_status][equals]=published&limit=200&depth=0')).docs
+for (const a of missing) await api(`/articles/${a.id}`, 'PATCH', { heroImage: cover.id })
+console.log('sample cover added to', missing.length, 'stories')

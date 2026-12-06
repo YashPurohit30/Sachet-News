@@ -1,11 +1,13 @@
 import type { GlobalConfig } from 'payload'
 import { isAdminField, isEditorOrAdmin } from '../access'
+import { refreshAll } from '../lib/revalidate'
 
 // Replaces the demo's SHOW flags: the editor can switch home sections on/off without a developer.
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   admin: { group: 'Settings' },
   access: { read: () => true, update: isEditorOrAdmin },
+  hooks: { afterChange: [() => refreshAll()] },
   fields: [
     { name: 'siteName', type: 'text', defaultValue: 'Sachet News', required: true },
     { name: 'tagline', type: 'text', defaultValue: 'सच के साथ, हर पल सचेत' },
@@ -53,6 +55,13 @@ export const SiteSettings: GlobalConfig = {
         { name: 'instagram', type: 'text' },
         { name: 'whatsapp', type: 'text' },
       ],
+    },
+    {
+      name: 'adsTxt',
+      type: 'textarea',
+      label: 'ads.txt (served at /ads.txt)',
+      access: { update: isAdminField },
+      admin: { description: 'Paste the line(s) Google AdSense / Ad Manager gives you, e.g. google.com, pub-XXXX, DIRECT, f08c47fec0942fa0' },
     },
     {
       name: 'organization',

@@ -1,7 +1,7 @@
 // Wordmark, client's logo option 3: white SACHET (red triangle in the A) + red NEWS between red lines.
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <span className={`wm ${className}`} lang="en">
+    <span className={`wm ${className}`} lang="en" aria-hidden="true">
       <span className="wm1">
         S
         <svg className="wa" viewBox="0 0 100 100" aria-hidden="true">

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isEditorOrAdmin } from '../access'
+import { refreshAll } from '../lib/revalidate'
 import { slugField } from '../fields/slug'
 
 // Only create categories the newsroom can keep fresh (no empty / thin category pages).
@@ -8,6 +9,7 @@ export const Categories: CollectionConfig = {
   labels: { singular: 'श्रेणी (Category)', plural: 'श्रेणियाँ (Categories)' },
   admin: { useAsTitle: 'name', group: 'Content Creation', defaultColumns: ['name', 'slug', 'order'] },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
+  hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   fields: [
     { name: 'name', type: 'text', required: true, label: 'नाम (Hindi)' },
     slugField(),

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isEditorOrAdmin, isStaff } from '../access'
+import { refreshAll } from '../lib/revalidate'
 
 /**
  * Direct-sold / house banners (Publive "Banners"). Each banner fills one of the fixed ad slots
@@ -16,6 +17,7 @@ export const Banners: CollectionConfig = {
     description: 'Local / direct ads. Upload the exact size shown for each slot.',
   },
   access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
+  hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   fields: [
     { name: 'name', type: 'text', required: true, label: 'Name (internal, e.g. "Sharma Jewellers – Diwali")' },
     {

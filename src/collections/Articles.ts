@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { slugField } from '../fields/slug'
+import { refreshArticlePaths } from '../lib/revalidate'
 
 /**
  * One collection, two post types:
@@ -48,6 +49,10 @@ export const Articles: CollectionConfig = {
       },
     ],
     afterChange: [
+      // Instant cache refresh of the story, its categories, home, latest, sitemaps and RSS (published or unpublished).
+      async ({ doc, previousDoc, req }) => {
+        if (doc._status === 'published' || previousDoc?._status === 'published') await refreshArticlePaths(req.payload, [doc, previousDoc].filter(Boolean))
+      },
       // Permalink changed on a live story (slug or primary category) -> automatic 301 from the old URL,
       // pointing at the article itself (a reference, so later changes never create redirect chains).
       async ({ doc, previousDoc, req }) => {
@@ -66,6 +71,7 @@ export const Articles: CollectionConfig = {
         }
       },
     ],
+    afterDelete: [async ({ doc, req }) => refreshArticlePaths(req.payload, [doc])],
   },
   fields: [
     {
@@ -80,7 +86,14 @@ export const Articles: CollectionConfig = {
               name: 'heroImage',
               type: 'upload',
               relationTo: 'media',
-              label: 'Main image',
+              // Required when an editor/admin PUBLISHES (Google News / Discover need a large image).
+              // Drafts, and a reporter's "send for approval", may go without it – the editor adds the photo.
+              validate: (value: unknown, { req, data }: { req: { user?: unknown }; data: { _status?: string } }) => {
+                const role = (req.user as { role?: string } | null)?.role
+                if (!value && data?._status === 'published' && role !== 'reporter') return 'Main image is required before publishing.'
+                return true
+              },
+              label: 'Main image (required to publish)',
               admin: { description: 'Min 1200px wide, original or licensed, with alt + credit.' },
             },
             {
@@ -176,7 +189,15 @@ export const Articles: CollectionConfig = {
 
     // ---- sidebar ----
     { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar' }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
+    {
+      name: 'liveEnded',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Live coverage finished (Mark as complete)',
+      admin: { position: 'sidebar', condition: (_, s) => s?.type === 'live', description: 'Removes the LIVE badge; Google gets the end time (coverageEndTime).' },
+    },
     slugField(),
+    { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/SeoChecklist' } } },
     {
       name: 'needsApproval',
       type: 'checkbox',

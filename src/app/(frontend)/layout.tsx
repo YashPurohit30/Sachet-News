@@ -7,7 +7,8 @@ import { JsonLd } from '@/components/JsonLd'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/header/Header'
 import { BottomNav } from '@/components/header/BottomNav'
-import { INDEXING_ALLOWED, SITE_NAME, SITE_NAME_HI, SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_NAME_HI, SITE_URL } from '@/lib/site'
+import { DEFAULT_OG_IMAGE, robotsMeta } from '@/lib/seo'
 import { getSettings } from '@/lib/content'
 import { organizationLd, websiteLd, mediaUrl } from '@/lib/schema'
 
@@ -19,11 +20,13 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME_HI} – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़`, template: `%s – ${SITE_NAME_HI}` },
   description: 'देश-दुनिया की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। सच के साथ, हर पल सचेत।',
   applicationName: SITE_NAME,
-  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
-  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'hi_IN' },
-  twitter: { card: 'summary_large_image' },
-  // Staging safety: nothing is indexed until ALLOW_INDEXING=true is set at launch.
-  robots: INDEXING_ALLOWED ? { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } : { index: false, follow: false },
+  // No canonical here on purpose: every page sets its own (a layout canonical would leak to 404/search pages).
+  alternates: { types: { 'application/rss+xml': '/rss.xml' } },
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'hi_IN', images: [DEFAULT_OG_IMAGE] },
+  twitter: { card: 'summary_large_image', images: [DEFAULT_OG_IMAGE.url] },
+  // Staging safety: nothing is indexed until ALLOW_INDEXING=true is set at launch (see lib/seo.ts).
+  robots: robotsMeta(),
+  formatDetection: { telephone: false },
 }
 export const viewport: Viewport = { themeColor: '#1d4695', width: 'device-width', initialScale: 1 }
 
@@ -34,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="hi" className={`${deva.variable} ${inter.variable}`}>
       <body>
-        <JsonLd data={organizationLd(logo)} />
+        <JsonLd data={organizationLd(logo, Object.values(settings.social ?? {}).filter((v): v is string => typeof v === 'string'))} />
         <JsonLd data={websiteLd()} />
         <Header />
         {ann?.enabled && ann.text && (!ann.expiresAt || new Date(ann.expiresAt) > new Date()) && (

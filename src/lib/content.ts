@@ -41,7 +41,7 @@ export function toCard(art: Article): Card | null {
   return {
     id: art.id, title: art.title, summary: art.summary, href: `/${c.slug}/${art.slug}`, cat: c.name, catSlug: c.slug,
     cats: [c.slug, ...(art.additionalCategories ?? []).flatMap((x) => (typeof x === 'object' && x ? [x.slug] : []))], rank: art.featuredRank ?? 99,
-    author: au?.name ?? '', live: art.type === 'live', breaking: !!art.breaking, trending: !!art.trending, featured: !!art.featured,
+    author: au?.name ?? '', live: art.type === 'live' && !art.liveEnded, breaking: !!art.breaking, trending: !!art.trending, featured: !!art.featured,
     video: !!art.videoUrl, at: art.publishedAt ?? art.createdAt, img: m?.sizes?.card?.url || m?.url || null, alt: m?.alt ?? '', a, b,
   }
 }
@@ -64,5 +64,5 @@ export async function getLatest(limit = 60): Promise<Card[]> {
 
 export async function getLiveCount(): Promise<number> {
   const payload = await getPayloadClient()
-  return (await payload.count({ collection: 'articles', where: { _status: { equals: 'published' }, type: { equals: 'live' } } })).totalDocs
+  return (await payload.count({ collection: 'articles', where: { _status: { equals: 'published' }, type: { equals: 'live' }, liveEnded: { not_equals: true } } })).totalDocs
 }
