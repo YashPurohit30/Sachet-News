@@ -6,7 +6,7 @@ import { slugField } from '../fields/slug'
 export const Authors: CollectionConfig = {
   slug: 'authors',
   labels: { singular: 'लेखक (Author)', plural: 'लेखक (Authors)' },
-  admin: { useAsTitle: 'name', group: 'Content' },
+  admin: { useAsTitle: 'name', group: 'Team' },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   fields: [
     { name: 'name', type: 'text', required: true },

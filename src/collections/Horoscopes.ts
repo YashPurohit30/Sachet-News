@@ -10,7 +10,7 @@ export const SIGNS: [string, string][] = [
 export const Horoscopes: CollectionConfig = {
   slug: 'horoscopes',
   labels: { singular: 'राशिफल (Horoscope)', plural: 'राशिफल (Horoscopes)' },
-  admin: { useAsTitle: 'date', group: 'Content' },
+  admin: { useAsTitle: 'date', group: 'Content Creation' },
   access: { read: publishedOrStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   versions: { drafts: true, maxPerDoc: 5 },
   fields: [

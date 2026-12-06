@@ -4,7 +4,7 @@ import { isAdminField, isEditorOrAdmin } from '../access'
 // Replaces the demo's SHOW flags: the editor can switch home sections on/off without a developer.
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
-  admin: { group: 'Admin' },
+  admin: { group: 'Settings' },
   access: { read: () => true, update: isEditorOrAdmin },
   fields: [
     { name: 'siteName', type: 'text', defaultValue: 'Sachet News', required: true },

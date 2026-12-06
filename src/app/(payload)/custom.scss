@@ -1,0 +1,27 @@
+// Publive-style look: navy sidebar, red accents, quick-action cards.
+:root { --sn-navy: #0b2559; --sn-red: #c8102e; }
+
+.nav {
+  background: var(--sn-navy);
+  --theme-text: #fff;
+  color: #fff;
+  .nav__link, .nav-group__toggle, .nav-group__label, .nav__log-out, .nav__toggle-button { color: #fff; }
+  .nav-group__label { text-transform: uppercase; letter-spacing: .04em; font-weight: 800; }
+  .nav__link:hover, a.nav__link.active { background: rgba(255, 255, 255, .12); color: #fff; }
+  .nav__link.active::before { background: var(--sn-red); }
+  svg { color: #fff; }
+}
+
+.sn-qa {
+  margin-bottom: 24px;
+  h2 { margin: 0 0 12px; font-size: 20px; }
+  &__row { display: flex; flex-wrap: wrap; gap: 12px; }
+  &__card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    min-width: 150px; min-height: 96px; padding: 12px 16px; border-radius: 12px;
+    background: color-mix(in srgb, var(--sn-navy) 8%, var(--theme-bg, #fff));
+    border: 1px solid var(--theme-elevation-100); color: var(--theme-text); font-weight: 600; text-decoration: none; text-align: center;
+    span { font-size: 24px; color: var(--sn-red); }
+    &:hover { border-color: var(--sn-red); }
+  }
+}

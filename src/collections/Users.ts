@@ -4,7 +4,7 @@ import { isAdmin, isAdminField } from '../access'
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'यूज़र (User)', plural: 'यूज़र्स (Users)' },
-  admin: { useAsTitle: 'email', group: 'Admin' },
+  admin: { useAsTitle: 'email', group: 'Team' },
   auth: true,
   access: {
     // Anyone logged in may read the user list (needed for pickers); only admin manages accounts.
