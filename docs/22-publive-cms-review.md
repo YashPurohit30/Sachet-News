@@ -125,6 +125,48 @@ Everything below was read from the live dashboard in a second, exhaustive pass (
 8. **Blank Page** with response types (use for the ads.txt file, robots, custom feeds; we already generate robots/sitemap/rss in code).
 9. **Push notification / Send newsletter** per post (later, needs providers).
 
+## Third pass: remaining gaps closed (2026-12-06)
+
+### Banners (all tabs)
+- **Desktop:** Home, Category, Author and Tag pages have **Left Column + Right Column**; **Article Page has only a Right Column**. Left sizes 728×90 / 728×180, right sizes 300×50 / 300×250 / 300×600. Each slot: image, optional URL, optional expiry date; one Save per tab. **Mobile:** one *Center* banner per page type. **Announcement:** text bar (≈65 chars) + URL + expiry.
+
+### Insights (analytics app, separate tab)
+- Header: **page views in the last hour**, **active users now**, mini traffic-source list (Direct, Other, Twitter, Instagram…), **page-views graph (current vs previous period)**.
+- Tabs **Article / Sources / Categories / Authors**; each row shows page views, number of articles and unique users. Sources include Direct, Internal, Google Search, Google Discover, Twitter, other sites. Period: Today / Yesterday / 7 Days / 30 Days / Custom. Filters: categories, authors.
+
+### Newsletter
+- **Groups:** create dialog = Logo, Name, Description (150 chars). **Custom templates:** Single Story / Multi Story; editor = Template Name + HTML-and-inline-CSS code editor with an **Insert Placeholder** list (e.g. publisher website URL, logo, name, accent colour, navbar colour, unsubscribe link). A "Default template" is provided by the system and cannot be edited.
+- Header warns when the sending domain lacks DKIM/SPF/DMARC; shows a monthly send quota.
+
+### Push notifications
+- The page itself only lists campaigns (subscribers, delivered, CTR; eye icon → delivered + click-through for that campaign). **New campaigns are created from a post's ⋮ menu → Push Notification**, not from this page.
+
+### Categories
+- **Content Type** list (a category is bound to one type): Article, Video, Web Story, Gallery, Custom Page, Live Blog, Election Page, Breaking.
+- **Smart Rules:** *Include rules* (required) and optional *Exclude rules*, each with Categories, Tags, Authors, Post types.
+
+### Featured posts flow
+- In the Published list tick the **star** on a post to feature it; open **Featured Posts**, drag to reorder, **Save**. (Help article: "How to make any article as Featured Posts?".)
+
+### Help & Home
+- **Help** = floating support widget (searchable help articles, e.g. Google News Publication Center, Photo Gallery, Navbar configuration, Featured Posts).
+- Home tabs: **Announcements** (SEO/Google news and Publive notices), **Product Updates**, **Resources** (SEO how-tos: focus keyphrase, E-E-A-T AI content, "why shouldn't you create tags on the go").
+- Product-update titles reveal more features worth copying: **Version History**, **Collaborative Editing**, **Autosave** (drafts with or without titles), **Quick Internal Linking in editor**, **Preview on different devices**, **AI CoPilot with quick prompts**, **Custom Forms**, **reorder homepage categories by drag and drop**, **hide posts from search engines**, **Google Discover headline** (separate from OG title), paid/ad-free subscription.
+
+### Still not viewable (permission or disabled on an empty form)
+- Newsletter Reader Details (403). **Access Level** and **Select Schema** dropdowns are disabled on a blank article for this role, so their option lists are unknown. Article **Preview** is disabled until the post has content.
+
+### Extra candidate features (third pass)
+1. **Discover headline** field (we already have a separate meta title; add an OG/Discover title).
+2. **Preview on device sizes** (Payload live preview with breakpoints).
+3. **Version history** (done: drafts/versions) and **collaborative editing / edit lock** (Payload `lockDocuments`).
+4. **Quick internal linking** inside the editor (Lexical link to article picker).
+5. **Reorder homepage categories** by drag-and-drop (our category `order` field; add drag UI via Payload's sortable list).
+6. **Banners** collection/global with per-page slots, expiry and announcement bar.
+7. **Smart category** rules (auto-fill a category page by tag/author/type) — optional.
+8. **Newsletter groups/templates** — later with a provider (Brevo/MailerLite).
+9. **Insights**: live traffic dashboard via GA4 later; not needed in the CMS itself.
+
 ## Notes
 - Related: `docs/database/collections.md` (our fields), `docs/21-roadmap.md`.
 - Ethics: Publive is a commercial product; keep this file to feature notes, no screenshots or copied UI.
