@@ -15,7 +15,8 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 |---|---|---|
 | `title`, `summary` | text / textarea | Hindi headline + dek |
 | `slug` | text, unique | English lowercase, validated (`src/fields/slug.ts`) |
-| `category` | → `categories` | required; forms the URL `/{category.slug}/{slug}` |
+| `category` | → `categories` | required ("Primary category"); forms the URL `/{category.slug}/{slug}` |
+| `additionalCategories[]` | → `categories` (hasMany, `articles_rels`) | story also listed on those category pages and home blocks; JSON-LD `articleSection` becomes an array; canonical stays primary |
 | `author` | → `authors` | required |
 | `body` / `liveIntro` | richText (Lexical) | `body` for articles, `liveIntro` for live |
 | `liveUpdates[]` | array | `postedAt`, `text`, optional `image` (live only) |
@@ -28,6 +29,13 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 | `videoUrl` | text | YouTube link → lazy `youtube-nocookie` embed |
 | `contentLabel` | select | staff / agency / opinion / sponsored / ugc |
 | `featured`, `breaking`, `trending` | checkbox | placement flags |
+| `featuredRank` | number 1–20 | order of Lead stories in the home slider (shown only when `featured`) |
+| `needsApproval` | checkbox, indexed | set when a reporter clicks Publish (saved as draft); cleared when an editor publishes. Dashboard + list filter "Pending Approval" |
+| `hideAuthor` | checkbox | byline shows "सचेत न्यूज़ डेस्क", JSON-LD author = Organization |
+| `focusKeyphrase` | text | internal SEO guide only |
+| `newsKeywords[]` | text[] | `<meta name="news_keywords">` (max 10) |
+| `ogTitle`, `ogDescription`, `twitterTitle`, `twitterDescription` | text | social overrides; fall back to meta title/description |
+| `canonicalUrl` | https URL | override ONLY for syndicated copies; empty = self-canonical |
 | `publishedAt` | date | stamped on first publish, never changed |
 | `modifiedAt` / `markUpdated` | date / checkbox | public "updated" time only changes when box ticked |
 | `metaTitle` (≤60), `metaDescription` (≤160), `noindex` | SEO | |
@@ -58,3 +66,13 @@ None. Cloudinary / external storage is not wired yet (see [06-tech-stack.md](../
 
 ## Other collections added 2026-12-05
 - `web-stories` (slides 3–20), `horoscopes` (one doc/day, 12 signs), `subscribers` (newsletter emails, admin/editor read only), `redirects` (301/302 manager, plugin) – see `docs/20-deployment.md` for migrations/backup.
+
+## Collection: `banners` (`src/collections/Banners.ts`, added 2026-12-06)
+Direct / house ads for the fixed ad slots (`top`, `mid`, `in`). Fields: `name`, `slot`, `pages[]` (home / category / article / list; empty = all), `categories[]` (optional targeting), `mobileImage` (required), `desktopImage`, `url`, `startsAt`, `expiresAt`, `priority`, `active`. Rendered by `src/components/AdSlot.tsx`; no matching banner → reserved placeholder (same size, no layout shift). Links use `rel="sponsored noopener"`.
+
+## Hooks on `articles` (2026-12-06)
+- `afterChange`: when a published story's slug or primary category changes, a 301 is created in `redirects` from the old path to the article (a reference, so no redirect chains).
+- Edit lock: Payload's built-in document locking (`payload_locked_documents`) is on by default; a second user sees "being edited by …".
+
+## Global additions (2026-12-06)
+`site-settings.announcement` = `enabled`, `text` (≤90), `url`, `expiresAt` → thin navy strip under the header on every page.

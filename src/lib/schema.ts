@@ -42,6 +42,9 @@ export const breadcrumbLd = (items: { name: string; url: string }[]) => ({
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.url })),
 })
 
+/** Names of the populated additional categories (primary category stays first / canonical). */
+const extraSections = (a: Article) => (a.additionalCategories ?? []).flatMap((c) => (typeof c === 'object' && c ? [c.name] : []))
+
 /** NewsArticle for type=article; LiveBlogPosting (with liveBlogUpdate) for type=live. Only visible content. */
 export function articleLd(a: Article, cat: Category, author: Author, editor?: Author | null) {
   const url = articleUrl(cat.slug, a.slug)
@@ -58,8 +61,8 @@ export function articleLd(a: Article, cat: Category, author: Author, editor?: Au
     ...(image.length ? { image } : {}),
     datePublished: published,
     dateModified: modified,
-    articleSection: cat.name,
-    author: [author.isDesk ? { '@type': 'Organization', name: author.name } : { '@type': 'Person', name: author.name, url: authorUrl(author.slug) }],
+    articleSection: extraSections(a).length ? [cat.name, ...extraSections(a)] : cat.name,
+    author: [a.hideAuthor ? { '@type': 'Organization', name: SITE_NAME, url: SITE_URL } : author.isDesk ? { '@type': 'Organization', name: author.name } : { '@type': 'Person', name: author.name, url: authorUrl(author.slug) }],
     ...(editor ? { editor: { '@type': 'Person', name: editor.name } } : {}),
     ...(a.titleEn ? { alternativeHeadline: a.titleEn } : {}),
     ...(a.tags && a.tags.length ? { keywords: a.tags.join(', ') } : {}),

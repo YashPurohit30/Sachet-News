@@ -4,7 +4,7 @@ import { getPayloadClient } from './site'
 /** If the editor created a redirect for this path (Admin → Redirects), follow it (301/302). Call before notFound(). */
 export async function followRedirect(path: string): Promise<void> {
   const payload = await getPayloadClient()
-  const { docs } = await payload.find({ collection: 'redirects', where: { from: { in: [path, path.replace(/\/$/, '')] } }, limit: 1, depth: 1 })
+  const { docs } = await payload.find({ collection: 'redirects', where: { from: { in: [path, path.replace(/\/$/, '')] } }, limit: 1, depth: 2 })
   const r = docs[0]
   if (!r) return
   let to = ''

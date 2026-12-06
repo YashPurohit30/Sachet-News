@@ -16,6 +16,7 @@ import { Pages } from './collections/Pages'
 import { WebStories } from './collections/WebStories'
 import { Horoscopes } from './collections/Horoscopes'
 import { Subscribers } from './collections/Subscribers'
+import { Banners } from './collections/Banners'
 import { SiteSettings } from './globals/SiteSettings'
 import { cloudinaryAdapter, cloudinaryEnabled } from './storage/cloudinary'
 import { isAdmin, isEditorOrAdmin } from './access'
@@ -32,7 +33,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Pages, Media, Subscribers, Users],
+  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Pages, Media, Banners, Subscribers, Users],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

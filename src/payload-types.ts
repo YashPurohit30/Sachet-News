@@ -74,6 +74,7 @@ export interface Config {
     authors: Author;
     pages: Page;
     media: Media;
+    banners: Banner;
     subscribers: Subscriber;
     users: User;
     redirects: Redirect;
@@ -92,6 +93,7 @@ export interface Config {
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    banners: BannersSelect<false> | BannersSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -246,15 +248,46 @@ export interface Article {
    * Type a keyword and press Enter. Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).
    */
   tags?: string[] | null;
+  /**
+   * The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.
+   */
+  focusKeyphrase?: string | null;
+  /**
+   * Up to 10 short phrases → <meta name="news_keywords">.
+   */
+  newsKeywords?: string[] | null;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  twitterTitle?: string | null;
+  twitterDescription?: string | null;
+  /**
+   * Leave EMPTY. Only for a story first published elsewhere (syndicated copy) – paste that original full https:// URL.
+   */
+  canonicalUrl?: string | null;
   noindex?: boolean | null;
   type: 'article' | 'live';
   /**
    * English, lowercase, hyphens only. Do not change after publishing.
    */
   slug: string;
+  /**
+   * Set automatically when a reporter clicks Publish. Cleared when an editor publishes.
+   */
+  needsApproval?: boolean | null;
+  /**
+   * Decides the URL and breadcrumb.
+   */
   category: number | Category;
+  /**
+   * Story also appears on these category pages (URL stays the primary one).
+   */
+  additionalCategories?: (number | Category)[] | null;
   author: number | Author;
   editedBy?: (number | null) | Author;
+  /**
+   * For desk/agency-based copy. Byline + schema then credit the organisation.
+   */
+  hideAuthor?: boolean | null;
   /**
    * Readers must be able to tell these apart.
    */
@@ -262,6 +295,10 @@ export interface Article {
   featured?: boolean | null;
   breaking?: boolean | null;
   trending?: boolean | null;
+  /**
+   * Order of Lead stories in the home slider.
+   */
+  featuredRank?: number | null;
   videoUrl?: string | null;
   /**
    * Set automatically on first publish. Not changed later.
@@ -482,6 +519,34 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Local / direct ads. Upload the exact size shown for each slot.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners".
+ */
+export interface Banner {
+  id: number;
+  name: string;
+  slot: 'top' | 'mid' | 'in';
+  pages?: ('home' | 'category' | 'article' | 'list')[] | null;
+  /**
+   * E.g. a Bihar shop → only on Bihar category pages and Bihar stories. Empty = all.
+   */
+  categories?: (number | Category)[] | null;
+  mobileImage: number | Media;
+  desktopImage?: (number | null) | Media;
+  url?: string | null;
+  startsAt?: string | null;
+  /**
+   * Banner disappears automatically after this.
+   */
+  expiresAt?: string | null;
+  priority?: number | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
  */
@@ -692,6 +757,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'banners';
+        value: number | Banner;
+      } | null)
+    | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
       } | null)
@@ -789,16 +858,27 @@ export interface ArticlesSelect<T extends boolean = true> {
   ogImage?: T;
   titleEn?: T;
   tags?: T;
+  focusKeyphrase?: T;
+  newsKeywords?: T;
+  ogTitle?: T;
+  ogDescription?: T;
+  twitterTitle?: T;
+  twitterDescription?: T;
+  canonicalUrl?: T;
   noindex?: T;
   type?: T;
   slug?: T;
+  needsApproval?: T;
   category?: T;
+  additionalCategories?: T;
   author?: T;
   editedBy?: T;
+  hideAuthor?: T;
   contentLabel?: T;
   featured?: T;
   breaking?: T;
   trending?: T;
+  featuredRank?: T;
   videoUrl?: T;
   publishedAt?: T;
   modifiedAt?: T;
@@ -951,6 +1031,25 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners_select".
+ */
+export interface BannersSelect<T extends boolean = true> {
+  name?: T;
+  slot?: T;
+  pages?: T;
+  categories?: T;
+  mobileImage?: T;
+  desktopImage?: T;
+  url?: T;
+  startsAt?: T;
+  expiresAt?: T;
+  priority?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers_select".
  */
 export interface SubscribersSelect<T extends boolean = true> {
@@ -1080,6 +1179,12 @@ export interface SiteSetting {
   id: number;
   siteName: string;
   tagline?: string | null;
+  announcement?: {
+    enabled?: boolean | null;
+    text?: string | null;
+    url?: string | null;
+    expiresAt?: string | null;
+  };
   homeSections?: {
     showTicker?: boolean | null;
     showRates?: boolean | null;
@@ -1119,6 +1224,14 @@ export interface SiteSetting {
 export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   tagline?: T;
+  announcement?:
+    | T
+    | {
+        enabled?: T;
+        text?: T;
+        url?: T;
+        expiresAt?: T;
+      };
   homeSections?:
     | T
     | {

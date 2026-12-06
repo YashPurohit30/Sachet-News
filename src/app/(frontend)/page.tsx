@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Ad, CatBlock, Empty, RowN, Section } from '@/components/Cards'
+import { CatBlock, Empty, RowN, Section } from '@/components/Cards'
+import { AdSlot } from '@/components/AdSlot'
 import { Slider } from '@/components/home/Slider'
 import { StateCard } from '@/components/home/StateCard'
 import { SubscribeBox } from '@/components/home/SubscribeBox'
@@ -19,10 +20,11 @@ export default async function HomePage() {
   const name = (slug: string) => cats.find((c) => c.slug === slug)?.name ?? slug
   const sections = settings.homeSections
 
-  // Slider: lead story → breaking → trending (max 4). Live posts rank with breaking.
-  const slides = [...new Map([all.find((c) => c.featured), ...all.filter((c) => c.breaking), ...all.filter((c) => c.trending)].filter(Boolean).map((c) => [c!.id, c!])).values()].slice(0, 4)
+  // Slider: Lead stories in the editor's order (Lead position 1, 2, …) → breaking → trending (max 4).
+  const leads = all.filter((c) => c.featured).sort((x, y) => x.rank - y.rank)
+  const slides = [...new Map([...leads, ...all.filter((c) => c.breaking), ...all.filter((c) => c.trending)].filter(Boolean).map((c) => [c!.id, c!])).values()].slice(0, 4)
   const rest = all.filter((c) => !slides.includes(c)).slice(0, 8)
-  const states = STATE_SLUGS.filter((s) => cats.some((c) => c.slug === s)).map((slug) => ({ slug, name: name(slug), items: all.filter((c) => c.catSlug === slug).slice(0, 5) }))
+  const states = STATE_SLUGS.filter((s) => cats.some((c) => c.slug === s)).map((slug) => ({ slug, name: name(slug), items: all.filter((c) => c.cats.includes(slug)).slice(0, 5) }))
   const blocks = HOME_BLOCKS.filter((s) => cats.some((c) => c.slug === s))
   const trending = all.filter((c) => c.trending).slice(0, 5)
 
@@ -30,7 +32,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Ad kind="top" />
+      <AdSlot kind="top" page="home" />
       <section className="mt-[22px] grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Slider items={slides} />
         <aside className="self-start rounded-[14px] border border-line bg-card px-3.5 py-1" aria-label="ताज़ा ख़बरें">
@@ -88,9 +90,9 @@ export default async function HomePage() {
       )}
 
       <div className="grid gap-x-[22px] md:grid-cols-2">
-        {blocks.map((slug) => <CatBlock key={slug} slug={slug} name={name(slug)} items={all.filter((c) => c.catSlug === slug).slice(0, 3)} />)}
+        {blocks.map((slug) => <CatBlock key={slug} slug={slug} name={name(slug)} items={all.filter((c) => c.cats.includes(slug)).slice(0, 3)} />)}
       </div>
-      <Ad kind="mid" />
+      <AdSlot kind="mid" page="home" />
       <SubscribeBox />
     </>
   )
