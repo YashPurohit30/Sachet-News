@@ -126,6 +126,7 @@ Everything below was read from the live dashboard in a second, exhaustive pass (
 9. **Push notification / Send newsletter** per post (later, needs providers).
 
 ## Third pass: remaining gaps closed (2026-12-06)
+The items listed as not yet viewed in the earlier passes, read from the live dashboard (view-only).
 
 ### Banners (all tabs)
 - **Desktop:** Home, Category, Author and Tag pages have **Left Column + Right Column**; **Article Page has only a Right Column**. Left sizes 728×90 / 728×180, right sizes 300×50 / 300×250 / 300×600. Each slot: image, optional URL, optional expiry date; one Save per tab. **Mobile:** one *Center* banner per page type. **Announcement:** text bar (≈65 chars) + URL + expiry.
