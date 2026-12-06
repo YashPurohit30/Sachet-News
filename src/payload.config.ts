@@ -28,7 +28,10 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' – Sachet News CMS' },
-    components: { beforeDashboard: ['@/components/admin/QuickActions'] },
+    components: {
+      beforeDashboard: ['@/components/admin/QuickActions'],
+      graphics: { Logo: '@/components/admin/AdminLogo', Icon: '@/components/admin/AdminIcon' },
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
