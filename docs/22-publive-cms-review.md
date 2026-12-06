@@ -77,6 +77,7 @@ Content types: Article, Video, Web Story, Photo Gallery, Live Blog, Newsletter, 
 - **Push and newsletter analytics, Election Page / Custom pages (Template Page, Blank Canvas):** later, driven by the client's request. Our `pages` collection already covers simple static pages.
 
 ## Deep-dive addendum (second pass, 2026-12-06)
+Everything below was read from the live dashboard in a second, exhaustive pass (nothing saved or changed there).
 
 ### Posts list (all post types)
 - **Left rail "Content Type" list** with a "+" per type (Article, Video, Web Story, Photo Gallery, Live Blog, Custom Content, Newsletter, Election Page, Breaking, L2 Category Bar) and a **Private View → "Created by me"** shortcut.
@@ -121,7 +122,7 @@ Content types: Article, Video, Web Story, Photo Gallery, Live Blog, Newsletter, 
 5. **Author profile** extras: meta title/description, social links, description (we have bio + social).
 6. **Live blog**: "Mark as complete" (our live type has no end state) and newest-first updates (done).
 7. **L2 Category Bar** (sub-navigation under a category) and **Election Page** (only if the client wants election coverage).
-8. **Blank Page** with response types (use for `ads.txt`, `robots`, custom feeds; we already generate robots/sitemap/rss in code).
+8. **Blank Page** with response types (use for the ads.txt file, robots, custom feeds; we already generate robots/sitemap/rss in code).
 9. **Push notification / Send newsletter** per post (later, needs providers).
 
 ## Notes
