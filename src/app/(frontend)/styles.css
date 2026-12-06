@@ -55,8 +55,8 @@
   /* logo wordmark (option 3): SACHET with red-triangle A, red NEWS between red lines */
   .wm { @apply inline-flex flex-col items-stretch font-latin font-extrabold leading-none; font-size: 26px; }
   .wm1 { @apply block whitespace-nowrap; letter-spacing: 0.5px; }
-  .wa { width: 0.82em; height: 0.73em; fill: currentColor; margin: 0 0.03em; display: inline-block; }
-  .wa .wi { fill: var(--red); }
+  /* red counter of the real "A": svg = A's advance (0.7695em) × cap height (0.727em), pulled back over the glyph */
+  .wa { display: inline-block; width: 0.7695em; height: 0.727em; vertical-align: baseline; margin: 0 0.5px 0 calc(-0.7695em - 0.5px); fill: var(--red); }
   .wm2 { @apply flex items-center font-latin; gap: 7px; margin-top: 5px; color: #ff4d5e; font-weight: 900; font-size: 14px; line-height: 1; letter-spacing: 0.34em; }
   .wm2 i { flex: 1; height: 2.5px; background: #ff4d5e; min-width: 6px; }
 
