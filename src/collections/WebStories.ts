@@ -6,7 +6,7 @@ import { slugField } from '../fields/slug'
 export const WebStories: CollectionConfig = {
   slug: 'web-stories',
   labels: { singular: 'वेब स्टोरी (Web Story)', plural: 'वेब स्टोरीज़ (Web Stories)' },
-  admin: { useAsTitle: 'title', group: 'Content' },
+  admin: { useAsTitle: 'title', group: 'Content Creation' },
   access: { read: publishedOrStaff, create: isStaff, update: isEditorOrAdmin, delete: isAdmin },
   versions: { drafts: true, maxPerDoc: 10 },
   fields: [

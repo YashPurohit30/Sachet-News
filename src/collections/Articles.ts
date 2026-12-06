@@ -13,7 +13,7 @@ export const Articles: CollectionConfig = {
   labels: { singular: 'ख़बर (Article)', plural: 'ख़बरें (Articles)' },
   admin: {
     useAsTitle: 'title',
-    group: 'Content',
+    group: 'Content Creation',
     defaultColumns: ['title', 'type', 'category', 'author', '_status', 'publishedAt'],
     listSearchableFields: ['title', 'slug', 'summary'],
   },

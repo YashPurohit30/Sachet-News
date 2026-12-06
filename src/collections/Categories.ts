@@ -6,7 +6,7 @@ import { slugField } from '../fields/slug'
 export const Categories: CollectionConfig = {
   slug: 'categories',
   labels: { singular: 'श्रेणी (Category)', plural: 'श्रेणियाँ (Categories)' },
-  admin: { useAsTitle: 'name', group: 'Content', defaultColumns: ['name', 'slug', 'order'] },
+  admin: { useAsTitle: 'name', group: 'Content Creation', defaultColumns: ['name', 'slug', 'order'] },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   fields: [
     { name: 'name', type: 'text', required: true, label: 'नाम (Hindi)' },

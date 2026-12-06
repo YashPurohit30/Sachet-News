@@ -6,7 +6,7 @@ import { slugField } from '../fields/slug'
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: 'पेज (Page)', plural: 'पेज (Pages)' },
-  admin: { useAsTitle: 'title', group: 'Content' },
+  admin: { useAsTitle: 'title', group: 'Content Creation' },
   access: { read: publishedOrStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   versions: { drafts: true, maxPerDoc: 15 },
   fields: [

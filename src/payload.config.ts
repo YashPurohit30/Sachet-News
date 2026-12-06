@@ -27,6 +27,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' – Sachet News CMS' },
+    components: { beforeDashboard: ['@/components/admin/QuickActions'] },
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -52,7 +53,7 @@ export default buildConfig({
     redirectsPlugin({
       collections: ['articles', 'pages'],
       redirectTypes: ['301', '302'],
-      overrides: { admin: { group: 'Admin' }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin } },
+      overrides: { admin: { group: 'Content Distribution' }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin } },
     }),
     // Photos go to Cloudinary when CLOUDINARY_* env vars are set; otherwise local disk (development).
     cloudStoragePlugin({
