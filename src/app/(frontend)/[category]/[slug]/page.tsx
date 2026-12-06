@@ -3,13 +3,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { Ad, Section, RowN } from '@/components/Cards'
+import { Section, RowN } from '@/components/Cards'
+import { AdSlot } from '@/components/AdSlot'
 import { ArticleTools } from '@/components/ArticleTools'
 import { Ago } from '@/components/Ago'
 import { JsonLd } from '@/components/JsonLd'
 import { ReadProgress } from '@/components/ReadProgress'
 import { toCard, type Card } from '@/lib/content'
-import { SITE_URL, articleUrl, categoryUrl, getPayloadClient, iso, lexicalToText } from '@/lib/site'
+import { SITE_NAME_HI, SITE_URL, articleUrl, categoryUrl, getPayloadClient, iso, lexicalToText } from '@/lib/site'
 import { followRedirect } from '@/lib/redirects'
 import { articleLd, breadcrumbLd, claimReviewLd, mediaUrl } from '@/lib/schema'
 import type { Author, Category, Media } from '@/payload-types'
@@ -30,13 +31,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = a.category as Category
   const image = mediaUrl((a.ogImage as Media) || a.heroImage)
   const url = articleUrl(cat.slug, a.slug)
+  const title = a.metaTitle || a.title
+  const description = a.metaDescription || a.summary
+  const ogTitle = a.ogTitle || title
+  const ogDescription = a.ogDescription || description
+  const keywords = [...new Set(a.tags ?? [])]
   return {
-    title: a.metaTitle || a.title,
-    description: a.metaDescription || a.summary,
-    alternates: { canonical: url }, // self-referencing canonical
+    title,
+    description,
+    ...(keywords.length ? { keywords } : {}),
+    // Self-referencing canonical; an override only for genuinely syndicated copies (editor pastes the original URL).
+    alternates: { canonical: a.canonicalUrl || url },
     robots: a.noindex ? { index: false, follow: true } : undefined,
-    openGraph: { type: 'article', url, title: a.metaTitle || a.title, description: a.metaDescription || a.summary, publishedTime: iso(a.publishedAt), modifiedTime: iso(a.modifiedAt) ?? iso(a.publishedAt), images: image ? [{ url: image, width: 1200, height: 675 }] : undefined },
-    twitter: { card: 'summary_large_image' },
+    openGraph: { type: 'article', url, title: ogTitle, description: ogDescription, publishedTime: iso(a.publishedAt), modifiedTime: iso(a.modifiedAt) ?? iso(a.publishedAt), section: cat.name, tags: keywords.length ? keywords : undefined, images: image ? [{ url: image, width: 1200, height: 675 }] : undefined },
+    twitter: { card: 'summary_large_image', title: a.twitterTitle || ogTitle, description: a.twitterDescription || ogDescription, images: image ? [image] : undefined },
+    ...(a.newsKeywords?.length ? { other: { news_keywords: a.newsKeywords.slice(0, 10).join(', ') } } : {}),
   }
 }
 
@@ -108,9 +117,9 @@ export default async function ArticlePage({ params }: Props) {
       <p className="text-lg leading-normal text-ink2">{a.summary}</p>
 
       <div className="my-4 flex flex-wrap items-center gap-2.5 border-y border-line py-3">
-        <span className="grid size-10 place-items-center rounded-full bg-red font-extrabold text-white" aria-hidden="true">{author.name[0]}</span>
+        <span className="grid size-10 place-items-center rounded-full bg-red font-extrabold text-white" aria-hidden="true">{a.hideAuthor ? 'स' : author.name[0]}</span>
         <div className="min-w-[140px] flex-1 text-sm">
-          <b className="block">{author.isDesk ? author.name : <Link href={`/author/${author.slug}`}>{author.name}</Link>}</b>
+          <b className="block">{a.hideAuthor ? `${SITE_NAME_HI} डेस्क` : author.isDesk ? author.name : <Link href={`/author/${author.slug}`}>{author.name}</Link>}</b>
           <time dateTime={iso(a.publishedAt)}>प्रकाशित: {fmt(a.publishedAt)}</time>
           {showModified && <> · <time dateTime={iso(a.modifiedAt)}>अपडेट: {fmt(a.modifiedAt)}</time></>}
           {editor && <> · संपादन: {editor.isDesk ? editor.name : <Link href={`/author/${editor.slug}`}>{editor.name}</Link>}</>}
@@ -173,7 +182,7 @@ export default async function ArticlePage({ params }: Props) {
       ) : (
         <div className="prose-hi">
           {head && <RichText data={head as never} />}
-          <Ad kind="in" />
+          <AdSlot kind="in" page="article" categoryIds={[cat.id, ...(a.additionalCategories ?? []).map((c) => (typeof c === 'object' ? c.id : c))]} />
           {tail && <RichText data={tail as never} />}
         </div>
       )}

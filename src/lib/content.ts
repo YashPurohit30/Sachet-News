@@ -15,6 +15,10 @@ export type Card = {
   href: string
   cat: string
   catSlug: string
+  /** primary + additional category slugs (for home state tabs / blocks) */
+  cats: string[]
+  /** Lead position (featuredRank), 99 when not set */
+  rank: number
   author: string
   live: boolean
   breaking: boolean
@@ -36,6 +40,7 @@ export function toCard(art: Article): Card | null {
   const [a, b] = COLORS[art.id % COLORS.length]
   return {
     id: art.id, title: art.title, summary: art.summary, href: `/${c.slug}/${art.slug}`, cat: c.name, catSlug: c.slug,
+    cats: [c.slug, ...(art.additionalCategories ?? []).flatMap((x) => (typeof x === 'object' && x ? [x.slug] : []))], rank: art.featuredRank ?? 99,
     author: au?.name ?? '', live: art.type === 'live', breaking: !!art.breaking, trending: !!art.trending, featured: !!art.featured,
     video: !!art.videoUrl, at: art.publishedAt ?? art.createdAt, img: m?.sizes?.card?.url || m?.url || null, alt: m?.alt ?? '', a, b,
   }

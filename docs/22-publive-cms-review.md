@@ -56,23 +56,28 @@ Content types: Article, Video, Web Story, Photo Gallery, Live Blog, Newsletter, 
 | Credits (authors) / Published By | Done: `author` + `editedBy` (single each) |
 | Fact-check | Done (extra): `factCheck` + ClaimReview |
 | Sources / corrections / content label | Done (extra, trust & E-E-A-T) |
-| Breaking, Featured (lead) flags | Done as checkboxes (no ranking) |
+| Breaking, Featured (lead) flags | Done; Lead order via `featuredRank` (2026-12-06) |
 | Live Blog, Web Story, Video embed | Done (Live type, `web-stories`, YouTube embed) |
 | Schedule, drafts | Done (`schedulePublish`, drafts) |
 | Redirects, subscribers, horoscope | Done (extra) |
 | Roles | admin / editor / reporter (reporter cannot publish) |
 | Admin look | Navy sidebar, grouped menu, Quick Actions (2026-12-05) |
+| Additional category, focus keyphrase, news keywords, OG/Twitter title+description, canonical override, hide author | Done (2026-12-06) |
+| Pending Approval | Done: `needsApproval` flag + dashboard card + list filter (2026-12-06) |
+| Banners + announcement bar | Done: `banners` collection (slot × page × category, expiry) + `site-settings.announcement` (2026-12-06) |
+| Dashboard: Content Velocity, Avg Time To Publish | Done, plus Pending and Live counts (2026-12-06) |
+| Permalink-change redirect | Done automatically (afterChange → 301) (2026-12-06) |
+| Edit lock | Payload built-in document locking |
 
 ## Not built yet (candidates, in suggested order)
-1. **Editor fields:** additional category, focus keyphrase, date override, meta keywords + news keywords, OG/Twitter title+description, "Send for approval" status (Pending Approval tab).
-2. **Banners:** page-wise ad/banner slots with image, URL, expiry (ties into the ad-slot plan in `CLAUDE.md` §8).
-3. **Featured ranking:** ordered list of lead stories instead of a checkbox.
-4. **Dashboard stats:** posts in last 30 days, average time to publish.
+Items 1–4 of the first list (editor fields, banners, featured ranking, dashboard stats) were built on 2026-12-06 (see the table above). Remaining:
+
 5. **Image focus point + source field** on media (we already have alt/caption/credit), **announcement bar** text, **tags manager** (admin-only list; keep no public tag pages) and category brand colour / parent tree.
 6. **Roles:** split writer / contributor / distributor if the newsroom grows.
 
 ## Deliberately skipped
 - **Code Ingestion** (per-post script/CSS): security and Core Web Vitals risk.
+- **Date Override** (manual published date): conflicts with the "no fake dates" SEO rule; `publishedAt` is stamped on first publish and `modifiedAt` only via "Significant update".
 - **Access Level / paywall:** not needed at launch.
 - **Push and newsletter analytics, Election Page / Custom pages (Template Page, Blank Canvas):** later, driven by the client's request. Our `pages` collection already covers simple static pages.
 

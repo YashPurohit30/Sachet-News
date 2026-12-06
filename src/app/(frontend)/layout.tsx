@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Noto_Sans_Devanagari } from 'next/font/google'
@@ -29,12 +30,18 @@ export const viewport: Viewport = { themeColor: '#1d4695', width: 'device-width'
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings()
   const logo = mediaUrl(settings.organization?.logo)
+  const ann = settings.announcement
   return (
     <html lang="hi" className={`${deva.variable} ${inter.variable}`}>
       <body>
         <JsonLd data={organizationLd(logo)} />
         <JsonLd data={websiteLd()} />
         <Header />
+        {ann?.enabled && ann.text && (!ann.expiresAt || new Date(ann.expiresAt) > new Date()) && (
+          <div className="bg-navy px-4 py-2 text-center text-sm font-semibold text-white" role="region" aria-label="सूचना">
+            {ann.url ? <Link href={ann.url} className="underline-offset-2 hover:underline">{ann.text} →</Link> : ann.text}
+          </div>
+        )}
         <main className="wrap pb-2">{children}</main>
         <Footer />
         <BottomNav />

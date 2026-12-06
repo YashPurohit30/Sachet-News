@@ -24,4 +24,15 @@
     span { font-size: 24px; color: var(--sn-red); }
     &:hover { border-color: var(--sn-red); }
   }
+  &__stats { margin-bottom: 24px; }
+  &__stat {
+    display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; padding: 14px 16px; border-radius: 12px;
+    background: var(--theme-elevation-0, #fff); border: 1px solid var(--theme-elevation-100); border-left: 4px solid var(--sn-navy);
+    color: var(--theme-text); text-decoration: none;
+    b { font-size: 28px; line-height: 1.1; color: var(--sn-navy); }
+    span { font-weight: 700; }
+    small { color: var(--theme-elevation-500); }
+  }
+  a.sn-qa__stat:hover { border-left-color: var(--sn-red); }
 }
+[data-theme='dark'] .sn-qa__stat b { color: #8fb0ff; }

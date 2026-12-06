@@ -10,6 +10,17 @@ export const SiteSettings: GlobalConfig = {
     { name: 'siteName', type: 'text', defaultValue: 'Sachet News', required: true },
     { name: 'tagline', type: 'text', defaultValue: 'सच के साथ, हर पल सचेत' },
     {
+      name: 'announcement',
+      type: 'group',
+      label: 'Announcement bar (thin strip under the header, all pages)',
+      fields: [
+        { name: 'enabled', type: 'checkbox', defaultValue: false, label: 'Show announcement' },
+        { name: 'text', type: 'text', maxLength: 90, label: 'Text (max 90 chars)', admin: { condition: (_, s) => Boolean(s?.enabled) } },
+        { name: 'url', type: 'text', label: 'Link (optional, e.g. /live or https://…)', admin: { condition: (_, s) => Boolean(s?.enabled) } },
+        { name: 'expiresAt', type: 'date', label: 'Hide automatically after', admin: { condition: (_, s) => Boolean(s?.enabled), date: { pickerAppearance: 'dayAndTime' } } },
+      ],
+    },
+    {
       name: 'homeSections',
       type: 'group',
       label: 'Home page sections',

@@ -1,14 +1,15 @@
 import Link from 'next/link'
 import type { Card } from '@/lib/content'
-import { Ad, Empty, Section, StoryCard } from './Cards'
+import { Empty, Section, StoryCard } from './Cards'
+import { AdSlot, type AdPage } from './AdSlot'
 
 /** Grid of story cards with crawlable prev/next links (used by category, latest, live, search). */
-export function StoryList({ title, items, base, page = 1, hasNext = false, hasPrev = false, intro }: { title: React.ReactNode; items: Card[]; base: string; page?: number; hasNext?: boolean; hasPrev?: boolean; intro?: string | null }) {
+export function StoryList({ title, items, base, page = 1, hasNext = false, hasPrev = false, intro, adPage = 'list', categoryIds }: { adPage?: AdPage; categoryIds?: number[]; title: React.ReactNode; items: Card[]; base: string; page?: number; hasNext?: boolean; hasPrev?: boolean; intro?: string | null }) {
   const sep = base.includes('?') ? '&' : '?'
   const href = (p: number) => (p > 1 ? `${base}${sep}page=${p}` : base)
   return (
     <>
-      <Ad kind="top" />
+      <AdSlot kind="top" page={adPage} categoryIds={categoryIds} />
       <Section title={title}>
         {intro && <p className="mb-3.5 text-ink2">{intro}</p>}
         {items.length ? (

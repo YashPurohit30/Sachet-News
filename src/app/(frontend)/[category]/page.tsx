@@ -17,7 +17,7 @@ async function load(slug: string, page: number) {
   const { docs: cats } = await payload.find({ collection: 'categories', where: { slug: { equals: slug } }, limit: 1, depth: 0 })
   const cat = cats[0]
   if (!cat) return null
-  const list = await payload.find({ collection: 'articles', depth: 2, limit: PER_PAGE, page, sort: '-publishedAt', where: { category: { equals: cat.id }, _status: { equals: 'published' } } })
+  const list = await payload.find({ collection: 'articles', depth: 2, limit: PER_PAGE, page, sort: '-publishedAt', where: { _status: { equals: 'published' }, or: [{ category: { equals: cat.id } }, { additionalCategories: { in: [cat.id] } }] } })
   return { cat, list }
 }
 
@@ -51,7 +51,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <JsonLd data={breadcrumbLd([{ name: 'होम', url: SITE_URL }, { name: cat.name, url: categoryUrl(cat.slug) }])} />
       <JsonLd data={categoryPageLd(cat)} />
       <nav className="mt-4 flex gap-1.5 text-[13px] text-ink3" aria-label="ब्रेडक्रम्ब"><Link className="font-semibold text-red" href="/">होम</Link> › {cat.name}</nav>
-      <StoryList title={`${cat.name} की ख़बरें`} items={items} base={`/${cat.slug}`} page={page} hasNext={list.hasNextPage} hasPrev={list.hasPrevPage} intro={cat.intro} />
+      <StoryList title={`${cat.name} की ख़बरें`} items={items} base={`/${cat.slug}`} page={page} hasNext={list.hasNextPage} hasPrev={list.hasPrevPage} intro={cat.intro} adPage="category" categoryIds={[cat.id]} />
     </>
   )
 }

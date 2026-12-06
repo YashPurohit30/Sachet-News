@@ -14,7 +14,7 @@ export const Articles: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Content Creation',
-    defaultColumns: ['title', 'type', 'category', 'author', '_status', 'publishedAt'],
+    defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt'],
     listSearchableFields: ['title', 'slug', 'summary'],
   },
   access: {
@@ -28,8 +28,13 @@ export const Articles: CollectionConfig = {
     beforeChange: [
       ({ data, originalDoc, req }) => {
         const role = (req.user as { role?: string } | null)?.role
-        // Reporters may only save drafts; publishing is for editors/admin.
-        if (role === 'reporter' && data._status === 'published') data._status = 'draft'
+        // Reporters may only save drafts; their "Publish" = "Send for approval" (Publive-style Pending Approval).
+        if (role === 'reporter' && data._status === 'published') {
+          data._status = 'draft'
+          data.needsApproval = true
+        }
+        // An editor/admin publishing clears the approval flag.
+        if (role !== 'reporter' && data._status === 'published') data.needsApproval = false
         // First publish -> stamp publishedAt (never changed afterwards: no fake dates).
         if (data._status === 'published' && !data.publishedAt && !originalDoc?.publishedAt) {
           data.publishedAt = new Date().toISOString()
@@ -40,6 +45,25 @@ export const Articles: CollectionConfig = {
           data.markUpdated = false
         }
         return data
+      },
+    ],
+    afterChange: [
+      // Permalink changed on a live story (slug or primary category) -> automatic 301 from the old URL,
+      // pointing at the article itself (a reference, so later changes never create redirect chains).
+      async ({ doc, previousDoc, req }) => {
+        if (doc._status !== 'published' || previousDoc?._status !== 'published') return
+        const catId = (c: unknown) => (c && typeof c === 'object' ? (c as { id: number }).id : (c as number))
+        if (doc.slug === previousDoc.slug && catId(doc.category) === catId(previousDoc.category)) return
+        try {
+          const old = await req.payload.findByID({ collection: 'categories', id: catId(previousDoc.category), depth: 0, req })
+          const from = `/${old.slug}/${previousDoc.slug}`
+          const exists = await req.payload.find({ collection: 'redirects', where: { from: { equals: from } }, limit: 1, depth: 0, req })
+          if (exists.totalDocs) return
+          await req.payload.create({ collection: 'redirects', req, data: { from, type: '301', to: { type: 'reference', reference: { relationTo: 'articles', value: doc.id } } } })
+          req.payload.logger.info(`301 redirect created: ${from} -> article ${doc.id}`)
+        } catch (e) {
+          req.payload.logger.error(`auto-redirect failed for article ${doc.id}: ${String(e)}`)
+        }
       },
     ],
   },
@@ -124,6 +148,26 @@ export const Articles: CollectionConfig = {
             { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
             { name: 'titleEn', type: 'text', label: 'English title (optional)', admin: { description: 'For English search. Used as alternative headline in structured data; not shown as the main title.' } },
             { name: 'tags', type: 'text', hasMany: true, label: 'Tags / keywords (internal)', admin: { description: 'Type a keyword and press Enter. Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).' } },
+            { name: 'focusKeyphrase', type: 'text', label: 'Focus keyphrase', admin: { description: 'The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.' } },
+            { name: 'newsKeywords', type: 'text', hasMany: true, label: 'News keywords', admin: { description: 'Up to 10 short phrases → <meta name="news_keywords">.' } },
+            {
+              type: 'collapsible',
+              label: 'Social share text (optional)',
+              admin: { initCollapsed: true, description: 'Empty = meta title / description are used.' },
+              fields: [
+                { name: 'ogTitle', type: 'text', maxLength: 110, label: 'Facebook / WhatsApp / Discover title' },
+                { name: 'ogDescription', type: 'textarea', maxLength: 200, label: 'Facebook / WhatsApp description' },
+                { name: 'twitterTitle', type: 'text', maxLength: 70, label: 'X (Twitter) title' },
+                { name: 'twitterDescription', type: 'textarea', maxLength: 200, label: 'X (Twitter) description' },
+              ],
+            },
+            {
+              name: 'canonicalUrl',
+              type: 'text',
+              label: 'Canonical URL override (rare)',
+              admin: { description: 'Leave EMPTY. Only for a story first published elsewhere (syndicated copy) – paste that original full https:// URL.' },
+              validate: (v: string | null | undefined) => !v || /^https:\/\/[^\s]+$/.test(v) || 'Must be a full https:// URL',
+            },
             { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Do not index this story' },
           ],
         },
@@ -133,9 +177,28 @@ export const Articles: CollectionConfig = {
     // ---- sidebar ----
     { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar' }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
     slugField(),
-    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, admin: { position: 'sidebar' } },
+    {
+      name: 'needsApproval',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      label: 'Pending approval',
+      admin: { position: 'sidebar', description: 'Set automatically when a reporter clicks Publish. Cleared when an editor publishes.' },
+    },
+    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary category', admin: { position: 'sidebar', description: 'Decides the URL and breadcrumb.' } },
+    {
+      name: 'additionalCategories',
+      type: 'relationship',
+      relationTo: 'categories',
+      hasMany: true,
+      index: true,
+      label: 'Additional categories',
+      admin: { position: 'sidebar', description: 'Story also appears on these category pages (URL stays the primary one).' },
+      filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
+    },
     { name: 'author', type: 'relationship', relationTo: 'authors', required: true, index: true, label: 'Written by', admin: { position: 'sidebar' } },
     { name: 'editedBy', type: 'relationship', relationTo: 'authors', label: 'Edited by (optional)', admin: { position: 'sidebar' } },
+    { name: 'hideAuthor', type: 'checkbox', defaultValue: false, label: 'Show as "Sachet News Desk" (hide reporter name)', admin: { position: 'sidebar', description: 'For desk/agency-based copy. Byline + schema then credit the organisation.' } },
     {
       name: 'contentLabel',
       type: 'select',
@@ -158,6 +221,14 @@ export const Articles: CollectionConfig = {
         { name: 'breaking', type: 'checkbox', label: 'Breaking', defaultValue: false },
         { name: 'trending', type: 'checkbox', label: 'Trending', defaultValue: false },
       ],
+    },
+    {
+      name: 'featuredRank',
+      type: 'number',
+      min: 1,
+      max: 20,
+      label: 'Lead position (1 = first slide)',
+      admin: { position: 'sidebar', condition: (_, s) => !!s?.featured, description: 'Order of Lead stories in the home slider.' },
     },
     { name: 'videoUrl', type: 'text', label: 'YouTube URL', admin: { position: 'sidebar' } },
     { name: 'publishedAt', type: 'date', index: true, admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' }, description: 'Set automatically on first publish. Not changed later.' } },
