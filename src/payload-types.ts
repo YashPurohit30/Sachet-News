@@ -329,6 +329,7 @@ export interface Media {
    * e.g. फ़ोटो: सचेत न्यूज़, PIB, Unsplash/<name>. Never copy images from Google.
    */
   credit: string;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -988,6 +989,7 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   credit?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

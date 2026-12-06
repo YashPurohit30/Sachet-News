@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isEditorOrAdmin, isStaff } from '../access'
 
 // Images: own / licensed / free sources only (see SEO guidelines). Alt text + credit are required.
-// Storage is local for now; move to Cloudinary (or S3) before launch.
+// Storage: Cloudinary when CLOUDINARY_* env vars are set (production), local disk otherwise (development).
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'मीडिया (Media)', plural: 'मीडिया (Media)' },
@@ -27,5 +27,8 @@ export const Media: CollectionConfig = {
       label: 'Credit / source',
       admin: { description: 'e.g. फ़ोटो: सचेत न्यूज़, PIB, Unsplash/<name>. Never copy images from Google.' },
     },
+    // The cloud-storage plugin adds this column only when Cloudinary is on. Declaring it always keeps the
+    // database schema (and migrations) identical with and without Cloudinary. The plugin replaces this field.
+    { name: '_objectKey', type: 'text', admin: { hidden: true, readOnly: true } },
   ],
 }
