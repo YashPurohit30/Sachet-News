@@ -76,6 +76,54 @@ Content types: Article, Video, Web Story, Photo Gallery, Live Blog, Newsletter, 
 - **Access Level / paywall:** not needed at launch.
 - **Push and newsletter analytics, Election Page / Custom pages (Template Page, Blank Canvas):** later, driven by the client's request. Our `pages` collection already covers simple static pages.
 
+## Deep-dive addendum (second pass, 2026-12-06)
+
+### Posts list (all post types)
+- **Left rail "Content Type" list** with a "+" per type (Article, Video, Web Story, Photo Gallery, Live Blog, Custom Content, Newsletter, Election Page, Breaking, L2 Category Bar) and a **Private View → "Created by me"** shortcut.
+- **Tabs:** Published / Draft / Pending Approval / Scheduled. Draft list shows *Updated By* (and untitled drafts as "[NoTitle]"). Pending Approval rows have a **Publish** button + schedule-clock + edit + delete + view. Scheduled rows show *Date of Creation* and *Scheduled Time* with reschedule-clock, edit, delete.
+- **Search by:** Title / Content / URL. **Filter panel:** Category, Content Type, Content Writers, Contributors. Date-range picker on top.
+- **Customise table columns** (drag to reorder, tick to show): Title, Content Type, Categories, Created By, Credits, Page Views, Avg Engagement Time, Word Count, SEO Score, Timeline, Actions. Bulk-select checkboxes exist.
+- **Row icons:** star (feature / un-feature), image icon, edit (pencil), view (eye), copy URL (link), ⋮ menu → **Edit Permalink, Duplicate Page, Push Notification, Send Newsletter, Unpublish, Delete**.
+- **Live Running Posts strip** above the list for live blogs, with **Update** and **Mark as complete**.
+
+### Live Blog
+- Two tabs: **Main Blog** (the article-like form) and **Updates**. Updates = newest-first timeline of entries, each with relative time ("7 minutes ago"), a headline, body text, embedded tweets/videos, and a per-update ⋮ menu; "Create New Update" button.
+- **Edit lock:** opening a post someone else is editing shows "Someone else is editing — Take Over / Cancel". (We did **not** take over a colleague's live post.)
+
+### Breaking, L2 Category Bar, Election Page (entity types)
+- **Breaking:** Name in English (slug), Title, Primary Category, Content; "Information" box (Created / Last Updated / By).
+- **L2 Category Bar:** slug, Heading, repeatable **L2 Topic Item** rows (Topic Name + Topic URL), drag to reorder, "Add New Entry".
+- **Election Page** (very rich): slug; Election Name, Total Seats, State Name; toggles for *Live seat update on masthead*, *Party-wise tally with pie chart*, *Prominent candidate tally* (+ heading, short description, repeatable entries), *Party-wise tally* (previous/current year view, repeatable entries, party group config), *Top Story section*, *Phase-wise voting chart* (vote date / result date headings), *Videos section* (filter), *Election News section* (pick articles), *Web Story section* (filter); Meta properties (Disable indexing, meta title, meta description).
+- **Custom Content → Blank Page:** Title, English Title, **Response Type** (HTML / JSON / XML / Plain Text / Javascript), code editor. Template Page = simple structured page (see above).
+
+### Web Story editor
+- Title, English Title, Meta Description, optional custom thumbnails (portrait + landscape), **Change Template** (3 slide templates: text card with "Read Full Story" button, framed text, text + date/credit line), upload portrait 9:16 slides (≥1080×1920), "Total Slides" counter, same Post Properties and right panel (no Access Controls).
+
+### Categories & tags (details)
+- Category list is paged (36 pages in the reviewed account), sortable by name/slug, with a search box. Row actions: edit, **Edit Permalink**, delete.
+- **Edit Permalink dialog:** shows current URL, asks for new one; "Older URL will redirect to the new one"; warns it affects homepage categories, RSS feeds and existing references. (Matches our `redirects` plugin approach.)
+- Tag list: ID, Name, Slug, search, add, edit, delete.
+
+### Team member profile
+- Photo, Email (read-only), Name, Role, **Slug** (author URL). **Additional Details:** Meta Title, Meta Description, **Author Display Order**, **Hide Author on website**, Description (rich text), **Add Social Profile**. **Security:** set password, **Enable Email OTP Verification** (6-digit code on every login, "MFA").
+- Team list has MFA filter and role filter; non-admin roles see "Not Allowed" in Actions for others.
+
+### Not viewable with the reviewed account
+- Newsletter **Reader Details** (`configurations/readers`) → 403 Access Denied (role permission).
+- Adding/editing other members → not allowed for this role.
+- Per-type differences between Custom Content / Newsletter / Election Page "+" popovers: Election Page opens its own entity form (above); the popover text is shared UI.
+
+### Additional candidate features for our CMS (from the second pass)
+1. **Edit lock** ("X is editing this") + take-over. Payload has document locking (`lockDocuments`) — enable/verify.
+2. **Edit Permalink with auto-redirect** on categories/articles (hook that creates a 301 in `redirects` when a slug changes).
+3. **Duplicate page**, **Unpublish**, "Created by me" view, saved list columns/filters (Payload list view covers most).
+4. **Content Writers / Contributors** roles and filters; author **display order** and **hide author** flags.
+5. **Author profile** extras: meta title/description, social links, description (we have bio + social).
+6. **Live blog**: "Mark as complete" (our live type has no end state) and newest-first updates (done).
+7. **L2 Category Bar** (sub-navigation under a category) and **Election Page** (only if the client wants election coverage).
+8. **Blank Page** with response types (use for `ads.txt`, `robots`, custom feeds; we already generate robots/sitemap/rss in code).
+9. **Push notification / Send newsletter** per post (later, needs providers).
+
 ## Notes
 - Related: `docs/database/collections.md` (our fields), `docs/21-roadmap.md`.
 - Ethics: Publive is a commercial product; keep this file to feature notes, no screenshots or copied UI.
