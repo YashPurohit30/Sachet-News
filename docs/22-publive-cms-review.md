@@ -33,13 +33,16 @@ Posts list: tabs **Published / Draft / Pending Approval / Scheduled**, a "Live R
 - SEO Properties → schema type, canonical URL, meta title, OG title/description, Twitter title/description, meta keywords, meta *news* keywords, "Exclude from search engines"
 - Code Ingestion → head script + custom CSS
 
+## Quick Create menu (+ top right)
+Content types: Article, Video, Web Story, Photo Gallery, Live Blog, Newsletter, Election Page, Breaking, **L2 Category Bar** (a second-level category navigation bar entity). Others: Categories, Tags. Profile menu: Your Profile, Sign Out.
+
 ## Other sections
 - **Categories:** name, English name (permalink), content type, brand colour, meta title/description, rich description, parent category (paths like `madhya-pradesh/gwalior`), **Smart Rules** (include/exclude by category, tag, author, post type).
 - **Tags:** name, English name, meta title, meta description, content.
 - **Featured Posts:** drag-to-rank numbered list (1..N) + Save.
-- **Banners:** Desktop / Mobile / Announcement × Home / Category / Article / Author / Tag page; left + right column; image, URL, expiry date; sizes 728×90, 728×180, 300×50, 300×250, 300×600.
-- **Media Library:** image grid, search, filters, upload, detail panel.
-- **Newsletter:** analytics, groups, custom templates, monthly send quota, DKIM/SPF/DMARC warning.
+- **Banners (details):** Mobile has a single *Center* banner per page type. **Announcement** is a text bar (recommended ≤65 characters) with optional URL and expiry date. Desktop / Mobile / Announcement × Home / Category / Article / Author / Tag page; left + right column; image, URL, expiry date; sizes 728×90, 728×180, 300×50, 300×250, 300×600.
+- **Media Library:** image grid, search, filters, upload, detail panel. Selecting an image gives: Image information, **Edit Image Details** (file name, alt text, caption, source/credit), **Image Focus Point** (choose the crop centre), Version History, Copy to clipboard, Delete.
+- **Newsletter:** analytics, **groups** (audience segments; the account had ~81k readers), **custom templates** (Single Story / Multi Story, one system Default template), "View Reader Details" (subscriber list),  monthly send quota, DKIM/SPF/DMARC warning.
 - **Push Notification:** active subscribers, delivered, click-through rate, campaign list.
 - **Insights:** realtime page views (last hour), active users, traffic sources, page-view graph, top Articles / Sources / Categories / Authors.
 - **Team:** members with role, MFA status, login-disabled flag. Roles: Owner, Admin, Editor, NewsNation Editor, Content Distributor, Content Writer, Contributor.
@@ -65,7 +68,7 @@ Posts list: tabs **Published / Draft / Pending Approval / Scheduled**, a "Live R
 2. **Banners:** page-wise ad/banner slots with image, URL, expiry (ties into the ad-slot plan in `CLAUDE.md` §8).
 3. **Featured ranking:** ordered list of lead stories instead of a checkbox.
 4. **Dashboard stats:** posts in last 30 days, average time to publish.
-5. **Tags manager** (admin-only list; keep no public tag pages) and category brand colour / parent tree.
+5. **Image focus point + source field** on media (we already have alt/caption/credit), **announcement bar** text, **tags manager** (admin-only list; keep no public tag pages) and category brand colour / parent tree.
 6. **Roles:** split writer / contributor / distributor if the newsroom grows.
 
 ## Deliberately skipped
