@@ -17,7 +17,8 @@ Date reviewed: 2026-12-05. Source: News Nation's **Publive DXP** dashboard (`das
 | Web Story | 9:16 portrait slides (min 1080×1920), template picker, portrait + landscape thumbnails, slide count |
 | Live Blog | Same form as Article |
 | Breaking | Only: name (slug), title, primary category, content |
-| Photo Gallery, Newsletter, Custom Content, Election Page | Access denied for the reviewed role / URL guessed wrong — **not reviewed** |
+| Photo Gallery | Article-like form plus **Gallery Slides → Add Slide** and a "Hide Featured Image" toggle (URL `posts/gallery/create`; our first guess at the URL was wrong, not a permission issue) |
+| Custom Content, Newsletter, Election Page | Hovering "+" shows two choices each: **Template Page** (pages with system-defined structure) and **Blank Canvas** (unstructured page built with custom code). Template Page form (`posts/custom-page/create`): Title, English Title, Summary, Meta Description, Featured Image + caption, Content editor, **Primary Category only** (no additional category/tags/credits), plus the same right panel. Blank Canvas was not opened. Per-type differences between these three were not separately verified. |
 
 Posts list: tabs **Published / Draft / Pending Approval / Scheduled**, a "Live Running Posts" strip, columns Status, Title, Categories, Credits, Page Views, SEO Score, Timeline. Editor menu (⋮): **Send For Approval**, **Schedule**.
 
@@ -70,7 +71,7 @@ Posts list: tabs **Published / Draft / Pending Approval / Scheduled**, a "Live R
 ## Deliberately skipped
 - **Code Ingestion** (per-post script/CSS): security and Core Web Vitals risk.
 - **Access Level / paywall:** not needed at launch.
-- **Push and newsletter analytics, Election Page:** later, driven by the client's request.
+- **Push and newsletter analytics, Election Page / Custom pages (Template Page, Blank Canvas):** later, driven by the client's request. Our `pages` collection already covers simple static pages.
 
 ## Notes
 - Related: `docs/database/collections.md` (our fields), `docs/21-roadmap.md`.
