@@ -36,7 +36,7 @@
 | `ALLOW_INDEXING` | `false` (always) | `true` from launch day |
 | `NEXT_PUBLIC_SITE_URL` | the staging URL | the live URL |
 
-Staging sends `noindex` on every response but is **not** password-protected and **not** blocked in robots.txt, so Google's testing tools (Rich Results Test, PageSpeed Insights, URL Inspection on a verified property) and crawlers like Screaming Frog can read it. Give the SEO team a **reporter or editor** login there, never admin. Guide for them: `docs/23-seo-testing.md`.
+Staging sends `noindex` on every response but is **not** password-protected and **not** blocked in robots.txt, so Google's testing tools (Rich Results Test, PageSpeed Insights, URL Inspection on a verified property) and crawlers like Screaming Frog can read it. The SEO team does **not** need a CMS login to test (every login has full access) – give them only the site URL. Guide for them: `docs/23-seo-testing.md`.
 
 ## Roles
-admin = developer; editor = can publish; reporter = drafts only. Redirects (301/302) are managed in Admin → Redirects.
+admin = developer, editor = newsroom; both have full access. Redirects (301/302) are managed in Admin → Redirects.

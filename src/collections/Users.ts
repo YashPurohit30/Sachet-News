@@ -7,15 +7,15 @@ export const Users: CollectionConfig = {
   admin: { useAsTitle: 'email', group: 'Team' },
   auth: true,
   access: {
-    // Anyone logged in may read the user list (needed for pickers); only admin manages accounts.
+    // Admin and editor both manage accounts (full access, see access.ts).
     read: ({ req }) => Boolean(req.user),
-    // Allow creating the very first user (admin) from the empty /admin screen.
-    create: async ({ req }) => {
-      if ((req.user as { role?: string } | null)?.role === 'admin') return true
-      const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true })
+    // Logged-in team members, or the very first user from the empty /admin screen.
+    create: async (args) => {
+      if (isAdmin(args)) return true
+      const { totalDocs } = await args.req.payload.count({ collection: 'users', overrideAccess: true })
       return totalDocs === 0
     },
-    update: ({ req, id }) => (req.user as { role?: string } | null)?.role === 'admin' || req.user?.id === id,
+    update: isAdmin,
     delete: isAdmin,
   },
   fields: [
@@ -27,9 +27,8 @@ export const Users: CollectionConfig = {
       defaultValue: 'admin', // first user becomes admin; create others explicitly
       saveToJWT: true,
       options: [
-        { label: 'Admin (developer)', value: 'admin' },
-        { label: 'Editor (can publish)', value: 'editor' },
-        { label: 'Reporter (drafts only)', value: 'reporter' },
+        { label: 'Admin (developer) – full access', value: 'admin' },
+        { label: 'Editor – full access', value: 'editor' },
       ],
       access: { update: isAdminField },
     },

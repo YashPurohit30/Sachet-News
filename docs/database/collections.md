@@ -30,7 +30,6 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 | `contentLabel` | select | staff / agency / opinion / sponsored / ugc |
 | `featured`, `breaking`, `trending` | checkbox | placement flags |
 | `featuredRank` | number 1–20 | order of Lead stories in the home slider (shown only when `featured`) |
-| `needsApproval` | checkbox, indexed | set when a reporter clicks Publish (saved as draft); cleared when an editor publishes. Dashboard + list filter "Pending Approval" |
 | `hideAuthor` | checkbox | byline shows "सचेत न्यूज़ डेस्क", JSON-LD author = Organization |
 | `focusKeyphrase` | text | internal SEO guide only |
 | `newsKeywords[]` | text[] | `<meta name="news_keywords">` (max 10) |
@@ -53,7 +52,7 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 Upload (images only) with sizes `thumb` 400×225, `card` 800×450, `hero` 1200×675; `alt` and `credit` required.
 
 ## Collection: `users`
-Payload auth; `role` = admin / editor / reporter.
+Payload auth; `role` = admin / editor (both full access).
 
 ## Global: `site-settings`
 `siteName`, `tagline`, `homeSections.*` toggles, `rates[]`, `social.*`, `organization.*` (publisher identity, logo).

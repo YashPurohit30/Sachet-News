@@ -1,9 +1,9 @@
 # 13 Security
 
 ## Access Control
-- CMS login via Payload auth (`src/collections/Users.ts`). Roles in `users.role`: `admin`, `editor`, `reporter` (saved in the JWT). Access helpers live in `src/access.ts`.
+- CMS login via Payload auth (`src/collections/Users.ts`). Roles in `users.role`: `admin` and `editor` – both have full access, incl. managing users (client decision 2026-12-07; saved in the JWT). Access helpers live in `src/access.ts`.
 - The first user created on an empty DB becomes admin (`Users.access.create`); afterwards only admins create users.
-- Public readers can read only `_status: published` articles/pages (`publishedOrStaff`). Reporters can create/update but their publish is downgraded to draft (`Articles.hooks.beforeChange`).
+- Public readers can read only `_status: published` articles/pages (`publishedOrStaff`). There is no restricted role, so only give CMS logins to people trusted with everything.
 
 ## Secrets
 - Env vars: `DATABASE_URL`, `PAYLOAD_SECRET` (see [15-environment-setup.md](15-environment-setup.md)). `.env` is git-ignored; only `.env.example` is committed.

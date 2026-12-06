@@ -60,10 +60,10 @@ Content types: Article, Video, Web Story, Photo Gallery, Live Blog, Newsletter, 
 | Live Blog, Web Story, Video embed | Done (Live type, `web-stories`, YouTube embed) |
 | Schedule, drafts | Done (`schedulePublish`, drafts) |
 | Redirects, subscribers, horoscope | Done (extra) |
-| Roles | admin / editor / reporter (reporter cannot publish) |
+| Roles | admin / editor, both full access (client: one person manages everything) |
 | Admin look | Navy sidebar, grouped menu, Quick Actions (2026-12-05) |
 | Additional category, focus keyphrase, news keywords, OG/Twitter title+description, canonical override, hide author | Done (2026-12-06) |
-| Pending Approval | Done: `needsApproval` flag + dashboard card + list filter (2026-12-06) |
+| Pending Approval | Removed 2026-12-07 with the reporter role (client: two roles, both full access); dashboard shows Drafts instead |
 | Banners + announcement bar | Done: `banners` collection (slot × page × category, expiry) + `site-settings.announcement` (2026-12-06) |
 | Dashboard: Content Velocity, Avg Time To Publish | Done, plus Pending and Live counts (2026-12-06) |
 | Permalink-change redirect | Done automatically (afterChange → 301) (2026-12-06) |
