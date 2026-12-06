@@ -2,9 +2,13 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { followRedirect } from '@/lib/redirects'
-import { SITE_URL, getPayloadClient } from '@/lib/site'
+import { SITE_URL, getPayloadClient, lexicalToText } from '@/lib/site'
+import { pageMeta, robotsMeta } from '@/lib/seo'
 
 export const revalidate = 300
+export async function generateStaticParams() {
+  return []
+}
 type Props = { params: Promise<{ slug: string }> }
 
 async function load(slug: string) {
@@ -15,8 +19,8 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).slug)
-  if (!p) return { robots: { index: false } }
-  return { title: p.title, description: p.metaDescription || undefined, alternates: { canonical: `${SITE_URL}/page/${p.slug}` } }
+  if (!p) return { robots: robotsMeta(true) }
+  return pageMeta({ title: p.title, description: p.metaDescription || lexicalToText(p.content), canonical: `${SITE_URL}/page/${p.slug}` })
 }
 
 export default async function InfoPage({ params }: Props) {
@@ -28,7 +32,7 @@ export default async function InfoPage({ params }: Props) {
   }
   return (
     <article className="mx-auto max-w-[760px]">
-      <div className="sh mt-[22px]"><h2>{p.title}</h2></div>
+      <div className="sh mt-[22px]"><h1>{p.title}</h1></div>
       <div className="prose-hi rounded-[14px] border border-line bg-card p-4"><RichText data={p.content} /></div>
     </article>
   )

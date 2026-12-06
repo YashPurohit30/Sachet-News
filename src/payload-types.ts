@@ -267,6 +267,10 @@ export interface Article {
   noindex?: boolean | null;
   type: 'article' | 'live';
   /**
+   * Removes the LIVE badge; Google gets the end time (coverageEndTime).
+   */
+  liveEnded?: boolean | null;
+  /**
    * English, lowercase, hyphens only. Do not change after publishing.
    */
   slug: string;
@@ -867,6 +871,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   canonicalUrl?: T;
   noindex?: T;
   type?: T;
+  liveEnded?: T;
   slug?: T;
   needsApproval?: T;
   category?: T;
@@ -1207,6 +1212,10 @@ export interface SiteSetting {
     instagram?: string | null;
     whatsapp?: string | null;
   };
+  /**
+   * Paste the line(s) Google AdSense / Ad Manager gives you, e.g. google.com, pub-XXXX, DIRECT, f08c47fec0942fa0
+   */
+  adsTxt?: string | null;
   organization?: {
     legalName?: string | null;
     email?: string | null;
@@ -1258,6 +1267,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         instagram?: T;
         whatsapp?: T;
       };
+  adsTxt?: T;
   organization?:
     | T
     | {

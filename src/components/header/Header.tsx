@@ -23,7 +23,7 @@ export async function Header() {
           <div className="wrap flex h-16 items-center gap-2">
             <MenuDrawer cats={cats.map((c) => ({ slug: c.slug, name: c.name, group: c.group }))} hasLive={liveCount > 0} />
             <div className="flex-1" />
-            <Link href="/" aria-label="सचेत न्यूज़ होम"><Logo /></Link>
+            <Link href="/"><span className="sr-only">Sachet News – सचेत न्यूज़ होम</span><Logo /></Link>
             <div className="flex-1" />
             <Link href="/search" aria-label="खोजें" className="grid size-11 place-items-center rounded-full hover:bg-white/15">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>

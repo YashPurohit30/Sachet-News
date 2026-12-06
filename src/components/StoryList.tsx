@@ -4,16 +4,16 @@ import { Empty, Section, StoryCard } from './Cards'
 import { AdSlot, type AdPage } from './AdSlot'
 
 /** Grid of story cards with crawlable prev/next links (used by category, latest, live, search). */
-export function StoryList({ title, items, base, page = 1, hasNext = false, hasPrev = false, intro, adPage = 'list', categoryIds }: { adPage?: AdPage; categoryIds?: number[]; title: React.ReactNode; items: Card[]; base: string; page?: number; hasNext?: boolean; hasPrev?: boolean; intro?: string | null }) {
+export function StoryList({ title, items, base, page = 1, hasNext = false, hasPrev = false, intro, adPage = 'list', categoryIds, h1 = false }: { h1?: boolean; adPage?: AdPage; categoryIds?: number[]; title: React.ReactNode; items: Card[]; base: string; page?: number; hasNext?: boolean; hasPrev?: boolean; intro?: string | null }) {
   const sep = base.includes('?') ? '&' : '?'
   const href = (p: number) => (p > 1 ? `${base}${sep}page=${p}` : base)
   return (
     <>
       <AdSlot kind="top" page={adPage} categoryIds={categoryIds} />
-      <Section title={title}>
+      <Section title={title} h1={h1}>
         {intro && <p className="mb-3.5 text-ink2">{intro}</p>}
         {items.length ? (
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">{items.map((c) => <StoryCard key={c.id} c={c} />)}</div>
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">{items.map((c, n) => <StoryCard key={c.id} c={c} heading={h1 ? 'h2' : 'h3'} priority={n === 0} />)}</div>
         ) : (
           <Empty title="अभी इस सेक्शन में कोई ख़बर नहीं" text="जल्द ही नई ख़बरें जोड़ी जाएँगी।" />
         )}

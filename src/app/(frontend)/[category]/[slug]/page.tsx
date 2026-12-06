@@ -10,12 +10,17 @@ import { Ago } from '@/components/Ago'
 import { JsonLd } from '@/components/JsonLd'
 import { ReadProgress } from '@/components/ReadProgress'
 import { toCard, type Card } from '@/lib/content'
-import { SITE_NAME_HI, SITE_URL, articleUrl, categoryUrl, getPayloadClient, iso, lexicalToText } from '@/lib/site'
+import { SITE_NAME_HI, SITE_URL, articleUrl, authorUrl, categoryUrl, getPayloadClient, iso, lexicalToText } from '@/lib/site'
 import { followRedirect } from '@/lib/redirects'
+import { pageMeta, robotsMeta } from '@/lib/seo'
 import { articleLd, breadcrumbLd, claimReviewLd, mediaUrl } from '@/lib/schema'
 import type { Author, Category, Media } from '@/payload-types'
 
 export const revalidate = 60
+// Empty list = no pages built at deploy time, but every story is cached (ISR) after its first visit.
+export async function generateStaticParams() {
+  return []
+}
 type Props = { params: Promise<{ category: string; slug: string }> }
 
 async function load(slug: string) {
@@ -27,24 +32,30 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const a = await load(slug)
-  if (!a || typeof a.category !== 'object') return { robots: { index: false } }
+  if (!a || typeof a.category !== 'object') return { robots: robotsMeta(true) }
   const cat = a.category as Category
-  const image = mediaUrl((a.ogImage as Media) || a.heroImage)
+  const m = ((a.ogImage as Media) || (a.heroImage as Media)) ?? null
+  const image = mediaUrl(m)
   const url = articleUrl(cat.slug, a.slug)
-  const title = a.metaTitle || a.title
-  const description = a.metaDescription || a.summary
-  const ogTitle = a.ogTitle || title
-  const ogDescription = a.ogDescription || description
   const keywords = [...new Set(a.tags ?? [])]
-  return {
-    title,
-    description,
-    ...(keywords.length ? { keywords } : {}),
+  const base = pageMeta({
+    title: a.metaTitle || a.title,
+    description: a.metaDescription || a.summary,
     // Self-referencing canonical; an override only for genuinely syndicated copies (editor pastes the original URL).
-    alternates: { canonical: a.canonicalUrl || url },
-    robots: a.noindex ? { index: false, follow: true } : undefined,
-    openGraph: { type: 'article', url, title: ogTitle, description: ogDescription, publishedTime: iso(a.publishedAt), modifiedTime: iso(a.modifiedAt) ?? iso(a.publishedAt), section: cat.name, tags: keywords.length ? keywords : undefined, images: image ? [{ url: image, width: 1200, height: 675 }] : undefined },
-    twitter: { card: 'summary_large_image', title: a.twitterTitle || ogTitle, description: a.twitterDescription || ogDescription, images: image ? [image] : undefined },
+    canonical: a.canonicalUrl || url,
+    noindex: !!a.noindex,
+    type: 'article',
+    images: image ? [{ url: image, width: m?.sizes?.hero?.width ?? m?.width ?? undefined, height: m?.sizes?.hero?.height ?? m?.height ?? undefined, alt: m?.alt }] : undefined,
+    ogTitle: a.ogTitle || a.metaTitle || a.title,
+    ogDescription: a.ogDescription || undefined,
+    twitterTitle: a.twitterTitle || undefined,
+    twitterDescription: a.twitterDescription || undefined,
+  })
+  return {
+    ...base,
+    ...(keywords.length ? { keywords } : {}),
+    authors: a.hideAuthor || typeof a.author !== 'object' ? [{ name: SITE_NAME_HI }] : [{ name: (a.author as Author).name, url: (a.author as Author).isDesk ? undefined : authorUrl((a.author as Author).slug) }],
+    openGraph: { ...base.openGraph, type: 'article', publishedTime: iso(a.publishedAt), modifiedTime: iso(a.modifiedAt) ?? iso(a.publishedAt), section: cat.name, tags: keywords.length ? keywords : undefined },
     ...(a.newsKeywords?.length ? { other: { news_keywords: a.newsKeywords.slice(0, 10).join(', ') } } : {}),
   }
 }
@@ -90,6 +101,7 @@ export default async function ArticlePage({ params }: Props) {
 
   const hero = a.heroImage as Media | null | undefined
   const isLive = a.type === 'live'
+  const liveNow = isLive && !a.liveEnded // finished live blogs keep the timeline but lose the LIVE badge
   const updates = [...(a.liveUpdates ?? [])].sort((x, y) => +new Date(y.postedAt) - +new Date(x.postedAt))
   const showModified = a.modifiedAt && a.publishedAt && a.modifiedAt !== a.publishedAt
   const [head, tail] = splitBody(a.body)
@@ -108,11 +120,11 @@ export default async function ArticlePage({ params }: Props) {
         <Link className="font-semibold text-red" href="/">होम</Link> › <Link className="font-semibold text-red" href={`/${cat.slug}`}>{cat.name}</Link>
       </nav>
       <span className="mt-3 inline-block font-latin text-xs font-extrabold text-red">
-        {isLive ? <><i className="ldot" />LIVE</> : a.breaking ? 'BREAKING NEWS' : cat.name}
+        {liveNow ? <><i className="ldot" />LIVE</> : a.breaking ? 'BREAKING NEWS' : cat.name}
         {a.contentLabel && a.contentLabel !== 'staff' && <span className="ml-2 rounded bg-chip px-1.5 py-0.5 text-ink2">{LABEL[a.contentLabel]}</span>}
       </span>
       <h1 className="my-2.5 text-[clamp(26px,5vw,40px)] leading-[1.25] font-extrabold tracking-[-0.4px] text-balance">
-        {isLive && <span className="mr-1 font-latin text-red">LIVE:</span>}{a.title}
+        {liveNow && <span className="mr-1 font-latin text-red">LIVE:</span>}{a.title}
       </h1>
       <p className="text-lg leading-normal text-ink2">{a.summary}</p>
 

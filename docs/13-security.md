@@ -16,7 +16,8 @@
 - Slugs are validated (`src/fields/slug.ts`); meta fields have max lengths; JSON-LD output escapes `<` (`src/components/JsonLd.tsx`).
 
 ## Threat Model Notes
-- Staging safety: `ALLOW_INDEXING` must be `true` only at launch; otherwise robots.txt disallows all and pages send `noindex` (`src/app/robots.ts`, `src/app/(frontend)/layout.tsx`).
+- Staging safety: `ALLOW_INDEXING` must be `true` only at launch. Until then every response sends `noindex` (meta robots via `src/lib/seo.ts` + `X-Robots-Tag` header in `next.config.ts`); robots.txt stays crawlable so SEO tools work.
+- Security headers on every response (`next.config.ts`): `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`, HSTS on https production. `/admin` always sends `X-Robots-Tag: noindex, nofollow`.
 
 > [!TODO]
 > Not yet done: rate limiting on login, 2FA, backups, production CORS/CSRF origins (`serverURL`/`csrf` in `payload.config.ts`), file-upload size limits, consent banner (India DPDP Act).

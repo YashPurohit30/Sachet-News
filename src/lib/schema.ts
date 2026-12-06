@@ -10,19 +10,24 @@ const img = (m: unknown): string | undefined => {
 export const mediaUrl = img
 
 /** Organization that publishes the site (referenced by @id from every article). */
-export const organizationLd = (logo?: string) => ({
+export const LOGO_URL = `${SITE_URL}/logo.png`
+/** Inline publisher block (name + logo) so every article validates on its own, not only via @id. */
+const publisher = () => ({ '@type': 'NewsMediaOrganization', '@id': `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 } })
+
+export const organizationLd = (logo?: string, sameAs: string[] = []) => ({
   '@context': 'https://schema.org',
   '@type': 'NewsMediaOrganization',
   '@id': `${SITE_URL}/#org`,
   name: SITE_NAME,
   alternateName: 'सचेत न्यूज़',
   url: SITE_URL,
-  ...(logo ? { logo: { '@type': 'ImageObject', url: logo } } : {}),
+  logo: { '@type': 'ImageObject', url: logo || LOGO_URL },
   publishingPrinciples: `${SITE_URL}/page/editorial-policy`,
   correctionsPolicy: `${SITE_URL}/page/correction-policy`,
   ethicsPolicy: `${SITE_URL}/page/editorial-policy`,
   actionableFeedbackPolicy: `${SITE_URL}/page/grievance-redressal`,
-  sameAs: [] as string[], // fill with real social profile URLs at launch
+  // Real social profile URLs from Site settings → social (only http(s) links).
+  ...(sameAs.filter((u) => /^https?:\/\//.test(u)).length ? { sameAs: sameAs.filter((u) => /^https?:\/\//.test(u)) } : {}),
 })
 
 export const websiteLd = () => ({
@@ -48,7 +53,8 @@ const extraSections = (a: Article) => (a.additionalCategories ?? []).flatMap((c)
 /** NewsArticle for type=article; LiveBlogPosting (with liveBlogUpdate) for type=live. Only visible content. */
 export function articleLd(a: Article, cat: Category, author: Author, editor?: Author | null) {
   const url = articleUrl(cat.slug, a.slug)
-  const image = [img(a.heroImage)].filter(Boolean)
+  // Google needs an image for article rich results; the branded default is used only when the story has none.
+  const image = [img(a.heroImage) ?? `${SITE_URL}/og-default.png`]
   const published = iso(a.publishedAt)
   const modified = iso(a.modifiedAt) ?? published
   const base = {
@@ -62,17 +68,19 @@ export function articleLd(a: Article, cat: Category, author: Author, editor?: Au
     datePublished: published,
     dateModified: modified,
     articleSection: extraSections(a).length ? [cat.name, ...extraSections(a)] : cat.name,
-    author: [a.hideAuthor ? { '@type': 'Organization', name: SITE_NAME, url: SITE_URL } : author.isDesk ? { '@type': 'Organization', name: author.name } : { '@type': 'Person', name: author.name, url: authorUrl(author.slug) }],
+    author: [a.hideAuthor ? { '@type': 'Organization', name: SITE_NAME, url: SITE_URL } : author.isDesk ? { '@type': 'Organization', name: author.name, url: SITE_URL } : { '@type': 'Person', name: author.name, url: authorUrl(author.slug), ...(author.role ? { jobTitle: author.role } : {}) }],
     ...(editor ? { editor: { '@type': 'Person', name: editor.name } } : {}),
     ...(a.titleEn ? { alternativeHeadline: a.titleEn } : {}),
     ...(a.tags && a.tags.length ? { keywords: a.tags.join(', ') } : {}),
-    publisher: { '@id': `${SITE_URL}/#org` },
+    publisher: publisher(),
+    isAccessibleForFree: true,
   }
   if (a.type !== 'live') return { ...base, articleBody: lexicalToText(a.body).slice(0, 5000) || undefined }
   const updates = [...(a.liveUpdates ?? [])].sort((x, y) => +new Date(y.postedAt) - +new Date(x.postedAt))
   return {
     ...base,
     coverageStartTime: iso(updates.at(-1)?.postedAt) ?? published,
+    ...(a.liveEnded ? { coverageEndTime: iso(updates[0]?.postedAt) ?? modified } : {}),
     liveBlogUpdate: updates.map((u) => ({ '@type': 'BlogPosting', datePublished: iso(u.postedAt), articleBody: u.text, headline: u.text.slice(0, 110) })),
   }
 }
@@ -80,7 +88,7 @@ export function articleLd(a: Article, cat: Category, author: Author, editor?: Au
 export const authorLd = (au: Author) => ({
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
-  mainEntity: { '@type': 'Person', name: au.name, url: authorUrl(au.slug), jobTitle: au.role ?? undefined, description: au.bio, sameAs: (au.social ?? []).map((s) => s.url) },
+  mainEntity: { '@type': 'Person', name: au.name, url: authorUrl(au.slug), jobTitle: au.role ?? undefined, description: au.bio, ...(img(au.photo) ? { image: img(au.photo) } : {}), sameAs: (au.social ?? []).map((s) => s.url), worksFor: { '@id': `${SITE_URL}/#org` } },
 })
 
 export const categoryPageLd = (c: Category) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.name, url: categoryUrl(c.slug), inLanguage: 'hi-IN' })

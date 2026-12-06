@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/seo'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getStories } from '@/lib/extras'
@@ -6,14 +7,19 @@ import { Empty } from '@/components/Cards'
 import type { Media } from '@/payload-types'
 
 export const revalidate = 120
-export const metadata: Metadata = { title: 'वेब स्टोरी (Web Stories)', description: 'तस्वीरों में ताज़ा ख़बरें – सचेत न्यूज़ वेब स्टोरी।', alternates: { canonical: '/web-stories' } }
+export async function generateMetadata(): Promise<Metadata> {
+  const stories = await getStories(1)
+  // No stories yet → thin page → noindex.
+  return pageMeta({ title: 'वेब स्टोरी (Web Stories)', description: 'तस्वीरों में ताज़ा ख़बरें – सचेत न्यूज़ की वेब स्टोरी: देश, दुनिया, मनोरंजन और खेल की बड़ी ख़बरें कुछ स्लाइड में।', canonical: '/web-stories', noindex: stories.length === 0 })
+}
 
 export default async function StoriesPage() {
   const stories = await getStories(24)
-  if (!stories.length) return <Empty title="वेब स्टोरी जल्द आएगी" />
+  const heading = <h1 className="mt-4 mb-3 text-[clamp(24px,5vw,34px)] font-extrabold">वेब स्टोरी</h1>
+  if (!stories.length) return <>{heading}<Empty title="वेब स्टोरी जल्द आएगी" /></>
   return (
     <>
-      <h1 className="mt-4 mb-3 text-[clamp(24px,5vw,34px)] font-extrabold">वेब स्टोरी</h1>
+      {heading}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
         {stories.map((s) => {
           const c = s.cover as Media | null

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isEditorOrAdmin, publishedOrStaff } from '../access'
+import { refreshAll } from '../lib/revalidate'
 
 export const SIGNS: [string, string][] = [
   ['aries', 'मेष'], ['taurus', 'वृषभ'], ['gemini', 'मिथुन'], ['cancer', 'कर्क'], ['leo', 'सिंह'], ['virgo', 'कन्या'],
@@ -12,6 +13,7 @@ export const Horoscopes: CollectionConfig = {
   labels: { singular: 'राशिफल (Horoscope)', plural: 'राशिफल (Horoscopes)' },
   admin: { useAsTitle: 'date', group: 'Content Creation' },
   access: { read: publishedOrStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
+  hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 5 },
   fields: [
     { name: 'date', type: 'date', required: true, unique: true, index: true, admin: { date: { pickerAppearance: 'dayOnly' }, description: 'The day this horoscope is for' } },

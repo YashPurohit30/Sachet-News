@@ -16,6 +16,7 @@ export async function GET() {
     where: { _status: { equals: 'published' }, noindex: { not_equals: true }, publishedAt: { greater_than: since } },
   })
   const items = docs
+    .filter((a) => !a.canonicalUrl) // syndicated copies are not our original reporting
     .map((a) => {
       const c = typeof a.category === 'object' ? a.category : null
       if (!c || !a.publishedAt) return ''

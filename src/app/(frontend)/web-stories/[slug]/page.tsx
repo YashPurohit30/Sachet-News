@@ -3,9 +3,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/site'
+import { mediaUrl } from '@/lib/schema'
+import { pageMeta, robotsMeta } from '@/lib/seo'
 import type { Media } from '@/payload-types'
 
 export const revalidate = 120
+export async function generateStaticParams() {
+  return []
+}
 type Props = { params: Promise<{ slug: string }> }
 
 async function load(slug: string) {
@@ -16,8 +21,9 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = await load((await params).slug)
-  if (!s) return { robots: { index: false } }
-  return { title: s.title, alternates: { canonical: `/web-stories/${s.slug}` } }
+  if (!s) return { robots: robotsMeta(true) }
+  const cover = mediaUrl(s.cover)
+  return pageMeta({ title: s.title, description: [s.title, ...(s.slides ?? []).map((x) => x.text)].filter(Boolean).join(' – '), canonical: `/web-stories/${s.slug}`, images: cover ? [{ url: cover }] : undefined })
 }
 
 // Simple vertical story: slides stacked, swipe/scroll on phones. (Not AMP.)

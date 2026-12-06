@@ -36,3 +36,14 @@
   a.sn-qa__stat:hover { border-left-color: var(--sn-red); }
 }
 [data-theme='dark'] .sn-qa__stat b { color: #8fb0ff; }
+
+// Live SEO score in the article sidebar
+.sn-seo {
+  margin-bottom: 18px; padding: 12px 14px; border: 1px solid var(--theme-elevation-150); border-radius: 10px;
+  &__head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; b { font-size: 26px; } }
+  ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  li { padding: 3px 0; line-height: 1.35; }
+  li.ok span { color: #1a7f37; }
+  li.no span { color: #c8102e; }
+  small { display: block; margin-left: 18px; color: var(--theme-elevation-500); }
+}

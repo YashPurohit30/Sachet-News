@@ -62,8 +62,8 @@
 
   /* section heading: navy label + red slash */
   .sh { @apply mb-3 flex items-center justify-between gap-2.5; }
-  .sh h2 { @apply relative mr-3.5 flex items-center gap-2 bg-navy py-1.5 pr-3.5 pl-3 text-white font-extrabold; font-size: 19px; line-height: 1.35; }
-  .sh h2::after { content: ''; position: absolute; right: -13px; top: 0; bottom: 0; width: 9px; background: var(--red); transform: skewX(-22deg); }
+  .sh h2, .sh h1 { @apply relative mr-3.5 flex items-center gap-2 bg-navy py-1.5 pr-3.5 pl-3 text-white font-extrabold; font-size: 19px; line-height: 1.35; }
+  .sh h2::after, .sh h1::after { content: ''; position: absolute; right: -13px; top: 0; bottom: 0; width: 9px; background: var(--red); transform: skewX(-22deg); }
   .sh a { @apply text-sm font-bold text-red; }
 
   /* image placeholder (gradient) + real image */

@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { pageMeta } from '@/lib/seo'
+import { SITE_NAME_HI } from '@/lib/site'
 import { CatBlock, Empty, RowN, Section } from '@/components/Cards'
 import { AdSlot } from '@/components/AdSlot'
 import { Slider } from '@/components/home/Slider'
@@ -10,6 +13,12 @@ import type { Media } from '@/payload-types'
 import { HOME_BLOCKS, STATE_SLUGS, getCategories, getLatest, getSettings } from '@/lib/content'
 
 export const revalidate = 60
+export const metadata: Metadata = pageMeta({
+  title: `${SITE_NAME_HI} – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़`,
+  absoluteTitle: true,
+  description: 'सचेत न्यूज़ पर पढ़ें देश, दुनिया, उत्तर प्रदेश, मध्य प्रदेश, बिहार, दिल्ली-एनसीआर, राजनीति, खेल, बिजनेस और मनोरंजन की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। सच के साथ, हर पल सचेत।',
+  canonical: '/',
+})
 
 export default async function HomePage() {
   const [all, cats, settings] = await Promise.all([getLatest(80), getCategories(), getSettings()])

@@ -28,13 +28,14 @@ export function RowN({ c }: { c: Card }) {
 }
 
 /** Card with category tag over the photo (category / latest / search pages). */
-export function StoryCard({ c }: { c: Card }) {
+export function StoryCard({ c, heading = 'h3', priority = false }: { c: Card; heading?: 'h2' | 'h3'; priority?: boolean }) {
+  const H = heading
   return (
     <article className="overflow-hidden rounded-[14px] border border-line bg-card">
       <Link href={c.href} className="block">
-        <Thumb c={c} tag className="!rounded-none" />
+        <Thumb c={c} tag className="!rounded-none" priority={priority} />
         <div className="px-3.5 pt-3 pb-3.5">
-          <h3 className="text-base leading-[1.35] font-bold"><Title c={c} /></h3>
+          <H className="text-base leading-[1.35] font-bold"><Title c={c} /></H>
           <div className="mt-1.5 text-[13px] text-ink3">{c.author} · <Ago at={c.at} /></div>
         </div>
       </Link>
@@ -42,11 +43,12 @@ export function StoryCard({ c }: { c: Card }) {
   )
 }
 
-export function Section({ title, more, children }: { title: React.ReactNode; more?: { href: string; label: string }; children: React.ReactNode }) {
+export function Section({ title, more, children, h1 = false }: { title: React.ReactNode; more?: { href: string; label: string }; children: React.ReactNode; h1?: boolean }) {
+  const H = h1 ? 'h1' : 'h2' // the page's main heading uses the same look as section headings
   return (
     <section className="mt-[22px]">
       <div className="sh">
-        <h2>{title}</h2>
+        <H>{title}</H>
         {more && <Link href={more.href}>{more.label}</Link>}
       </div>
       {children}
