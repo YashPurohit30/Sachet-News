@@ -5,7 +5,7 @@
  *   $env:NODE_ENV='production'; node <loader> .env.production.local npx payload run scripts/add-user.ts
  * Or with .env (local DB): npx payload run scripts/add-user.ts
  */
-import { ask, askNewPassword, guardProductionDb } from './prompt'
+import { ask, askNewPassword, guardProductionDb, verifyLogin } from './prompt'
 
 guardProductionDb()
 const { getPayload } = await import('payload')
@@ -29,5 +29,6 @@ while (!ROLES.includes(role)) role = ((await ask('Role – editor / admin, both 
 const password = await askNewPassword('Password for this user')
 
 await payload.create({ collection: 'users', data: { email, name, role, password }, overrideAccess: true })
+await verifyLogin(payload, email, password)
 console.log(`Done. ${name || email} can log in at /admin as ${role} with ${email}.`)
 process.exit(0)

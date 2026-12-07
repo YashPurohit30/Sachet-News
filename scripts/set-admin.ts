@@ -4,7 +4,7 @@
  *   $env:NODE_ENV='production'; node <loader> .env.production.local npx payload run scripts/set-admin.ts
  * Or with .env (local DB): npx payload run scripts/set-admin.ts
  */
-import { ask, askNewPassword, guardProductionDb } from './prompt'
+import { ask, askNewPassword, guardProductionDb, verifyLogin } from './prompt'
 
 guardProductionDb()
 const { getPayload } = await import('payload')
@@ -20,5 +20,6 @@ const email = (await ask(`New login email (Enter = keep ${current.email}): `)) |
 const name = (await ask(`Your name (Enter = keep "${current.name ?? ''}"): `)) || current.name
 const password = await askNewPassword('New password')
 await payload.update({ collection: 'users', id: current.id, data: { email, name, password }, overrideAccess: true })
+await verifyLogin(payload, email, password)
 console.log(`Done. Log in at /admin with ${email} and your new password.`)
 process.exit(0)

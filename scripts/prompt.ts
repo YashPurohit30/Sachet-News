@@ -1,5 +1,6 @@
 // Terminal prompts for the account scripts (set-admin, add-user). Passwords are never echoed or logged.
 import readline from 'node:readline'
+import type { Payload } from 'payload'
 
 /** Refuse to touch the production (Neon) DB in dev mode – Payload would dev-push the schema. */
 export function guardProductionDb() {
@@ -57,5 +58,16 @@ export async function askNewPassword(label = 'Password'): Promise<string> {
     if (password.length < 12) console.log('Too short – use at least 12 characters.')
     else if (password !== again) console.log('The two passwords do not match – try again.')
     else return password
+  }
+}
+
+/** Prove the saved password works: does a real login with it (nothing is printed except OK / FAILED). */
+export async function verifyLogin(payload: Payload, email: string, password: string) {
+  try {
+    await payload.login({ collection: 'users', data: { email, password } })
+    console.log('Login check: OK – this email + password works.')
+  } catch (e) {
+    console.log('Login check: FAILED –', (e as Error).message)
+    process.exit(1)
   }
 }
