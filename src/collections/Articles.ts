@@ -1,7 +1,8 @@
-import type { CollectionConfig } from 'payload'
+import type { Access, CollectionConfig, Where } from 'payload'
 import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { slugField } from '../fields/slug'
 import { refreshArticlePaths } from '../lib/revalidate'
+import { logActivity } from '../lib/activity'
 
 /**
  * One collection, two post types:
@@ -18,21 +19,35 @@ export const Articles: CollectionConfig = {
     defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt'],
     listSearchableFields: ['title', 'slug', 'summary'],
   },
+  trash: true, // delete = move to Trash (restorable from the list's Trash tab); editors/admins only
   access: {
-    read: publishedOrStaff,
+    // Writers see published stories + their own; editors/admins see everything.
+    read: (({ req }) => {
+      const u = req.user as { id: number | string; role?: string } | null
+      if (!u) return { _status: { equals: 'published' } } as Where
+      if (u.role === 'reporter') return { or: [{ _status: { equals: 'published' } }, { createdBy: { equals: u.id } }] } as Where
+      return true
+    }) as Access,
     create: isStaff, // reporters can create drafts
-    update: isStaff,
+    // Writers may edit only their own stories.
+    update: (({ req }) => {
+      const u = req.user as { id: number | string; role?: string } | null
+      if (!u) return false
+      return u.role === 'reporter' ? ({ createdBy: { equals: u.id } } as Where) : true
+    }) as Access,
     delete: isEditorOrAdmin,
   },
   versions: { drafts: { schedulePublish: true }, maxPerDoc: 25 }, // manual "Save draft" – no autosave, so no blank drafts pile up
   hooks: {
     beforeChange: [
-      ({ data, originalDoc, req }) => {
+      ({ data, originalDoc, req, operation }) => {
         const role = (req.user as { role?: string } | null)?.role
+        if (operation === 'create' && req.user && !data.createdBy) data.createdBy = req.user.id
         // Reporters may only save drafts; their "Publish" = "Send for approval" (Publive-style Pending Approval).
         if (role === 'reporter' && data._status === 'published') {
           data._status = 'draft'
           data.needsApproval = true
+          data.reviewStatus = 'none' // resubmitted after a revision request
         }
         // An editor/admin publishing clears the approval flag.
         if (role !== 'reporter' && data._status === 'published') data.needsApproval = false
@@ -49,6 +64,19 @@ export const Articles: CollectionConfig = {
       },
     ],
     afterChange: [
+      // Activity log: who did what.
+      async ({ doc, previousDoc, req, operation }) => {
+        if (req.context?.skipRevalidate || req.context?.skipLog) return
+        const wasPublished = previousDoc?._status === 'published'
+        let action = 'edited'
+        const trashed = (d: { deletedAt?: string | null } | undefined) => !!d?.deletedAt
+        if (trashed(doc) !== trashed(previousDoc) && operation === 'update') action = trashed(doc) ? 'moved to trash' : 'restored'
+        else if (operation === 'create') action = 'created'
+        else if (doc._status === 'published' && !wasPublished) action = previousDoc?.needsApproval ? 'approved & published' : 'published'
+        else if (doc.needsApproval && !previousDoc?.needsApproval) action = 'sent for approval'
+        else if (doc._status === 'draft' && !wasPublished) action = 'saved draft'
+        await logActivity(req.payload, action, doc, req.user as never)
+      },
       // Instant cache refresh of the story, its categories, home, latest, sitemaps and RSS (published or unpublished).
       async ({ doc, previousDoc, req }) => {
         if (req.context?.skipRevalidate) return // bulk reorder refreshes once at the end
@@ -199,6 +227,17 @@ export const Articles: CollectionConfig = {
     },
     slugField(),
     { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/SeoChecklist' } } },
+    { name: 'createdBy', type: 'relationship', relationTo: 'users', index: true, admin: { hidden: true } },
+    {
+      name: 'reviewStatus',
+      type: 'select',
+      defaultValue: 'none',
+      label: 'Review status',
+      options: [{ label: '—', value: 'none' }, { label: 'Revision required', value: 'revision' }, { label: 'Rejected', value: 'rejected' }],
+      admin: { position: 'sidebar', readOnly: true, description: 'Set by the editor/admin with the Review box below.' },
+    },
+    { name: 'reviewNote', type: 'textarea', label: 'Editor note to writer', admin: { position: 'sidebar', readOnly: true, condition: (_, s) => !!s?.reviewNote } },
+    { name: 'reviewControls', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/ReviewBox' } } },
     {
       name: 'needsApproval',
       type: 'checkbox',
@@ -226,11 +265,13 @@ export const Articles: CollectionConfig = {
       index: true,
       label: 'Written by',
       // Preselected = the desk byline ("न्यूज़ डेस्क") so editors only change it when a named reporter wrote the story.
-      defaultValue: async ({ req }: { req: { payload: { find: (a: unknown) => Promise<{ docs: { id: number | string }[] }> } } }) => {
+      defaultValue: async ({ req }: { req: { user?: { authorProfile?: unknown } | null; payload: { find: (a: unknown) => Promise<{ docs: { id: number | string }[] }> } } }) => {
+        const mine = req.user?.authorProfile
+        if (mine) return typeof mine === 'object' ? (mine as { id: number | string }).id : (mine as number | string)
         const { docs } = await req.payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0, sort: 'createdAt' })
         return docs[0]?.id
       },
-      admin: { position: 'sidebar', description: 'Default = desk byline. Change to a named reporter if needed.' },
+      admin: { position: 'sidebar', description: 'Default = your own byline (set in Team → Users), else the desk byline. Change if needed.' },
     },
     { name: 'editedBy', type: 'relationship', relationTo: 'authors', label: 'Edited by (optional)', admin: { position: 'sidebar' } },
     { name: 'hideAuthor', type: 'checkbox', defaultValue: false, label: 'Show as "Sachet News Desk" (hide reporter name)', admin: { position: 'sidebar', description: 'For desk/agency-based copy. Byline + schema then credit the organisation.' } },

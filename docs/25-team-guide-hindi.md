@@ -31,3 +31,14 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - **Author**: नई ख़बर में डिफ़ॉल्ट "न्यूज़ डेस्क" चुना रहता है; नामी रिपोर्टर हो तो बदलें।
 - **Push Notification**: Content Creation → Push Notifications। *Send now* टिक करके Save। चलने के लिए Vercel में `ONESIGNAL_APP_ID` और `ONESIGNAL_API_KEY` डालना ज़रूरी है (OneSignal खाता बनने के बाद); तब तक "Not configured" दिखेगा, कुछ भेजा नहीं जाएगा।
 - **Role बदलना + Logout (Admin)**: Team → Users → यूज़र खोलें → Role बदलें → Save → *Log out this user everywhere*। इससे नया Role तुरंत लागू होता है।
+
+## और नए फ़ीचर (2026-12-09, दूसरा हिस्सा)
+- **Revision / Reject:** Writer की Pending ख़बर खोलो → साइडबार के *Review* बॉक्स में note लिखकर *Revision required* या *Reject*। Writer को अपनी ख़बर में note दिखता है; सुधारकर फिर Publish (=Send for approval) दबाता है। ठीक लगे तो Editor सीधे *Publish* दबाए (Approve)।
+- **Writer सिर्फ़ अपनी ख़बरें** एडिट कर सकता है (और सबकी छपी हुई देख सकता है)।
+- **Trash:** ख़बर *Delete* करने पर Trash में जाती है; ख़बरों की लिस्ट में Trash से Restore करें।
+- **Activity Log (Admin):** Team → Activity Log: किसने क्या किया (create, edit, send, approve, publish, reject, trash)।
+- **Dashboard:** Published / Drafts / Pending / Scheduled / Breaking / Push गिनती और Latest Activity।
+- **Unused Images:** साइडबार Shortcuts → Unused Images: जो फोटो कहीं use नहीं हो रही, देखकर delete करें।
+- **Team फ़ील्ड:** Designation, Contact, Active (बंद करने पर लॉगिन रुकता है), Author profile (उसकी नई ख़बरों में यही byline पहले से चुना रहता है)।
+- **Display Order:** drag & drop भी चलता है।
+- **Schedule:** समय पर अपने-आप छपने के लिए एक cron चाहिए – `docs/publish-scheduled.workflow.yml` और Vercel में `CRON_SECRET` (देखें docs)।

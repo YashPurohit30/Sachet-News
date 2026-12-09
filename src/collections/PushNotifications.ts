@@ -9,7 +9,7 @@ import { isAdmin, isEditorOrAdmin, isStaff } from '../access'
 export const PushNotifications: CollectionConfig = {
   slug: 'push-notifications',
   labels: { singular: 'Push Notification', plural: 'Push Notifications' },
-  admin: { useAsTitle: 'title', group: 'Content Creation', defaultColumns: ['title', 'status', 'sentAt'], hidden: ({ user }) => user?.role === 'reporter' },
+  admin: { useAsTitle: 'title', group: 'Content Creation', defaultColumns: ['title', 'article', 'status', 'sentAt', 'result'], hidden: ({ user }) => user?.role === 'reporter' },
   access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 60, label: 'Title (short)' },

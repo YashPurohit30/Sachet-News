@@ -7,6 +7,7 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
   const [top, setTop] = useState<Item[]>(initialTop)
   const [pool, setPool] = useState<Item[]>(candidates)
   const [pick, setPick] = useState('')
+  const [drag, setDrag] = useState<number | null>(null)
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [msg, setMsg] = useState('')
   const dirty = (next: Item[]) => { setTop(next); setState('idle') }
@@ -16,6 +17,14 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
     if (j < 0 || j >= top.length) return
     const next = [...top]
     ;[next[i], next[j]] = [next[j], next[i]]
+    dirty(next)
+  }
+  const dropOn = (to: number) => {
+    if (drag === null || drag === to) return setDrag(null)
+    const next = [...top]
+    const [m] = next.splice(drag, 1)
+    next.splice(to, 0, m)
+    setDrag(null)
     dirty(next)
   }
   const remove = (i: number) => {
@@ -49,7 +58,8 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
       <ol style={{ listStyle: 'none', margin: '16px 0', padding: 0, display: 'grid', gap: 8 }}>
         {top.length === 0 && <li style={{ opacity: 0.7 }}>Koi top ख़बर nahi. Neeche se jodo.</li>}
         {top.map((t, i) => (
-          <li key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10, background: 'var(--theme-elevation-0)' }}>
+          <li key={t.id} draggable onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => dropOn(i)} onDragEnd={() => setDrag(null)} style={{ cursor: 'grab', opacity: drag === i ? 0.45 : 1, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10, background: 'var(--theme-elevation-0)' }}>
+            <span aria-hidden="true" style={{ opacity: 0.5 }}>⋮⋮</span>
             <b style={{ minWidth: 28, color: 'var(--sn-red, #c8102e)' }}>{i + 1}</b>
             <span style={{ flex: 1, lineHeight: 1.4 }}>
               {t.title}

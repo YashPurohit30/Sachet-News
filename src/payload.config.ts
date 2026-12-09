@@ -18,6 +18,9 @@ import { Horoscopes } from './collections/Horoscopes'
 import { Subscribers } from './collections/Subscribers'
 import { Banners } from './collections/Banners'
 import { Tags } from './collections/Tags'
+import { ActivityLog } from './collections/ActivityLog'
+import { articleReviewEndpoint } from './endpoints/articleReview'
+import { mediaUnusedEndpoint } from './endpoints/mediaUnused'
 import { PushNotifications } from './collections/PushNotifications'
 import { SiteSettings } from './globals/SiteSettings'
 import { cloudinaryAdapter, cloudinaryEnabled } from './storage/cloudinary'
@@ -34,7 +37,10 @@ export default buildConfig({
     meta: { titleSuffix: ' – Sachet News CMS' },
     components: {
       beforeNavLinks: ['@/components/admin/NavShortcuts'],
-      views: { displayOrder: { Component: '@/components/admin/DisplayOrderView', path: '/display-order' } },
+      views: {
+        displayOrder: { Component: '@/components/admin/DisplayOrderView', path: '/display-order' },
+        unusedMedia: { Component: '@/components/admin/UnusedMediaView', path: '/unused-media' },
+      },
       beforeDashboard: ['@/components/admin/QuickActions'],
       graphics: { Logo: '@/components/admin/AdminLogo', Icon: '@/components/admin/AdminIcon' },
     },
@@ -42,8 +48,18 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, Subscribers, Users],
-  endpoints: [displayOrderEndpoint, logoutUserEndpoint],
+  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, Subscribers, Users, ActivityLog],
+  endpoints: [displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
+  // Scheduled publishing: a cron (GitHub Actions / Vercel cron) calls /api/payload-jobs/run with the CRON_SECRET.
+  jobs: {
+    access: {
+      run: ({ req }: { req: { user?: { role?: string } | null; headers: Headers } }) => {
+        if (req.user?.role === 'admin' || req.user?.role === 'editor') return true
+        const secret = process.env.CRON_SECRET
+        return Boolean(secret) && req.headers.get('authorization') === `Bearer ${secret}`
+      },
+    },
+  },
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
