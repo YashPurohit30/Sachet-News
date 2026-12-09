@@ -71,7 +71,7 @@ export function articleLd(a: Article, cat: Category, author: Author, editor?: Au
     author: [a.hideAuthor ? { '@type': 'Organization', name: SITE_NAME, url: SITE_URL } : author.isDesk ? { '@type': 'Organization', name: author.name, url: SITE_URL } : { '@type': 'Person', name: author.name, url: authorUrl(author.slug), ...(author.role ? { jobTitle: author.role } : {}) }],
     ...(editor ? { editor: { '@type': 'Person', name: editor.name } } : {}),
     ...(a.titleEn ? { alternativeHeadline: a.titleEn } : {}),
-    ...(a.tags && a.tags.length ? { keywords: a.tags.join(', ') } : {}),
+    ...(tagNames(a).length ? { keywords: tagNames(a).join(', ') } : {}),
     publisher: publisher(),
     isAccessibleForFree: true,
   }
@@ -109,4 +109,9 @@ export function claimReviewLd(a: Article, url: string) {
     itemReviewed: { '@type': 'Claim', ...(f.claimant ? { author: { '@type': 'Person', name: f.claimant } } : {}) },
     reviewRating: { '@type': 'Rating', ratingValue: value, bestRating: 5, worstRating: 1, alternateName: name },
   }
+}
+
+/** Tag names of an article (tags are populated relationships). */
+function tagNames(a: { tags?: unknown }): string[] {
+  return ((a.tags as unknown[]) ?? []).flatMap((t) => (typeof t === 'object' && t && 'name' in t && typeof (t as { name: unknown }).name === 'string' ? [(t as { name: string }).name] : []))
 }

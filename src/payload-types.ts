@@ -72,6 +72,8 @@ export interface Config {
     horoscopes: Horoscope;
     categories: Category;
     authors: Author;
+    tags: Tag;
+    'push-notifications': PushNotification;
     pages: Page;
     media: Media;
     banners: Banner;
@@ -91,6 +93,8 @@ export interface Config {
     horoscopes: HoroscopesSelect<false> | HoroscopesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
+    'push-notifications': PushNotificationsSelect<false> | PushNotificationsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     banners: BannersSelect<false> | BannersSelect<true>;
@@ -245,9 +249,9 @@ export interface Article {
    */
   titleEn?: string | null;
   /**
-   * Type a keyword and press Enter. Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).
+   * Pick tags (create new ones in Content Creation → Tags). Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).
    */
-  tags?: string[] | null;
+  tags?: (number | Tag)[] | null;
   /**
    * The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.
    */
@@ -286,6 +290,9 @@ export interface Article {
    * Story also appears on these category pages (URL stays the primary one).
    */
   additionalCategories?: (number | Category)[] | null;
+  /**
+   * Default = desk byline. Change to a named reporter if needed.
+   */
   author: number | Author;
   editedBy?: (number | null) | Author;
   /**
@@ -367,6 +374,18 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * Create tags here, then pick them on each story (SEO tab). Tags are keywords only – they have no public page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -494,6 +513,25 @@ export interface Horoscope {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "push-notifications".
+ */
+export interface PushNotification {
+  id: number;
+  title: string;
+  message: string;
+  /**
+   * Tap on the notification opens this story. Empty = home page.
+   */
+  article?: (number | null) | Article;
+  sendNow?: boolean | null;
+  status?: ('draft' | 'sent' | 'not-configured' | 'failed') | null;
+  sentAt?: string | null;
+  result?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -572,6 +610,9 @@ export interface Subscriber {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Role change: select + Save. Then use "Log out this user everywhere" below so it applies at once.
+   */
   role: 'admin' | 'editor' | 'reporter';
   updatedAt: string;
   createdAt: string;
@@ -752,6 +793,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'authors';
         value: number | Author;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: number | Tag;
+      } | null)
+    | ({
+        relationTo: 'push-notifications';
+        value: number | PushNotification;
       } | null)
     | ({
         relationTo: 'pages';
@@ -965,6 +1014,30 @@ export interface AuthorsSelect<T extends boolean = true> {
         id?: T;
       };
   isDesk?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "push-notifications_select".
+ */
+export interface PushNotificationsSelect<T extends boolean = true> {
+  title?: T;
+  message?: T;
+  article?: T;
+  sendNow?: T;
+  status?: T;
+  sentAt?: T;
+  result?: T;
   updatedAt?: T;
   createdAt?: T;
 }

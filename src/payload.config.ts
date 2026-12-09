@@ -17,9 +17,13 @@ import { WebStories } from './collections/WebStories'
 import { Horoscopes } from './collections/Horoscopes'
 import { Subscribers } from './collections/Subscribers'
 import { Banners } from './collections/Banners'
+import { Tags } from './collections/Tags'
+import { PushNotifications } from './collections/PushNotifications'
 import { SiteSettings } from './globals/SiteSettings'
 import { cloudinaryAdapter, cloudinaryEnabled } from './storage/cloudinary'
 import { editorNav, isAdmin, isEditorOrAdmin } from './access'
+import { displayOrderEndpoint } from './endpoints/displayOrder'
+import { logoutUserEndpoint } from './endpoints/logoutUser'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -29,6 +33,8 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' – Sachet News CMS' },
     components: {
+      beforeNavLinks: ['@/components/admin/NavShortcuts'],
+      views: { displayOrder: { Component: '@/components/admin/DisplayOrderView', path: '/display-order' } },
       beforeDashboard: ['@/components/admin/QuickActions'],
       graphics: { Logo: '@/components/admin/AdminLogo', Icon: '@/components/admin/AdminIcon' },
     },
@@ -36,7 +42,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Pages, Media, Banners, Subscribers, Users],
+  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, Subscribers, Users],
+  endpoints: [displayOrderEndpoint, logoutUserEndpoint],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

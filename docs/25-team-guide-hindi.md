@@ -23,3 +23,11 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - एक ही ख़बर पर दो लोग एक साथ एडिट नहीं कर सकते – सिस्टम दूसरे को रोक देता है (ख़बर खोने से बचाव)।
 - Publish के लिए **मुख्य फोटो** ज़रूरी है (Editor/Admin के लिए)।
 - हर कोई सिर्फ़ अपना पासवर्ड बदल सकता है; Role सिर्फ़ Admin बदल सकता है।
+
+## नए फ़ीचर (2026-12-09)
+- **Display Order** (साइडबार → Shortcuts): होम स्लाइडर की टॉप ख़बरें ↑ ↓ से ऊपर-नीचे करें, ✕ से हटाएँ, नीचे से जोड़ें (अधिकतम 20), फिर *Save order*। (Admin/Editor)
+- **Breaking News / Post for Approval**: साइडबार के Shortcuts में सीधे लिंक।
+- **Tags**: Content Creation → Tags में बनाएँ, ख़बर के SEO टैब में चुनें। टैग के पब्लिक पेज नहीं बनते (SEO के लिए जानबूझकर)।
+- **Author**: नई ख़बर में डिफ़ॉल्ट "न्यूज़ डेस्क" चुना रहता है; नामी रिपोर्टर हो तो बदलें।
+- **Push Notification**: Content Creation → Push Notifications। *Send now* टिक करके Save। चलने के लिए Vercel में `ONESIGNAL_APP_ID` और `ONESIGNAL_API_KEY` डालना ज़रूरी है (OneSignal खाता बनने के बाद); तब तक "Not configured" दिखेगा, कुछ भेजा नहीं जाएगा।
+- **Role बदलना + Logout (Admin)**: Team → Users → यूज़र खोलें → Role बदलें → Save → *Log out this user everywhere*। इससे नया Role तुरंत लागू होता है।

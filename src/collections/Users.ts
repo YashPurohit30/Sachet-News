@@ -4,7 +4,7 @@ import { adminOnlyNav, isAdmin, isAdminField } from '../access'
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'यूज़र (User)', plural: 'यूज़र्स (Users)' },
-  admin: { useAsTitle: 'email', group: 'Team', hidden: adminOnlyNav },
+  admin: { useAsTitle: 'email', group: 'Team', hidden: adminOnlyNav, defaultColumns: ['name', 'email', 'role'] },
   auth: true,
   access: {
     // Anyone logged in may read the user list (needed for pickers); only admin manages accounts.
@@ -32,6 +32,8 @@ export const Users: CollectionConfig = {
         { label: 'Writer / Intern – cannot publish, sends for approval', value: 'reporter' },
       ],
       access: { update: isAdminField },
+      admin: { description: 'Role change: select + Save. Then use "Log out this user everywhere" below so it applies at once.' },
     },
+    { name: 'sessionControls', type: 'ui', admin: { components: { Field: '@/components/admin/UserSessionButton' } } },
   ],
 }

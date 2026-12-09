@@ -51,6 +51,7 @@ export const Articles: CollectionConfig = {
     afterChange: [
       // Instant cache refresh of the story, its categories, home, latest, sitemaps and RSS (published or unpublished).
       async ({ doc, previousDoc, req }) => {
+        if (req.context?.skipRevalidate) return // bulk reorder refreshes once at the end
         if (doc._status === 'published' || previousDoc?._status === 'published') await refreshArticlePaths(req.payload, [doc, previousDoc].filter(Boolean))
       },
       // Permalink changed on a live story (slug or primary category) -> automatic 301 from the old URL,
@@ -160,7 +161,7 @@ export const Articles: CollectionConfig = {
             { name: 'metaDescription', type: 'textarea', maxLength: 160, admin: { description: '≤ 160 chars. Empty = summary.' } },
             { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
             { name: 'titleEn', type: 'text', label: 'English title (optional)', admin: { description: 'For English search. Used as alternative headline in structured data; not shown as the main title.' } },
-            { name: 'tags', type: 'text', hasMany: true, label: 'Tags / keywords (internal)', admin: { description: 'Type a keyword and press Enter. Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).' } },
+            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags (internal keywords)', admin: { description: 'Pick tags (create new ones in Content Creation → Tags). Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).' } },
             { name: 'focusKeyphrase', type: 'text', label: 'Focus keyphrase', admin: { description: 'The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.' } },
             { name: 'newsKeywords', type: 'text', hasMany: true, label: 'News keywords', admin: { description: 'Up to 10 short phrases → <meta name="news_keywords">.' } },
             {
@@ -217,7 +218,20 @@ export const Articles: CollectionConfig = {
       admin: { position: 'sidebar', description: 'Story also appears on these category pages (URL stays the primary one).' },
       filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
     },
-    { name: 'author', type: 'relationship', relationTo: 'authors', required: true, index: true, label: 'Written by', admin: { position: 'sidebar' } },
+    {
+      name: 'author',
+      type: 'relationship',
+      relationTo: 'authors',
+      required: true,
+      index: true,
+      label: 'Written by',
+      // Preselected = the desk byline ("न्यूज़ डेस्क") so editors only change it when a named reporter wrote the story.
+      defaultValue: async ({ req }: { req: { payload: { find: (a: unknown) => Promise<{ docs: { id: number | string }[] }> } } }) => {
+        const { docs } = await req.payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0, sort: 'createdAt' })
+        return docs[0]?.id
+      },
+      admin: { position: 'sidebar', description: 'Default = desk byline. Change to a named reporter if needed.' },
+    },
     { name: 'editedBy', type: 'relationship', relationTo: 'authors', label: 'Edited by (optional)', admin: { position: 'sidebar' } },
     { name: 'hideAuthor', type: 'checkbox', defaultValue: false, label: 'Show as "Sachet News Desk" (hide reporter name)', admin: { position: 'sidebar', description: 'For desk/agency-based copy. Byline + schema then credit the organisation.' } },
     {
