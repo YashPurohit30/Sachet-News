@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = ((a.ogImage as Media) || (a.heroImage as Media)) ?? null
   const image = mediaUrl(m)
   const url = articleUrl(cat.slug, a.slug)
-  const keywords = [...new Set(a.tags ?? [])]
+  const keywords = [...new Set((a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name ? [t.name] : [])))]
   const base = pageMeta({
     title: a.metaTitle || a.title,
     description: a.metaDescription || a.summary,

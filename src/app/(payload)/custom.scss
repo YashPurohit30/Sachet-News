@@ -57,3 +57,10 @@
   li.no span { color: #c8102e; }
   small { display: block; margin-left: 18px; color: var(--theme-elevation-500); }
 }
+
+// Sidebar shortcuts (Breaking news, Pending approval, Display order, Push)
+.sn-shortcuts {
+  display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, .18);
+  &__title { text-transform: uppercase; letter-spacing: .04em; font-weight: 800; font-size: 12px; padding: 4px 0; color: #fff; }
+  .nav__link { color: #fff; font-weight: 600; }
+}

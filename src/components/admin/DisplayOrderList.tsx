@@ -1,0 +1,82 @@
+'use client'
+import React, { useState } from 'react'
+
+export type Item = { id: number | string; title: string; category: string }
+
+export default function DisplayOrderList({ initialTop, candidates, max }: { initialTop: Item[]; candidates: Item[]; max: number }) {
+  const [top, setTop] = useState<Item[]>(initialTop)
+  const [pool, setPool] = useState<Item[]>(candidates)
+  const [pick, setPick] = useState('')
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [msg, setMsg] = useState('')
+  const dirty = (next: Item[]) => { setTop(next); setState('idle') }
+
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d
+    if (j < 0 || j >= top.length) return
+    const next = [...top]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    dirty(next)
+  }
+  const remove = (i: number) => {
+    setPool([top[i], ...pool])
+    dirty(top.filter((_, k) => k !== i))
+  }
+  const add = () => {
+    const item = pool.find((p) => String(p.id) === pick)
+    if (!item || top.length >= max) return
+    setPool(pool.filter((p) => p !== item))
+    dirty([...top, item])
+    setPick('')
+  }
+  const save = async () => {
+    setState('saving')
+    try {
+      const r = await fetch('/api/display-order', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: top.map((t) => t.id) }) })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(j.error || `Error ${r.status}`)
+      setState('saved')
+      setMsg(`Saved – ${top.length} top stories.`)
+    } catch (e) {
+      setState('error')
+      setMsg((e as Error).message)
+    }
+  }
+
+  const btn: React.CSSProperties = { minWidth: 40, minHeight: 36, borderRadius: 8, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-elevation-50)', color: 'var(--theme-text)', cursor: 'pointer', fontSize: 16 }
+  return (
+    <div style={{ maxWidth: 760 }}>
+      <ol style={{ listStyle: 'none', margin: '16px 0', padding: 0, display: 'grid', gap: 8 }}>
+        {top.length === 0 && <li style={{ opacity: 0.7 }}>Koi top ख़बर nahi. Neeche se jodo.</li>}
+        {top.map((t, i) => (
+          <li key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10, background: 'var(--theme-elevation-0)' }}>
+            <b style={{ minWidth: 28, color: 'var(--sn-red, #c8102e)' }}>{i + 1}</b>
+            <span style={{ flex: 1, lineHeight: 1.4 }}>
+              {t.title}
+              {t.category && <small style={{ display: 'block', opacity: 0.65 }}>{t.category}</small>}
+            </span>
+            <button type="button" style={btn} aria-label="Upar" onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
+            <button type="button" style={btn} aria-label="Neeche" onClick={() => move(i, 1)} disabled={i === top.length - 1}>↓</button>
+            <button type="button" style={btn} aria-label="Hatao" onClick={() => remove(i)}>✕</button>
+          </li>
+        ))}
+      </ol>
+
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 20 }}>
+        <select value={pick} onChange={(e) => setPick(e.target.value)} style={{ flex: '1 1 320px', minHeight: 40, padding: '0 8px', background: 'var(--theme-input-bg)', color: 'var(--theme-text)', border: '1px solid var(--theme-elevation-200)', borderRadius: 8 }} disabled={top.length >= max}>
+          <option value="">{top.length >= max ? `Max ${max} ho gaye` : 'Nayi ख़बर jodo (recent published)…'}</option>
+          {pool.map((p) => (
+            <option key={p.id} value={String(p.id)}>{p.title}</option>
+          ))}
+        </select>
+        <button type="button" style={{ ...btn, padding: '0 14px' }} onClick={add} disabled={!pick || top.length >= max}>+ Add</button>
+      </div>
+
+      <button type="button" onClick={save} disabled={state === 'saving'} style={{ ...btn, padding: '0 22px', minHeight: 44, background: 'var(--sn-navy, #0b2559)', color: '#fff', border: 0, fontWeight: 700 }}>
+        {state === 'saving' ? 'Saving…' : 'Save order'}
+      </button>
+      {state === 'saved' && <span style={{ marginLeft: 12, color: '#1a7f37' }}>{msg}</span>}
+      {state === 'error' && <span style={{ marginLeft: 12, color: '#c8102e' }}>{msg}</span>}
+    </div>
+  )
+}

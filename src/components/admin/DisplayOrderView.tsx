@@ -1,0 +1,43 @@
+import React from 'react'
+import type { AdminViewServerProps } from 'payload'
+import { DefaultTemplate } from '@payloadcms/next/templates'
+import { Gutter } from '@payloadcms/ui'
+import DisplayOrderList, { type Item } from './DisplayOrderList'
+
+export const MAX_TOP = 20
+
+/** Admin → Display Order: the top stories (home slider order). Editors/admins move them up/down, add or remove. */
+export default async function DisplayOrderView({ initPageResult, params, searchParams }: AdminViewServerProps) {
+  const { req, permissions, visibleEntities, locale } = initPageResult
+  const user = req.user as { role?: string } | null
+  const allowed = user?.role === 'admin' || user?.role === 'editor'
+  let top: Item[] = []
+  let more: Item[] = []
+  if (allowed) {
+    const sel = { title: true, featuredRank: true, featured: true, category: true } as const
+    const [t, m] = await Promise.all([
+      req.payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, featured: { equals: true } }, sort: 'featuredRank', limit: MAX_TOP, depth: 1, select: sel, overrideAccess: true }),
+      req.payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, featured: { not_equals: true } }, sort: '-publishedAt', limit: 40, depth: 1, select: sel, overrideAccess: true }),
+    ])
+    const toItem = (d: (typeof t.docs)[number]): Item => ({ id: d.id, title: d.title, category: typeof d.category === 'object' && d.category ? d.category.name : '' })
+    top = t.docs.map(toItem)
+    more = m.docs.map(toItem)
+  }
+  return (
+    <DefaultTemplate i18n={req.i18n} locale={locale} params={params} payload={req.payload} permissions={permissions} searchParams={searchParams} user={req.user || undefined} visibleEntities={visibleEntities}>
+      <Gutter>
+        <h1>Display Order (टॉप ख़बरें)</h1>
+        {allowed ? (
+          <>
+            <p style={{ maxWidth: 640 }}>
+              Yeh home page ke slider ki top ख़बरें hain, upar se neeche ke order mein (1 = pehli). ↑ ↓ se order badlo, ✕ se hatao, neeche se nayi ख़बर jodo (max {MAX_TOP}). Phir <b>Save order</b> dabao – site par turant badal jaata hai.
+            </p>
+            <DisplayOrderList initialTop={top} candidates={more} max={MAX_TOP} />
+          </>
+        ) : (
+          <p>Sirf Admin aur Editor yeh screen use kar sakte hain.</p>
+        )}
+      </Gutter>
+    </DefaultTemplate>
+  )
+}
