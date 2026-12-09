@@ -2,10 +2,10 @@ import Link from 'next/link'
 import React from 'react'
 import type { Payload } from 'payload'
 
-const DRAFTS = '/admin/collections/articles?where[_status][equals]=draft'
+const PENDING = '/admin/collections/articles?where[needsApproval][equals]=true'
 const ACTIONS = [
   { href: '/admin/collections/articles/create', icon: '✎', label: 'Create Post (ख़बर)' },
-  { href: DRAFTS, icon: '✎', label: 'Drafts' },
+  { href: PENDING, icon: '⏳', label: 'Pending Approval' },
   { href: '/admin/collections/web-stories/create', icon: '▭', label: 'Create Web Story' },
   { href: '/admin/collections/banners/create', icon: '▬', label: 'Add Banner' },
   { href: '/admin/collections/categories/create', icon: '▦', label: 'Create Category' },
@@ -23,11 +23,15 @@ function duration(ms: number) {
 }
 
 /** Publive-style dashboard header: Content Velocity, Avg Time To Publish, pending/live counts + Quick Actions. */
-export default async function QuickActions({ payload }: { payload: Payload }) {
+export default async function QuickActions({ payload, user }: { payload: Payload; user?: { role?: string } | null }) {
+  const role = user?.role
+  // admin: everything · editor: no Banners · writer (reporter): just write posts, see pending, view site
+  const writerOnly = ['/admin/collections/articles/create', PENDING, '/']
+  const actions = ACTIONS.filter((a) => (role === 'admin' ? true : role === 'editor' ? !a.href.includes('/banners/') : writerOnly.includes(a.href)))
   const since = new Date(Date.now() - 30 * DAY).toISOString()
-  const [recent, drafts, live] = await Promise.all([
+  const [recent, pending, live] = await Promise.all([
     payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, publishedAt: { greater_than_equal: since } }, select: { createdAt: true, publishedAt: true }, limit: 1000, depth: 0 }),
-    payload.count({ collection: 'articles', where: { _status: { equals: 'draft' } } }),
+    payload.count({ collection: 'articles', where: { needsApproval: { equals: true } } }),
     payload.count({ collection: 'articles', where: { _status: { equals: 'published' }, type: { equals: 'live' }, liveEnded: { not_equals: true } } }),
   ])
   const gaps = recent.docs.filter((d) => d.publishedAt).map((d) => +new Date(d.publishedAt!) - +new Date(d.createdAt)).filter((g) => g > 0) // imported/backdated stories ignored
@@ -35,7 +39,7 @@ export default async function QuickActions({ payload }: { payload: Payload }) {
   const stats = [
     { value: String(recent.totalDocs), label: 'Content Velocity', hint: 'posts published · last 30 days' },
     { value: duration(avg), label: 'Avg Time To Publish', hint: 'created → published · last 30 days' },
-    { value: String(drafts.totalDocs), label: 'Drafts', hint: 'saved, not published yet', href: DRAFTS },
+    { value: String(pending.totalDocs), label: 'Pending Approval', hint: 'reporter drafts waiting', href: PENDING },
     { value: String(live.totalDocs), label: 'Live Posts', hint: 'live blogs running now', href: '/admin/collections/articles?where[type][equals]=live' },
   ]
   return (
@@ -54,7 +58,7 @@ export default async function QuickActions({ payload }: { payload: Payload }) {
       </div>
       <h2>Quick Actions</h2>
       <div className="sn-qa__row">
-        {ACTIONS.map((a) => (
+        {actions.map((a) => (
           <Link key={a.label} href={a.href} className="sn-qa__card" {...(a.href === '/' ? { target: '_blank' } : {})}>
             <span aria-hidden="true">{a.icon}</span>
             {a.label}

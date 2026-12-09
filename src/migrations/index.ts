@@ -4,6 +4,7 @@ import * as migration_20261206_171615_publive_parity from './20261206_171615_pub
 import * as migration_20261206_174311_seo_hardening from './20261206_174311_seo_hardening';
 import * as migration_20261206_193157_media_object_key from './20261206_193157_media_object_key';
 import * as migration_20261206_202701_two_roles from './20261206_202701_two_roles';
+import * as migration_20261209_062722_writer_role_back from './20261209_062722_writer_role_back';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261206_202701_two_roles.up,
     down: migration_20261206_202701_two_roles.down,
-    name: '20261206_202701_two_roles'
+    name: '20261206_202701_two_roles',
+  },
+  {
+    up: migration_20261209_062722_writer_role_back.up,
+    down: migration_20261209_062722_writer_role_back.down,
+    name: '20261209_062722_writer_role_back'
   },
 ];

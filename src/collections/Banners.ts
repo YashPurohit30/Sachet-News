@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isEditorOrAdmin, isStaff } from '../access'
+import { adminOnlyNav, isAdmin, isStaff } from '../access'
 import { refreshAll } from '../lib/revalidate'
 
 /**
@@ -13,10 +13,11 @@ export const Banners: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Content Creation',
+    hidden: adminOnlyNav, // client: Banners are admin-only
     defaultColumns: ['name', 'slot', 'pages', 'active', 'expiresAt'],
     description: 'Local / direct ads. Upload the exact size shown for each slot.',
   },
-  access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
+  access: { read: isStaff, create: isAdmin, update: isAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   fields: [
     { name: 'name', type: 'text', required: true, label: 'Name (internal, e.g. "Sharma Jewellers – Diwali")' },

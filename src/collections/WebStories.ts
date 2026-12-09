@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
+import { editorNav, isAdmin, isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { refreshAll } from '../lib/revalidate'
 import { slugField } from '../fields/slug'
 
@@ -7,7 +7,7 @@ import { slugField } from '../fields/slug'
 export const WebStories: CollectionConfig = {
   slug: 'web-stories',
   labels: { singular: 'वेब स्टोरी (Web Story)', plural: 'वेब स्टोरीज़ (Web Stories)' },
-  admin: { useAsTitle: 'title', group: 'Content Creation' },
+  admin: { useAsTitle: 'title', group: 'Content Creation', hidden: editorNav },
   access: { read: publishedOrStaff, create: isStaff, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 10 },
