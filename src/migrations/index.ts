@@ -7,6 +7,7 @@ import * as migration_20261206_202701_two_roles from './20261206_202701_two_role
 import * as migration_20261209_062722_writer_role_back from './20261209_062722_writer_role_back';
 import * as migration_20261209_090756_tags_push_default_author from './20261209_090756_tags_push_default_author';
 import * as migration_20261209_094531_review_trash_activity_team from './20261209_094531_review_trash_activity_team';
+import * as migration_20261209_100203_banners_publive from './20261209_100203_banners_publive';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261209_094531_review_trash_activity_team.up,
     down: migration_20261209_094531_review_trash_activity_team.down,
-    name: '20261209_094531_review_trash_activity_team'
+    name: '20261209_094531_review_trash_activity_team',
+  },
+  {
+    up: migration_20261209_100203_banners_publive.up,
+    down: migration_20261209_100203_banners_publive.down,
+    name: '20261209_100203_banners_publive'
   },
 ];

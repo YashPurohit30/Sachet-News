@@ -609,7 +609,7 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Local / direct ads. Upload the exact size shown for each slot.
+ * Ads (Publive style). Pick the placement (device + column + size), upload an image of EXACTLY that size, set pages and expiry. Announcement bar text: Settings → Site Settings → Announcement.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
@@ -617,14 +617,24 @@ export interface Page {
 export interface Banner {
   id: number;
   name: string;
-  slot: 'top' | 'mid' | 'in';
-  pages?: ('home' | 'category' | 'article' | 'list')[] | null;
+  /**
+   * The image must be exactly the size in the placement. A banner for Desktop does not show on mobile and the other way round – add one banner per device.
+   */
+  placement:
+    | 'desktop_left_728x90'
+    | 'desktop_left_728x180'
+    | 'desktop_right_300x50'
+    | 'desktop_right_300x250'
+    | 'desktop_right_300x600'
+    | 'mobile_center_300x50'
+    | 'mobile_center_300x250'
+    | 'mobile_center_300x600';
+  pages?: ('home' | 'category' | 'article' | 'author' | 'list')[] | null;
   /**
    * E.g. a Bihar shop → only on Bihar category pages and Bihar stories. Empty = all.
    */
   categories?: (number | Category)[] | null;
-  mobileImage: number | Media;
-  desktopImage?: (number | null) | Media;
+  image: number | Media;
   url?: string | null;
   startsAt?: string | null;
   /**
@@ -1168,11 +1178,10 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface BannersSelect<T extends boolean = true> {
   name?: T;
-  slot?: T;
+  placement?: T;
   pages?: T;
   categories?: T;
-  mobileImage?: T;
-  desktopImage?: T;
+  image?: T;
   url?: T;
   startsAt?: T;
   expiresAt?: T;

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Section, RowN } from '@/components/Cards'
-import { AdSlot } from '@/components/AdSlot'
+import { AdRail, AdSlot, railBanners } from '@/components/AdSlot'
 import { ArticleTools } from '@/components/ArticleTools'
 import { Ago } from '@/components/Ago'
 import { JsonLd } from '@/components/JsonLd'
@@ -88,6 +88,7 @@ export default async function ArticlePage({ params }: Props) {
     notFound()
   }
   const cat = a.category as Category
+  const rail = await railBanners('article', [cat.id, ...(a.additionalCategories ?? []).map((c) => (typeof c === 'object' ? c.id : c))])
   const author = a.author as Author
   const editor = typeof a.editedBy === 'object' ? (a.editedBy as Author | null) : null
   const yt = youtubeId(a.videoUrl)
@@ -110,7 +111,8 @@ export default async function ArticlePage({ params }: Props) {
   const keyPoints = !isLive && a.body ? lexicalToText(a.body).split('।').map((s) => s.trim()).filter(Boolean).slice(0, 3) : []
 
   return (
-    <article className="mx-auto max-w-[760px]">
+    <div className={rail.length ? 'lg:grid lg:grid-cols-[minmax(0,760px)_300px] lg:justify-center lg:gap-7' : undefined}>
+    <article className={rail.length ? 'mx-auto w-full max-w-[760px] lg:mx-0' : 'mx-auto max-w-[760px]'}>
       <ReadProgress />
       <JsonLd data={articleLd(a, cat, author, editor)} />
       {claimLd && <JsonLd data={claimLd} />}
@@ -211,5 +213,7 @@ export default async function ArticlePage({ params }: Props) {
         <Section title="ये भी पढ़ें"><div className="rounded-[14px] border border-line bg-card px-3.5">{related.map((c) => <RowN key={c.id} c={c} />)}</div></Section>
       )}
     </article>
+    <AdRail items={rail} />
+    </div>
   )
 }
