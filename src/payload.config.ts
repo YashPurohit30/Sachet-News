@@ -19,7 +19,7 @@ import { Subscribers } from './collections/Subscribers'
 import { Banners } from './collections/Banners'
 import { SiteSettings } from './globals/SiteSettings'
 import { cloudinaryAdapter, cloudinaryEnabled } from './storage/cloudinary'
-import { isAdmin, isEditorOrAdmin } from './access'
+import { editorNav, isAdmin, isEditorOrAdmin } from './access'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -57,7 +57,7 @@ export default buildConfig({
     redirectsPlugin({
       collections: ['articles', 'pages'],
       redirectTypes: ['301', '302'],
-      overrides: { admin: { group: 'Content Distribution' }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin } },
+      overrides: { admin: { group: 'Content Distribution', hidden: editorNav }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin } },
     }),
     // Photos go to Cloudinary when CLOUDINARY_* env vars are set; otherwise local disk (development).
     cloudStoragePlugin({

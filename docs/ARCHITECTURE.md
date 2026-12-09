@@ -30,7 +30,7 @@ Payload CMS (same process as Next.js).
    - **Role:** all content, users, versions
    - **Auth:** `DATABASE_URL`
 2. **Payload auth** (`src/collections/Users.ts`)
-   - **Role:** editor/admin login (both full access)
+   - **Role:** admin / editor / writer-intern login
    - **Auth:** JWT signed with `PAYLOAD_SECRET`
 
 > [!TODO]
@@ -41,5 +41,5 @@ Payload CMS (same process as Next.js).
 ## Security Model
 1. **Access control:** role checks in `src/access.ts`; drafts hidden from the public.
 2. **Secrets never leak:** `DATABASE_URL` and `PAYLOAD_SECRET` stay in env, used only server-side.
-3. **Small trusted team:** only two roles, both full access (client decision); logins only for trusted people. Add a restricted role again if reporters join.
+3. **Least privilege:** writers/interns cannot publish or delete; editors cannot manage users or banners; only admin can.
 4. **Write isolation:** all writes go through Payload's access-controlled API; no public write endpoints.

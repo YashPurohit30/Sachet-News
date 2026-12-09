@@ -14,6 +14,6 @@ Backend foundation: Payload CMS + Postgres + SEO layer are scaffolded (`src/payl
 
 ## Key Features
 1. **Articles + Live posts:** one `articles` collection with `type: article | live` (`src/collections/Articles.ts`); live posts have a `liveUpdates` timeline and emit `LiveBlogPosting` schema.
-2. **Editor workflow:** two roles, admin and editor, both with full access (client decision 2026-12-07); drafts, scheduled publish (`src/access.ts`).
+2. **Editor workflow:** three roles – admin, editor, writer/intern (reporters cannot publish, they send for approval); drafts, scheduled publish (`src/access.ts`, `Articles.ts` hooks).
 3. **SEO layer:** canonical URLs, sitemap, Google News sitemap, RSS, robots, JSON-LD (see [14-performance.md](14-performance.md) and `src/lib/schema.ts`).
 4. **Site settings:** home-section toggles (rates, horoscope, web stories, trending) and publisher identity in the `site-settings` global (`src/globals/SiteSettings.ts`).

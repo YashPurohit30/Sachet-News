@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isEditorOrAdmin } from '../access'
+import { editorNav, isAdmin, isEditorOrAdmin } from '../access'
 import { refreshAll } from '../lib/revalidate'
 import { slugField } from '../fields/slug'
 
@@ -7,7 +7,7 @@ import { slugField } from '../fields/slug'
 export const Authors: CollectionConfig = {
   slug: 'authors',
   labels: { singular: 'लेखक (Author)', plural: 'लेखक (Authors)' },
-  admin: { useAsTitle: 'name', group: 'Team' },
+  admin: { useAsTitle: 'name', group: 'Team', hidden: editorNav },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   fields: [

@@ -1,5 +1,5 @@
 /**
- * Add a CMS user (editor or admin – both have full access). Email, name and role are asked in the terminal;
+ * Add a CMS user (editor, reporter = writer/intern, or admin). Email, name and role are asked in the terminal;
  * the password is typed hidden and never logged.
  * Usage (production DB, NODE_ENV=production is required so Payload does not dev-push the schema):
  *   $env:NODE_ENV='production'; node <loader> .env.production.local npx payload run scripts/add-user.ts
@@ -11,7 +11,7 @@ guardProductionDb()
 const { getPayload } = await import('payload')
 const { default: config } = await import('@payload-config')
 
-const ROLES = ['editor', 'admin'] as const
+const ROLES = ['editor', 'reporter', 'admin'] as const
 type Role = (typeof ROLES)[number]
 
 const payload = await getPayload({ config })
@@ -25,7 +25,7 @@ if (totalDocs) {
 }
 const name = await ask('Name (e.g. Raghav Purohit): ')
 let role = '' as Role
-while (!ROLES.includes(role)) role = ((await ask('Role – editor / admin, both have full access (Enter = editor): ')) || 'editor').toLowerCase() as Role
+while (!ROLES.includes(role)) role = ((await ask('Role – editor / reporter (writer, cannot publish) / admin (Enter = editor): ')) || 'editor').toLowerCase() as Role
 const password = await askNewPassword('Password for this user')
 
 await payload.create({ collection: 'users', data: { email, name, role, password }, overrideAccess: true })

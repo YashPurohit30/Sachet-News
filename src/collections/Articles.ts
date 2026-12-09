@@ -15,19 +15,27 @@ export const Articles: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Content Creation',
-    defaultColumns: ['title', 'type', 'category', 'author', '_status', 'publishedAt'],
+    defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt'],
     listSearchableFields: ['title', 'slug', 'summary'],
   },
   access: {
     read: publishedOrStaff,
-    create: isStaff,
+    create: isStaff, // reporters can create drafts
     update: isStaff,
     delete: isEditorOrAdmin,
   },
   versions: { drafts: { schedulePublish: true }, maxPerDoc: 25 }, // manual "Save draft" – no autosave, so no blank drafts pile up
   hooks: {
     beforeChange: [
-      ({ data, originalDoc }) => {
+      ({ data, originalDoc, req }) => {
+        const role = (req.user as { role?: string } | null)?.role
+        // Reporters may only save drafts; their "Publish" = "Send for approval" (Publive-style Pending Approval).
+        if (role === 'reporter' && data._status === 'published') {
+          data._status = 'draft'
+          data.needsApproval = true
+        }
+        // An editor/admin publishing clears the approval flag.
+        if (role !== 'reporter' && data._status === 'published') data.needsApproval = false
         // First publish -> stamp publishedAt (never changed afterwards: no fake dates).
         if (data._status === 'published' && !data.publishedAt && !originalDoc?.publishedAt) {
           data.publishedAt = new Date().toISOString()
@@ -78,9 +86,11 @@ export const Articles: CollectionConfig = {
               name: 'heroImage',
               type: 'upload',
               relationTo: 'media',
-              // Required to PUBLISH (Google News / Discover need a large image); drafts may go without it.
-              validate: (value: unknown, { data }: { data: { _status?: string } }) => {
-                if (!value && data?._status === 'published') return 'Main image is required before publishing.'
+              // Required when an editor/admin PUBLISHES (Google News / Discover need a large image).
+              // Drafts, and a reporter's "send for approval", may go without it – the editor adds the photo.
+              validate: (value: unknown, { req, data }: { req: { user?: unknown }; data: { _status?: string } }) => {
+                const role = (req.user as { role?: string } | null)?.role
+                if (!value && data?._status === 'published' && role !== 'reporter') return 'Main image is required before publishing.'
                 return true
               },
               label: 'Main image (required to publish)',
@@ -188,6 +198,14 @@ export const Articles: CollectionConfig = {
     },
     slugField(),
     { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/SeoChecklist' } } },
+    {
+      name: 'needsApproval',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      label: 'Pending approval',
+      admin: { position: 'sidebar', description: 'Set automatically when a reporter clicks Publish. Cleared when an editor publishes.' },
+    },
     { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary category', admin: { position: 'sidebar', description: 'Decides the URL and breadcrumb.' } },
     {
       name: 'additionalCategories',

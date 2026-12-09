@@ -1,24 +1,36 @@
 import type { Access, FieldAccess } from 'payload'
 
 /**
- * Two roles only (client decision 2026-12-07): admin (developer) and editor (owner/newsroom).
- * Both have FULL access – the editor can do everything the admin can. The names below are kept
- * so collections read clearly; every one of them means "a logged-in admin or editor".
+ * Three roles (client's list, 2026-12-07):
+ * - admin    : everything – incl. Banners and Team (users).
+ * - editor   : all newsroom work – posts, live blogs, categories, media, display order, publish/approve. No Banners, no Team.
+ * - reporter : writer / intern – full article writing, but cannot publish ("Send for approval" instead).
  */
-type Role = 'admin' | 'editor'
+type Role = 'admin' | 'editor' | 'reporter'
 const roleOf = (user: unknown): Role | null => {
   const r = (user as { role?: string } | null)?.role
-  return r === 'admin' || r === 'editor' ? r : null
+  return r === 'admin' || r === 'editor' || r === 'reporter' ? r : null
 }
-const isTeam = (user: unknown) => roleOf(user) !== null
 
-export const isAdmin: Access = ({ req }) => isTeam(req.user)
-export const isAdminField: FieldAccess = ({ req }) => isTeam(req.user)
-export const isStaff: Access = ({ req }) => isTeam(req.user)
-export const isEditorOrAdmin: Access = ({ req }) => isTeam(req.user)
+export const isAdmin: Access = ({ req }) => roleOf(req.user) === 'admin'
+export const isAdminField: FieldAccess = ({ req }) => roleOf(req.user) === 'admin'
+/** Any logged-in team member (admin, editor or reporter). */
+export const isStaff: Access = ({ req }) => roleOf(req.user) !== null
+/** admin + editor can publish / manage; reporters cannot. */
+export const isEditorOrAdmin: Access = ({ req }) => {
+  const r = roleOf(req.user)
+  return r === 'admin' || r === 'editor'
+}
 
-/** Public can read published content only; the team can read everything (drafts too). */
+/** Public can read published content only; staff can read everything (drafts too). */
 export const publishedOrStaff: Access = ({ req }) => {
-  if (isTeam(req.user)) return true
+  if (roleOf(req.user)) return true
   return { _status: { equals: 'published' } }
 }
+
+/**
+ * Sidebar visibility (admin.hidden). Hiding is only the menu – real protection is the access rules above.
+ * adminOnlyNav: shown to admin only. editorNav: hidden from reporters (writers see just their posts + media).
+ */
+export const adminOnlyNav = ({ user }: { user?: unknown }) => roleOf(user) !== 'admin'
+export const editorNav = ({ user }: { user?: unknown }) => roleOf(user) === 'reporter'

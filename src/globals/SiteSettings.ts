@@ -1,11 +1,11 @@
 import type { GlobalConfig } from 'payload'
-import { isAdminField, isEditorOrAdmin } from '../access'
+import { editorNav, isAdminField, isEditorOrAdmin } from '../access'
 import { refreshAll } from '../lib/revalidate'
 
 // Replaces the demo's SHOW flags: the editor can switch home sections on/off without a developer.
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
-  admin: { group: 'Settings' },
+  admin: { group: 'Settings', hidden: editorNav },
   access: { read: () => true, update: isEditorOrAdmin },
   hooks: { afterChange: [() => refreshAll()] },
   fields: [

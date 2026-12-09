@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isEditorOrAdmin, publishedOrStaff } from '../access'
+import { editorNav, isAdmin, isEditorOrAdmin, publishedOrStaff } from '../access'
 import { refreshAll } from '../lib/revalidate'
 import { slugField } from '../fields/slug'
 
@@ -7,7 +7,7 @@ import { slugField } from '../fields/slug'
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: 'पेज (Page)', plural: 'पेज (Pages)' },
-  admin: { useAsTitle: 'title', group: 'Content Creation' },
+  admin: { useAsTitle: 'title', group: 'Content Creation', hidden: editorNav },
   access: { read: publishedOrStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 15 },

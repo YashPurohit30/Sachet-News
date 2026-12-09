@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isEditorOrAdmin, publishedOrStaff } from '../access'
+import { editorNav, isAdmin, isEditorOrAdmin, publishedOrStaff } from '../access'
 import { refreshAll } from '../lib/revalidate'
 
 export const SIGNS: [string, string][] = [
@@ -11,7 +11,7 @@ export const SIGNS: [string, string][] = [
 export const Horoscopes: CollectionConfig = {
   slug: 'horoscopes',
   labels: { singular: 'राशिफल (Horoscope)', plural: 'राशिफल (Horoscopes)' },
-  admin: { useAsTitle: 'date', group: 'Content Creation' },
+  admin: { useAsTitle: 'date', group: 'Content Creation', hidden: editorNav },
   access: { read: publishedOrStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 5 },

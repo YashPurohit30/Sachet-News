@@ -275,6 +275,10 @@ export interface Article {
    */
   slug: string;
   /**
+   * Set automatically when a reporter clicks Publish. Cleared when an editor publishes.
+   */
+  needsApproval?: boolean | null;
+  /**
    * Decides the URL and breadcrumb.
    */
   category: number | Category;
@@ -568,7 +572,7 @@ export interface Subscriber {
 export interface User {
   id: number;
   name?: string | null;
-  role: 'admin' | 'editor';
+  role: 'admin' | 'editor' | 'reporter';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -870,6 +874,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   type?: T;
   liveEnded?: T;
   slug?: T;
+  needsApproval?: T;
   category?: T;
   additionalCategories?: T;
   author?: T;
