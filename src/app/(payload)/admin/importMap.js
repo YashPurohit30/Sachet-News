@@ -22,12 +22,14 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_9ac3592cac3bf8d021f102a4cee362be } from '@/components/admin/SeoChecklist'
+import { default as default_f62d9e2d8ff13d743464f5317b69b661 } from '@/components/admin/ReviewBox'
 import { default as default_9049d9c4a7bc392c66c909be39a993cb } from '@/components/admin/UserSessionButton'
 import { default as default_d500ae2ad98a0a33d640ae0ac1a3417c } from '@/components/admin/AdminIcon'
 import { default as default_b80a86fce1072afc84cd6a430a965697 } from '@/components/admin/AdminLogo'
 import { default as default_34514e53065f66b9126afa8bad59500f } from '@/components/admin/QuickActions'
 import { default as default_6df543cba1838ebc1d54937b2e1ece9a } from '@/components/admin/NavShortcuts'
 import { default as default_46176c3896708593c69d43e421e60842 } from '@/components/admin/DisplayOrderView'
+import { default as default_b2db689f69a0d5bb1a1116d6272d498c } from '@/components/admin/UnusedMediaView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -56,11 +58,13 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/SeoChecklist#default": default_9ac3592cac3bf8d021f102a4cee362be,
+  "@/components/admin/ReviewBox#default": default_f62d9e2d8ff13d743464f5317b69b661,
   "@/components/admin/UserSessionButton#default": default_9049d9c4a7bc392c66c909be39a993cb,
   "@/components/admin/AdminIcon#default": default_d500ae2ad98a0a33d640ae0ac1a3417c,
   "@/components/admin/AdminLogo#default": default_b80a86fce1072afc84cd6a430a965697,
   "@/components/admin/QuickActions#default": default_34514e53065f66b9126afa8bad59500f,
   "@/components/admin/NavShortcuts#default": default_6df543cba1838ebc1d54937b2e1ece9a,
   "@/components/admin/DisplayOrderView#default": default_46176c3896708593c69d43e421e60842,
+  "@/components/admin/UnusedMediaView#default": default_b2db689f69a0d5bb1a1116d6272d498c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -30,7 +30,7 @@ export default async function DisplayOrderView({ initPageResult, params, searchP
         {allowed ? (
           <>
             <p style={{ maxWidth: 640 }}>
-              Yeh home page ke slider ki top ख़बरें hain, upar se neeche ke order mein (1 = pehli). ↑ ↓ se order badlo, ✕ se hatao, neeche se nayi ख़बर jodo (max {MAX_TOP}). Phir <b>Save order</b> dabao – site par turant badal jaata hai.
+              Yeh home page ke slider ki top ख़बरें hain, upar se neeche ke order mein (1 = pehli). pakad kar (drag & drop) ya ↑ ↓ se order badlo, ✕ se hatao, neeche se nayi ख़बर jodo (max {MAX_TOP}). Phir <b>Save order</b> dabao – site par turant badal jaata hai.
             </p>
             <DisplayOrderList initialTop={top} candidates={more} max={MAX_TOP} />
           </>

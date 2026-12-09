@@ -79,6 +79,7 @@ export interface Config {
     banners: Banner;
     subscribers: Subscriber;
     users: User;
+    'activity-log': ActivityLog;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -100,6 +101,7 @@ export interface Config {
     banners: BannersSelect<false> | BannersSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'activity-log': ActivityLogSelect<false> | ActivityLogSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -278,6 +280,12 @@ export interface Article {
    * English, lowercase, hyphens only. Do not change after publishing.
    */
   slug: string;
+  createdBy?: (number | null) | User;
+  /**
+   * Set by the editor/admin with the Review box below.
+   */
+  reviewStatus?: ('none' | 'revision' | 'rejected') | null;
+  reviewNote?: string | null;
   /**
    * Set automatically when a reporter clicks Publish. Cleared when an editor publishes.
    */
@@ -291,7 +299,7 @@ export interface Article {
    */
   additionalCategories?: (number | Category)[] | null;
   /**
-   * Default = desk byline. Change to a named reporter if needed.
+   * Default = your own byline (set in Team → Users), else the desk byline. Change if needed.
    */
   author: number | Author;
   editedBy?: (number | null) | Author;
@@ -322,6 +330,7 @@ export interface Article {
   markUpdated?: boolean | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -389,32 +398,41 @@ export interface Tag {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
+ * via the `definition` "users".
  */
-export interface Category {
+export interface User {
   id: number;
-  name: string;
+  name?: string | null;
+  designation?: string | null;
+  phone?: string | null;
+  active?: boolean | null;
   /**
-   * English, lowercase, hyphens only. Do not change after publishing.
+   * New stories by this person get this byline by default.
    */
-  slug: string;
+  authorProfile?: (number | null) | Author;
   /**
-   * Menu order (small = first)
+   * Role change: select + Save. Then use "Log out this user everywhere" below so it applies at once.
    */
-  order?: number | null;
-  group?: ('state' | 'national' | 'other') | null;
-  /**
-   * Unique 1–2 line introduction – avoids thin category pages.
-   */
-  intro?: string | null;
-  metaTitle?: string | null;
-  metaDescription?: string | null;
-  /**
-   * Show a block for this category on the home page
-   */
-  showOnHome?: boolean | null;
+  role: 'admin' | 'editor' | 'reporter';
   updatedAt: string;
   createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -444,6 +462,35 @@ export interface Author {
       }[]
     | null;
   isDesk?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * English, lowercase, hyphens only. Do not change after publishing.
+   */
+  slug: string;
+  /**
+   * Menu order (small = first)
+   */
+  order?: number | null;
+  group?: ('state' | 'national' | 'other') | null;
+  /**
+   * Unique 1–2 line introduction – avoids thin category pages.
+   */
+  intro?: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  /**
+   * Show a block for this category on the home page
+   */
+  showOnHome?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -604,35 +651,33 @@ export interface Subscriber {
   createdAt: string;
 }
 /**
+ * Record of who did what on stories. Read-only.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "activity-log".
  */
-export interface User {
+export interface ActivityLog {
   id: number;
-  name?: string | null;
-  /**
-   * Role change: select + Save. Then use "Log out this user everywhere" below so it applies at once.
-   */
-  role: 'admin' | 'editor' | 'reporter';
+  action:
+    | 'created'
+    | 'saved draft'
+    | 'edited'
+    | 'sent for approval'
+    | 'approved & published'
+    | 'published'
+    | 'sent back for revision'
+    | 'rejected'
+    | 'scheduled'
+    | 'moved to trash'
+    | 'restored';
+  articleId?: number | null;
+  articleTitle?: string | null;
+  user?: (number | null) | User;
+  userName?: string | null;
+  note?: string | null;
+  summary?: string | null;
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -823,6 +868,10 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'activity-log';
+        value: number | ActivityLog;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null);
@@ -923,6 +972,9 @@ export interface ArticlesSelect<T extends boolean = true> {
   type?: T;
   liveEnded?: T;
   slug?: T;
+  createdBy?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
   needsApproval?: T;
   category?: T;
   additionalCategories?: T;
@@ -940,6 +992,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   markUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -1144,6 +1197,10 @@ export interface SubscribersSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  designation?: T;
+  phone?: T;
+  active?: T;
+  authorProfile?: T;
   role?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1162,6 +1219,21 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-log_select".
+ */
+export interface ActivityLogSelect<T extends boolean = true> {
+  action?: T;
+  articleId?: T;
+  articleTitle?: T;
+  user?: T;
+  userName?: T;
+  note?: T;
+  summary?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

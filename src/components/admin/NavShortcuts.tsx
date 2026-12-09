@@ -13,6 +13,7 @@ export default function NavShortcuts({ user }: { user?: { role?: string } | null
     { href: '/admin/collections/articles?where[needsApproval][equals]=true', label: 'Post for Approval' },
     { href: '/admin/display-order', label: 'Display Order' },
     { href: '/admin/collections/push-notifications', label: 'Push Notification' },
+    { href: '/admin/unused-media', label: 'Unused Images' },
   ]
   return (
     <div className="sn-shortcuts">
