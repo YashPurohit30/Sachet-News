@@ -116,10 +116,12 @@
   .ad::before { content: 'ADVERTISEMENT'; position: absolute; top: 7px; left: 0; right: 0; font-size: 10px; letter-spacing: 1px; opacity: 0.8; }
   .ad-live { background: none; border: 0; overflow: hidden; }
   .ad-live::before { content: 'Ad'; top: 4px; left: auto; right: 4px; z-index: 1; padding: 1px 5px; border-radius: 4px; background: rgb(0 0 0 / 55%); color: #fff; font-size: 9px; letter-spacing: 0.5px; }
-  .ad-top { height: 100px; max-width: 728px; }
+  /* placeholders keep the exact banner size reserved: mobile top 300×50, mid/in 300×250; desktop top 728×90, mid/in 728×180 */
+  .ad-top { height: 60px; max-width: 728px; }
   .ad-mid, .ad-in { height: 250px; max-width: 336px; }
   .ad-in { margin: 4px auto 22px; }
-  @media (min-width: 720px) { .ad-top { height: 90px; } .ad-mid { height: 90px; max-width: 728px; } }
+  .ad-live { margin-top: 18px; }
+  @media (min-width: 640px) { .ad-top { height: 90px; } .ad-mid, .ad-in { height: 180px; max-width: 728px; } }
 
   /* live timeline */
   .ldot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); margin-right: 6px; vertical-align: middle; animation: lp 1.4s infinite; }

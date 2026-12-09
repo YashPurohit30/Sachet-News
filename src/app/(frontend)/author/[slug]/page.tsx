@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/JsonLd'
+import { AdSlot } from '@/components/AdSlot'
 import { SITE_URL, authorUrl, getPayloadClient } from '@/lib/site'
 import { authorLd, breadcrumbLd, mediaUrl } from '@/lib/schema'
 import { pageMeta, robotsMeta } from '@/lib/seo'
@@ -38,6 +39,7 @@ export default async function AuthorPage({ params }: Props) {
     <>
       <JsonLd data={authorLd(au)} />
       <JsonLd data={breadcrumbLd([{ name: 'होम', url: SITE_URL }, { name: au.name, url: authorUrl(au.slug) }])} />
+      <AdSlot kind="top" page="author" />
       <div className="mx-auto mt-[22px] max-w-[760px]">
         <h1 className="text-3xl leading-tight font-extrabold">{au.name}</h1>
         {au.role && <p className="font-bold text-red">{au.role}</p>}

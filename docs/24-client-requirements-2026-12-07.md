@@ -22,7 +22,7 @@ Implemented in `src/access.ts` (+ `admin.hidden` menus per role). The role dropd
 Title (`title`) · URL (`slug`) · Summary · Image (`heroImage`, required to publish) · Body · Primary category · Secondary category (`additionalCategories`) · Tags (`tags`, internal keywords) · Author (`author`; **TODO: default author preselected**) · Meta title · Meta description · Meta keywords (`newsKeywords`) · "Exclude from search engines" (`noindex`, for PR copies) · Publish / Draft / Scheduled (Payload drafts + `schedulePublish`).
 Live blog = same form + live on/off (`type: live`, `liveEnded` ends it).
 
-## Banners – Publive model (screenshots) – NOT built yet, current Banners collection is a simpler version
+## Banners – Publive model (screenshots) – BUILT 2026-12-09 (placement select: device · column · size; pages home/category/article/author/list; image + URL + start/expiry + priority). Desktop-Left = main column (728×90 top, 728×180 middle/inside story), Mobile-Center = 300×50 top / 300×250 middle / 300×600 inside story, Desktop-Right = side rail on story + list pages (≥1024px; not on Home). Announcement bar stays in Site settings. Old columns slot/mobile_image_id/desktop_image_id still in DB (drop in a later cleanup migration).
 - Tabs: **Desktop / Mobile / Announcement**.
 - Page types: Home, Category, Article, Author, Tag (we have no tag pages → Home, Category, Article, Author).
 - Desktop: **Left column** sizes 728×90 or 728×180; **Right column** sizes 300×50, 300×250, 300×600. Mobile: **Center** 300×50, 300×250 or 300×600.
