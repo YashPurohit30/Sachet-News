@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getCategories, getLatest, getLiveCount, getSettings } from '@/lib/content'
+import { getBreaking, getCategories, getLiveCount, getSettings } from '@/lib/content'
 import { Logo } from '../Logo'
 import { CatChips, type NavItem } from './CatChips'
 import { DateBar } from './DateBar'
@@ -8,7 +8,7 @@ import { Ticker } from './Ticker'
 
 export async function Header() {
   const [cats, liveCount, settings] = await Promise.all([getCategories(), getLiveCount(), getSettings()])
-  const breaking = settings.homeSections?.showTicker === false ? [] : (await getLatest(30)).filter((c) => c.breaking).slice(0, 8)
+  const breaking = settings.homeSections?.showTicker === false ? [] : await getBreaking(8)
   const items: NavItem[] = [
     { href: '/', label: 'होम' },
     { href: '/latest', label: 'ताज़ा ख़बरें' },

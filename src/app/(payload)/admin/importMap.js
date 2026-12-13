@@ -28,6 +28,7 @@ import { default as default_d500ae2ad98a0a33d640ae0ac1a3417c } from '@/component
 import { default as default_b80a86fce1072afc84cd6a430a965697 } from '@/components/admin/AdminLogo'
 import { default as default_34514e53065f66b9126afa8bad59500f } from '@/components/admin/QuickActions'
 import { default as default_6df543cba1838ebc1d54937b2e1ece9a } from '@/components/admin/NavShortcuts'
+import { default as default_cb6fb89bf98f385a6b1ea2c95b38a8a2 } from '@/components/admin/BreakingNewsView'
 import { default as default_46176c3896708593c69d43e421e60842 } from '@/components/admin/DisplayOrderView'
 import { default as default_b2db689f69a0d5bb1a1116d6272d498c } from '@/components/admin/UnusedMediaView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -64,6 +65,7 @@ export const importMap = {
   "@/components/admin/AdminLogo#default": default_b80a86fce1072afc84cd6a430a965697,
   "@/components/admin/QuickActions#default": default_34514e53065f66b9126afa8bad59500f,
   "@/components/admin/NavShortcuts#default": default_6df543cba1838ebc1d54937b2e1ece9a,
+  "@/components/admin/BreakingNewsView#default": default_cb6fb89bf98f385a6b1ea2c95b38a8a2,
   "@/components/admin/DisplayOrderView#default": default_46176c3896708593c69d43e421e60842,
   "@/components/admin/UnusedMediaView#default": default_b2db689f69a0d5bb1a1116d6272d498c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

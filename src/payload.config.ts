@@ -26,6 +26,7 @@ import { SiteSettings } from './globals/SiteSettings'
 import { cloudinaryAdapter, cloudinaryEnabled } from './storage/cloudinary'
 import { editorNav, isAdmin, isEditorOrAdmin } from './access'
 import { displayOrderEndpoint } from './endpoints/displayOrder'
+import { breakingEndpoint } from './endpoints/breaking'
 import { logoutUserEndpoint } from './endpoints/logoutUser'
 
 const filename = fileURLToPath(import.meta.url)
@@ -38,6 +39,7 @@ export default buildConfig({
     components: {
       beforeNavLinks: ['@/components/admin/NavShortcuts'],
       views: {
+        breakingNews: { Component: '@/components/admin/BreakingNewsView', path: '/breaking-news' },
         displayOrder: { Component: '@/components/admin/DisplayOrderView', path: '/display-order' },
         unusedMedia: { Component: '@/components/admin/UnusedMediaView', path: '/unused-media' },
       },
@@ -49,7 +51,7 @@ export default buildConfig({
     },
   },
   collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, Subscribers, Users, ActivityLog],
-  endpoints: [displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
+  endpoints: [breakingEndpoint, displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
   // Scheduled publishing: a cron (GitHub Actions / Vercel cron) calls /api/payload-jobs/run with the CRON_SECRET.
   jobs: {
     access: {
