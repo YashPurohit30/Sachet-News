@@ -1,5 +1,6 @@
 import type { Endpoint } from 'payload'
 import { refreshArticlePaths } from '../lib/revalidate'
+import { withUnpublishedChanges } from '../lib/pendingEdits'
 
 const MAX_TOP = 20
 
@@ -20,6 +21,9 @@ export const displayOrderEndpoint: Endpoint = {
 
     const { payload } = req
     const current = await payload.find({ collection: 'articles', where: { featured: { equals: true } }, limit: 200, depth: 0, select: { featuredRank: true, featured: true }, overrideAccess: true })
+    const changing = [...current.docs.filter((d) => !ids.some((id) => String(id) === String(d.id))).map((d) => d.id), ...ids]
+    const blocked = await withUnpublishedChanges(payload, changing)
+    if (blocked.length) return Response.json({ error: `Unpublished changes wali khabar pehle Publish karo: ${blocked.join(', ')}` }, { status: 409 })
     const touched: { slug?: string | null; category?: unknown; additionalCategories?: unknown[] | null }[] = []
 
     for (const doc of current.docs) {

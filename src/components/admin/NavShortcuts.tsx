@@ -9,7 +9,7 @@ export default function NavShortcuts({ user }: { user?: { role?: string } | null
   const role = user?.role
   if (role !== 'admin' && role !== 'editor') return null
   const links = [
-    { href: '/admin/collections/articles?where[breaking][equals]=true', label: 'Breaking News' },
+    { href: '/admin/breaking-news', label: 'Breaking News' },
     { href: '/admin/collections/articles?where[needsApproval][equals]=true', label: 'Post for Approval' },
     { href: '/admin/display-order', label: 'Display Order' },
     { href: '/admin/collections/push-notifications', label: 'Push Notification' },

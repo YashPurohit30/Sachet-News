@@ -58,7 +58,7 @@ export default async function QuickActions({ payload, user }: { payload: Payload
         { v: drafts!.totalDocs, l: 'Drafts', h: '/admin/collections/articles?where[_status][equals]=draft' },
         { v: pending.totalDocs, l: 'Pending Approval', h: PENDING },
         { v: scheduled!.totalDocs, l: 'Scheduled', h: '/admin/collections/articles' },
-        { v: breaking!.totalDocs, l: 'Breaking now', h: '/admin/collections/articles?where[breaking][equals]=true' },
+        { v: breaking!.totalDocs, l: 'Breaking now', h: '/admin/breaking-news' },
         { v: `${pushSent!.totalDocs}${pushFailed!.totalDocs ? ` / ${pushFailed!.totalDocs} failed` : ''}`, l: 'Push sent', h: '/admin/collections/push-notifications' },
       ]
     : []

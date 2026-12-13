@@ -62,6 +62,12 @@ export async function getLatest(limit = 60): Promise<Card[]> {
   return docs.map(toCard).filter((x): x is Card => !!x)
 }
 
+export async function getBreaking(limit = 8): Promise<Card[]> {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({ collection: 'articles', depth: 2, limit, sort: '-publishedAt', where: { _status: { equals: 'published' }, breaking: { equals: true } } })
+  return docs.map(toCard).filter((x): x is Card => !!x)
+}
+
 export async function getLiveCount(): Promise<number> {
   const payload = await getPayloadClient()
   return (await payload.count({ collection: 'articles', where: { _status: { equals: 'published' }, type: { equals: 'live' }, liveEnded: { not_equals: true } } })).totalDocs
