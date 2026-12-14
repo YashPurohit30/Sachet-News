@@ -9,7 +9,7 @@ import { refreshAll } from '../lib/revalidate'
  */
 export const Banners: CollectionConfig = {
   slug: 'banners',
-  labels: { singular: 'बैनर (Banner)', plural: 'बैनर (Banners)' },
+  labels: { singular: 'Banner', plural: 'Banners' },
   admin: {
     useAsTitle: 'name',
     group: 'Content Creation',

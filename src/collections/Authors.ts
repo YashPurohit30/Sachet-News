@@ -6,7 +6,7 @@ import { slugField } from '../fields/slug'
 // Real people only (E-E-A-T). No invented names or credentials. A profile page is generated for each author.
 export const Authors: CollectionConfig = {
   slug: 'authors',
-  labels: { singular: 'लेखक (Author)', plural: 'लेखक (Authors)' },
+  labels: { singular: 'Author', plural: 'Authors' },
   admin: { useAsTitle: 'name', group: 'Team', hidden: editorNav },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },

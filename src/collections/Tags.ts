@@ -5,8 +5,8 @@ import { editorNav, isAdmin, isEditorOrAdmin, isStaff } from '../access'
 // so they cannot create thin pages for Google (docs/14, CLAUDE.md §14).
 export const Tags: CollectionConfig = {
   slug: 'tags',
-  labels: { singular: 'टैग (Tag)', plural: 'टैग (Tags)' },
-  admin: { useAsTitle: 'name', group: 'Content Creation', defaultColumns: ['name', 'createdAt'], hidden: editorNav, description: 'Create tags here, then pick them on each story (SEO tab). Tags are keywords only – they have no public page.' },
+  labels: { singular: 'Tag', plural: 'Tags' },
+  admin: { useAsTitle: 'name', group: 'Content Creation', defaultColumns: ['name', 'createdAt'], hidden: editorNav, description: 'Create tags here, then pick them on each story (Tags field). Tags are keywords only – they have no public page.' },
   access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   fields: [{ name: 'name', type: 'text', required: true, unique: true, index: true, label: 'Tag name (e.g. Gold Price Today)' }],
 }

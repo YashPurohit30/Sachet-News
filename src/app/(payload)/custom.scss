@@ -64,3 +64,11 @@
   &__title { text-transform: uppercase; letter-spacing: .04em; font-weight: 800; font-size: 12px; padding: 4px 0; color: #fff; }
   .nav__link { color: #fff; font-weight: 600; }
 }
+
+.sn-shortcuts__title { text-decoration: none; }
+
+// Log out link at the bottom of the sidebar
+.sn-logout { display: block; margin-top: 14px; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+
+// Show / hide password (eye)
+.sn-eye { position: absolute; right: 8px; bottom: 5px; width: 34px; height: 30px; border: 0; background: transparent; color: var(--theme-text); cursor: pointer; font-size: 16px; z-index: 2; }

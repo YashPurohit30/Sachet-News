@@ -5,7 +5,7 @@ import { isEditorOrAdmin, isStaff } from '../access'
 // Storage: Cloudinary when CLOUDINARY_* env vars are set (production), local disk otherwise (development).
 export const Media: CollectionConfig = {
   slug: 'media',
-  labels: { singular: 'मीडिया (Media)', plural: 'मीडिया (Media)' },
+  labels: { singular: 'Media', plural: 'Media Library' },
   admin: { group: 'Content Creation' },
   access: { read: () => true, create: isStaff, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   upload: {

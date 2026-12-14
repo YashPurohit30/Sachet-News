@@ -3,7 +3,7 @@ import { adminOnlyNav, isAdmin, isAdminField } from '../access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  labels: { singular: 'यूज़र (User)', plural: 'यूज़र्स (Users)' },
+  labels: { singular: 'User', plural: 'Users' },
   admin: { useAsTitle: 'email', group: 'Team', hidden: adminOnlyNav, defaultColumns: ['name', 'email', 'role', 'designation', 'active'] },
   auth: true,
   hooks: {

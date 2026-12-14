@@ -251,7 +251,7 @@ export interface Article {
    */
   titleEn?: string | null;
   /**
-   * Pick tags (create new ones in Content Creation → Tags). Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).
+   * Pick tags (create new ones under Tags).
    */
   tags?: (number | Tag)[] | null;
   /**
@@ -259,7 +259,7 @@ export interface Article {
    */
   focusKeyphrase?: string | null;
   /**
-   * Up to 10 short phrases → <meta name="news_keywords">.
+   * Up to 10 short phrases.
    */
   newsKeywords?: string[] | null;
   ogTitle?: string | null;
@@ -281,9 +281,6 @@ export interface Article {
    */
   slug: string;
   createdBy?: (number | null) | User;
-  /**
-   * Set by the editor/admin with the Review box below.
-   */
   reviewStatus?: ('none' | 'revision' | 'rejected') | null;
   reviewNote?: string | null;
   /**
@@ -385,7 +382,7 @@ export interface Media {
   };
 }
 /**
- * Create tags here, then pick them on each story (SEO tab). Tags are keywords only – they have no public page.
+ * Create tags here, then pick them on each story (Tags field). Tags are keywords only – they have no public page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags".

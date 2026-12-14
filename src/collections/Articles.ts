@@ -12,7 +12,7 @@ import { logActivity } from '../lib/activity'
  */
 export const Articles: CollectionConfig = {
   slug: 'articles',
-  labels: { singular: 'ख़बर (Article)', plural: 'ख़बरें (Articles)' },
+  labels: { singular: 'Article', plural: 'Articles' },
   admin: {
     useAsTitle: 'title',
     group: 'Content Creation',
@@ -103,14 +103,8 @@ export const Articles: CollectionConfig = {
     afterDelete: [async ({ doc, req }) => refreshArticlePaths(req.payload, [doc])],
   },
   fields: [
-    {
-      type: 'tabs',
-      tabs: [
-        {
-          label: 'Story',
-          fields: [
-            { name: 'title', type: 'text', required: true, label: 'शीर्षक (Hindi headline)', admin: { description: 'Precise, not sensational. Keep key search words (e.g. IND vs ENG, Sensex) in Latin script.' } },
-            { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'सार (dek / summary)' },
+            { name: 'title', type: 'text', required: true, label: 'Heading', admin: { description: 'Precise, not sensational. Keep key search words (e.g. IND vs ENG, Sensex) in Latin script.' } },
+            { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'Summary' },
             {
               name: 'heroImage',
               type: 'upload',
@@ -122,7 +116,7 @@ export const Articles: CollectionConfig = {
                 if (!value && data?._status === 'published' && role !== 'reporter') return 'Main image is required before publishing.'
                 return true
               },
-              label: 'Main image (required to publish)',
+              label: 'Image (required to publish)',
               admin: { description: 'Min 1200px wide, original or licensed, with alt + credit.' },
             },
             {
@@ -153,7 +147,7 @@ export const Articles: CollectionConfig = {
               name: 'sources',
               type: 'array',
               label: 'Sources / references',
-              admin: { description: 'Link primary documents, official statements, data (builds trust).' },
+              admin: { hidden: true, description: 'Link primary documents, official statements, data (builds trust).' },
               fields: [
                 { name: 'label', type: 'text', required: true },
                 { name: 'url', type: 'text' },
@@ -163,7 +157,7 @@ export const Articles: CollectionConfig = {
               name: 'corrections',
               type: 'array',
               label: 'Corrections / clarifications',
-              admin: { description: 'Shown at the end of the story (see Correction Policy).' },
+              admin: { hidden: true, description: 'Shown at the end of the story (see Correction Policy).' },
               fields: [
                 { name: 'note', type: 'textarea', required: true },
                 { name: 'date', type: 'date', required: true, defaultValue: () => new Date().toISOString() },
@@ -173,29 +167,24 @@ export const Articles: CollectionConfig = {
               name: 'factCheck',
               type: 'group',
               label: 'Fact-check (only for genuine fact-check stories)',
-              admin: { description: 'Fill ALL of claim + rating only if this story fact-checks a specific claim. Leave empty otherwise.' },
+              admin: { hidden: true, description: 'Fill ALL of claim + rating only if this story fact-checks a specific claim. Leave empty otherwise.' },
               fields: [
                 { name: 'claim', type: 'textarea', label: 'Claim checked' },
                 { name: 'claimant', type: 'text', label: 'Who made the claim' },
                 { name: 'rating', type: 'select', label: 'Verdict', options: [{ label: 'सही (True)', value: 'true' }, { label: 'ग़लत (False)', value: 'false' }, { label: 'भ्रामक (Misleading)', value: 'misleading' }, { label: 'आंशिक रूप से सही (Partly true)', value: 'partly' }, { label: 'सबूत नहीं (Unproven)', value: 'unproven' }] },
               ],
             },
-          ],
-        },
-        {
-          label: 'SEO',
-          fields: [
-            { name: 'metaTitle', type: 'text', maxLength: 60, admin: { description: '≤ 60 chars. Empty = headline.' } },
-            { name: 'metaDescription', type: 'textarea', maxLength: 160, admin: { description: '≤ 160 chars. Empty = summary.' } },
-            { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
-            { name: 'titleEn', type: 'text', label: 'English title (optional)', admin: { description: 'For English search. Used as alternative headline in structured data; not shown as the main title.' } },
-            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags (internal keywords)', admin: { description: 'Pick tags (create new ones in Content Creation → Tags). Used only as keywords in metadata – there are NO public tag pages (avoids thin pages).' } },
-            { name: 'focusKeyphrase', type: 'text', label: 'Focus keyphrase', admin: { description: 'The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.' } },
-            { name: 'newsKeywords', type: 'text', hasMany: true, label: 'News keywords', admin: { description: 'Up to 10 short phrases → <meta name="news_keywords">.' } },
+            { name: 'metaTitle', type: 'text', label: 'Meta Title', maxLength: 60, admin: { description: '≤ 60 chars. Empty = headline.' } },
+            { name: 'metaDescription', type: 'textarea', label: 'Meta Description', maxLength: 160, admin: { description: '≤ 160 chars. Empty = summary.' } },
+            { name: 'ogImage', admin: { hidden: true }, type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
+            { name: 'titleEn', type: 'text', label: 'English title (optional)', admin: { hidden: true, description: 'For English search. Used as alternative headline in structured data; not shown as the main title.' } },
+            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { description: 'Pick tags (create new ones under Tags).' } },
+            { name: 'focusKeyphrase', type: 'text', label: 'Focus keyphrase', admin: { hidden: true, description: 'The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.' } },
+            { name: 'newsKeywords', type: 'text', hasMany: true, label: 'Meta Keywords', admin: { description: 'Up to 10 short phrases.' } },
             {
               type: 'collapsible',
               label: 'Social share text (optional)',
-              admin: { initCollapsed: true, description: 'Empty = meta title / description are used.' },
+              admin: { hidden: true, initCollapsed: true, description: 'Empty = meta title / description are used.' },
               fields: [
                 { name: 'ogTitle', type: 'text', maxLength: 110, label: 'Facebook / WhatsApp / Discover title' },
                 { name: 'ogDescription', type: 'textarea', maxLength: 200, label: 'Facebook / WhatsApp description' },
@@ -207,14 +196,10 @@ export const Articles: CollectionConfig = {
               name: 'canonicalUrl',
               type: 'text',
               label: 'Canonical URL override (rare)',
-              admin: { description: 'Leave EMPTY. Only for a story first published elsewhere (syndicated copy) – paste that original full https:// URL.' },
+              admin: { hidden: true, description: 'Leave EMPTY. Only for a story first published elsewhere (syndicated copy) – paste that original full https:// URL.' },
               validate: (v: string | null | undefined) => !v || /^https:\/\/[^\s]+$/.test(v) || 'Must be a full https:// URL',
             },
-            { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Do not index this story' },
-          ],
-        },
-      ],
-    },
+            { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Exclude from search engines (hide from Google, e.g. PR copy)' },
 
     // ---- sidebar ----
     { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar' }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
@@ -234,7 +219,7 @@ export const Articles: CollectionConfig = {
       defaultValue: 'none',
       label: 'Review status',
       options: [{ label: '—', value: 'none' }, { label: 'Revision required', value: 'revision' }, { label: 'Rejected', value: 'rejected' }],
-      admin: { position: 'sidebar', readOnly: true, description: 'Set by the editor/admin with the Review box below.' },
+      admin: { position: 'sidebar', readOnly: true, condition: (_, s) => Boolean(s?.reviewStatus) && s.reviewStatus !== 'none' },
     },
     { name: 'reviewNote', type: 'textarea', label: 'Editor note to writer', admin: { position: 'sidebar', readOnly: true, condition: (_, s) => !!s?.reviewNote } },
     { name: 'reviewControls', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/ReviewBox' } } },
@@ -244,7 +229,7 @@ export const Articles: CollectionConfig = {
       defaultValue: false,
       index: true,
       label: 'Pending approval',
-      admin: { position: 'sidebar', description: 'Set automatically when a reporter clicks Publish. Cleared when an editor publishes.' },
+      admin: { hidden: true, position: 'sidebar', description: 'Set automatically when a reporter clicks Publish. Cleared when an editor publishes.' },
     },
     { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary category', admin: { position: 'sidebar', description: 'Decides the URL and breadcrumb.' } },
     {
@@ -263,7 +248,7 @@ export const Articles: CollectionConfig = {
       relationTo: 'authors',
       required: true,
       index: true,
-      label: 'Written by',
+      label: 'Author',
       // Preselected = the desk byline ("न्यूज़ डेस्क") so editors only change it when a named reporter wrote the story.
       defaultValue: async ({ req }: { req: { user?: { authorProfile?: unknown } | null; payload: { find: (a: unknown) => Promise<{ docs: { id: number | string }[] }> } } }) => {
         const mine = req.user?.authorProfile
@@ -273,14 +258,14 @@ export const Articles: CollectionConfig = {
       },
       admin: { position: 'sidebar', description: 'Default = your own byline (set in Team → Users), else the desk byline. Change if needed.' },
     },
-    { name: 'editedBy', type: 'relationship', relationTo: 'authors', label: 'Edited by (optional)', admin: { position: 'sidebar' } },
-    { name: 'hideAuthor', type: 'checkbox', defaultValue: false, label: 'Show as "Sachet News Desk" (hide reporter name)', admin: { position: 'sidebar', description: 'For desk/agency-based copy. Byline + schema then credit the organisation.' } },
+    { name: 'editedBy', type: 'relationship', relationTo: 'authors', label: 'Edited by (optional)', admin: { hidden: true, position: 'sidebar' } },
+    { name: 'hideAuthor', type: 'checkbox', defaultValue: false, label: 'Show as "Sachet News Desk" (hide reporter name)', admin: { hidden: true, position: 'sidebar', description: 'For desk/agency-based copy. Byline + schema then credit the organisation.' } },
     {
       name: 'contentLabel',
       type: 'select',
       defaultValue: 'staff',
       required: true,
-      admin: { position: 'sidebar', description: 'Readers must be able to tell these apart.' },
+      admin: { hidden: true, position: 'sidebar', description: 'Readers must be able to tell these apart.' },
       options: [
         { label: 'Staff reporting', value: 'staff' },
         { label: 'Agency copy', value: 'agency' },
@@ -295,7 +280,7 @@ export const Articles: CollectionConfig = {
       fields: [
         { name: 'featured', type: 'checkbox', label: 'Lead', defaultValue: false },
         { name: 'breaking', type: 'checkbox', label: 'Breaking', defaultValue: false },
-        { name: 'trending', type: 'checkbox', label: 'Trending', defaultValue: false },
+        { name: 'trending', type: 'checkbox', label: 'Trending', defaultValue: false, admin: { hidden: true } },
       ],
     },
     {
@@ -304,11 +289,11 @@ export const Articles: CollectionConfig = {
       min: 1,
       max: 20,
       label: 'Lead position (1 = first slide)',
-      admin: { position: 'sidebar', condition: (_, s) => !!s?.featured, description: 'Order of Lead stories in the home slider.' },
+      admin: { hidden: true, position: 'sidebar', condition: (_, s) => !!s?.featured, description: 'Order of Lead stories in the home slider.' },
     },
     { name: 'videoUrl', type: 'text', label: 'YouTube URL', admin: { position: 'sidebar' } },
-    { name: 'publishedAt', type: 'date', index: true, admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' }, description: 'Set automatically on first publish. Not changed later.' } },
-    { name: 'modifiedAt', type: 'date', admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'Public "updated" time. Only changes when you tick the box below.' } },
-    { name: 'markUpdated', type: 'checkbox', defaultValue: false, label: 'Significant update (changes the public updated time)', admin: { position: 'sidebar' } },
+    { name: 'publishedAt', type: 'date', index: true, admin: { hidden: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' }, description: 'Set automatically on first publish. Not changed later.' } },
+    { name: 'modifiedAt', type: 'date', admin: { hidden: true, position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'Public "updated" time. Only changes when you tick the box below.' } },
+    { name: 'markUpdated', type: 'checkbox', defaultValue: false, label: 'Significant update (changes the public updated time)', admin: { hidden: true, position: 'sidebar' } },
   ],
 }
