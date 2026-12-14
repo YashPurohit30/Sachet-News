@@ -6,8 +6,8 @@ import { slugField } from '../fields/slug'
 // About, Contact, Editorial Policy, Privacy, Terms, Disclaimer, Grievance, Correction Policy.
 export const Pages: CollectionConfig = {
   slug: 'pages',
-  labels: { singular: 'पेज (Page)', plural: 'पेज (Pages)' },
-  admin: { useAsTitle: 'title', group: 'Content Creation', hidden: editorNav },
+  labels: { singular: 'Page', plural: 'Pages' },
+  admin: { useAsTitle: 'title', group: false, hidden: editorNav },
   access: { read: publishedOrStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 15 },

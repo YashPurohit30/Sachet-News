@@ -6,8 +6,8 @@ import { slugField } from '../fields/slug'
 // Vertical full-screen stories (Google Discover). Home section is switched on in Site settings.
 export const WebStories: CollectionConfig = {
   slug: 'web-stories',
-  labels: { singular: 'वेब स्टोरी (Web Story)', plural: 'वेब स्टोरीज़ (Web Stories)' },
-  admin: { useAsTitle: 'title', group: 'Content Creation', hidden: editorNav },
+  labels: { singular: 'Web Story', plural: 'Web Stories' },
+  admin: { useAsTitle: 'title', group: false, hidden: editorNav },
   access: { read: publishedOrStaff, create: isStaff, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 10 },

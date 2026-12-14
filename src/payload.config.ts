@@ -38,6 +38,8 @@ export default buildConfig({
     meta: { titleSuffix: ' – Sachet News CMS' },
     components: {
       beforeNavLinks: ['@/components/admin/NavShortcuts'],
+      afterNavLinks: ['@/components/admin/LogoutLink'],
+      providers: ['@/components/admin/PasswordEye'],
       views: {
         breakingNews: { Component: '@/components/admin/BreakingNewsView', path: '/breaking-news' },
         displayOrder: { Component: '@/components/admin/DisplayOrderView', path: '/display-order' },
@@ -82,7 +84,7 @@ export default buildConfig({
     redirectsPlugin({
       collections: ['articles', 'pages'],
       redirectTypes: ['301', '302'],
-      overrides: { admin: { group: 'Content Distribution', hidden: editorNav }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin } },
+      overrides: { admin: { group: false, hidden: editorNav }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin } },
     }),
     // Photos go to Cloudinary when CLOUDINARY_* env vars are set; otherwise local disk (development).
     cloudStoragePlugin({

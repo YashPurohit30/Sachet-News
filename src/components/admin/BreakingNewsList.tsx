@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
 
-export type Item = { id: number | string; title: string; category: string }
+export type Item = { id: number | string; title: string; summary: string; url: string; image: string | null }
 
 export default function BreakingNewsList({ initial, candidates, initialTicker }: { initial: Item[]; candidates: Item[]; initialTicker: boolean }) {
   const [list, setList] = useState(initial)
@@ -45,32 +45,34 @@ export default function BreakingNewsList({ initial, candidates, initialTicker }:
     <div style={{ maxWidth: 760 }}>
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '12px 0', fontWeight: 700 }}>
         <input type="checkbox" checked={ticker} disabled={busy} onChange={(e) => { const v = e.target.checked; post({ ticker: v }, () => setTicker(v)) }} style={{ width: 20, height: 20 }} />
-        Website par Breaking bar dikhao {ticker ? '(ON)' : '(OFF – site par chhupa hai)'}
+        Show Breaking bar on the website {ticker ? '(ON)' : '(OFF – hidden)'}
       </label>
-      <p style={{ opacity: 0.8 }}>Website ki laal patti mein sabse nayi 8 breaking khabrein chalti hain. Badlav turant lagta hai.</p>
+      <p style={{ opacity: 0.8 }}>The red bar shows the newest 8 breaking stories. Changes apply at once.</p>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' }}>
         <select value={pick} onChange={(e) => setPick(e.target.value)} style={{ flex: '1 1 320px', minHeight: 40, padding: '0 8px', borderRadius: 8, background: 'var(--theme-input-bg)', color: 'var(--theme-text)', border: '1px solid var(--theme-elevation-200)' }}>
-          <option value="">Chhapi hui khabar ko Breaking banao…</option>
+          <option value="">Add a published story to Breaking…</option>
           {pool.map((p) => (
             <option key={p.id} value={String(p.id)}>{p.title}</option>
           ))}
         </select>
         <button type="button" style={btn} onClick={add} disabled={!pick || busy}>+ Add to Breaking</button>
-        <Link href="/admin/collections/articles/create" style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Nayi khabar likho</Link>
+        <Link href="/admin/collections/articles/create" style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>New story</Link>
       </div>
       {error && <p style={{ color: '#c8102e' }}>{error}</p>}
 
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
-        {list.length === 0 && <li style={{ opacity: 0.7 }}>Abhi koi Breaking khabar nahi hai.</li>}
+        {list.length === 0 && <li style={{ opacity: 0.7 }}>No breaking stories right now.</li>}
         {list.map((t) => (
           <li key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10 }}>
+            {t.image && <img src={t.image} alt="" style={{ width: 96, height: 62, objectFit: 'cover', borderRadius: 6 }} />}
             <span style={{ flex: '1 1 260px', lineHeight: 1.4 }}>
-              {t.title}
-              {t.category && <small style={{ display: 'block', opacity: 0.65 }}>{t.category}</small>}
+              <b>{t.title}</b>
+              <small style={{ display: 'block', opacity: 0.75 }}>{t.summary.length > 120 ? `${t.summary.slice(0, 120)}…` : t.summary}</small>
+              {t.url && <a href={t.url} target="_blank" rel="noreferrer" style={{ fontSize: 12, wordBreak: 'break-all' }}>{t.url}</a>}
             </span>
             <Link href={`/admin/collections/articles/${t.id}`} style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Edit</Link>
-            <button type="button" style={{ ...btn, borderColor: '#c8102e', color: '#c8102e' }} disabled={busy} onClick={() => remove(t)}>Breaking se hatao</button>
+            <button type="button" style={{ ...btn, borderColor: '#c8102e', color: '#c8102e' }} disabled={busy} onClick={() => remove(t)}>Remove</button>
           </li>
         ))}
       </ul>

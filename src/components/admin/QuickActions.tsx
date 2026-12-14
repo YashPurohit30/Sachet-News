@@ -4,12 +4,10 @@ import type { Payload, Where } from 'payload'
 
 const PENDING = '/admin/collections/articles?where[needsApproval][equals]=true'
 const ACTIONS = [
-  { href: '/admin/collections/articles/create', icon: '✎', label: 'Create Post (ख़बर)' },
+  { href: '/admin/collections/articles/create', icon: '✎', label: 'Create Post' },
   { href: PENDING, icon: '⏳', label: 'Pending Approval' },
-  { href: '/admin/collections/web-stories/create', icon: '▭', label: 'Create Web Story' },
   { href: '/admin/collections/banners/create', icon: '▬', label: 'Add Banner' },
   { href: '/admin/collections/categories/create', icon: '▦', label: 'Create Category' },
-  { href: '/admin/collections/redirects/create', icon: '↪', label: 'Add Redirect' },
   { href: '/', icon: '↗', label: 'View Website' },
 ]
 

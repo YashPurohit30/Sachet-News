@@ -3,6 +3,7 @@ import type { TextField } from 'payload'
 /** English, lowercase, hyphenated. Stable once published (never change a live URL without a 301). */
 export const slugField = (description = 'English, lowercase, hyphens only. Do not change after publishing.'): TextField => ({
   name: 'slug',
+  label: 'URL',
   type: 'text',
   required: true,
   unique: true,

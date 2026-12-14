@@ -10,8 +10,8 @@ export const SIGNS: [string, string][] = [
 // One document per day with all 12 signs. Needs astrologer-written text (never copy from other sites).
 export const Horoscopes: CollectionConfig = {
   slug: 'horoscopes',
-  labels: { singular: 'राशिफल (Horoscope)', plural: 'राशिफल (Horoscopes)' },
-  admin: { useAsTitle: 'date', group: 'Content Creation', hidden: editorNav },
+  labels: { singular: 'Horoscope', plural: 'Horoscopes' },
+  admin: { useAsTitle: 'date', group: false, hidden: editorNav },
   access: { read: publishedOrStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 5 },

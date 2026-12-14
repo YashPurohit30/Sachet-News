@@ -6,7 +6,7 @@ import { slugField } from '../fields/slug'
 // Only create categories the newsroom can keep fresh (no empty / thin category pages).
 export const Categories: CollectionConfig = {
   slug: 'categories',
-  labels: { singular: 'श्रेणी (Category)', plural: 'श्रेणियाँ (Categories)' },
+  labels: { singular: 'Category', plural: 'Categories' },
   admin: { useAsTitle: 'name', group: 'Content Creation', defaultColumns: ['name', 'slug', 'order'] },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
