@@ -1,8 +1,11 @@
-import type { Access, CollectionConfig, Where } from 'payload'
+import type { Access, CollectionConfig, TextField, Where } from 'payload'
 import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { slugField } from '../fields/slug'
 import { refreshArticlePaths } from '../lib/revalidate'
 import { logActivity } from '../lib/activity'
+import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { YouTubeBlock } from '../blocks/youtube'
+import { slugify } from '../lib/slugify'
 
 /**
  * One collection, two post types:
@@ -16,6 +19,7 @@ export const Articles: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Content Creation',
+    components: { edit: { PublishButton: '@/components/admin/PublishControls' } },
     defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt'],
     listSearchableFields: ['title', 'slug', 'summary'],
   },
@@ -33,7 +37,7 @@ export const Articles: CollectionConfig = {
     update: (({ req }) => {
       const u = req.user as { id: number | string; role?: string } | null
       if (!u) return false
-      return u.role === 'reporter' ? ({ createdBy: { equals: u.id } } as Where) : true
+      return u.role === 'reporter' ? ({ and: [{ createdBy: { equals: u.id } }, { _status: { not_equals: 'published' } }] } as Where) : true
     }) as Access,
     delete: isEditorOrAdmin,
   },
@@ -103,7 +107,26 @@ export const Articles: CollectionConfig = {
     afterDelete: [async ({ doc, req }) => refreshArticlePaths(req.payload, [doc])],
   },
   fields: [
-            { name: 'title', type: 'text', required: true, label: 'Heading', admin: { description: 'Precise, not sensational. Keep key search words (e.g. IND vs ENG, Sensex) in Latin script.' } },
+            { name: 'title', type: 'text', required: true, label: 'Title', admin: { description: 'Precise, not sensational. Keep key search words (e.g. IND vs ENG, Sensex) in Latin script.' } },
+            {
+              ...slugField(),
+              label: 'URL',
+              admin: { components: { Field: '@/components/admin/SlugField' } },
+              hooks: {
+                // Safety net for API saves: empty URL -> made from the title, made unique.
+                beforeValidate: [
+                  async ({ value, data, originalDoc, req }) => {
+                    if (value || originalDoc?.slug || !data?.title) return value
+                    const base = slugify(data.title) || 'story'
+                    for (let n = 1; ; n++) {
+                      const candidate = n === 1 ? base : `${base}-${n}`
+                      const { totalDocs } = await req.payload.count({ collection: 'articles', where: { slug: { equals: candidate } }, overrideAccess: true })
+                      if (!totalDocs) return candidate
+                    }
+                  },
+                ],
+              },
+            } as TextField,
             { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'Summary' },
             {
               name: 'heroImage',
@@ -123,6 +146,7 @@ export const Articles: CollectionConfig = {
               name: 'body',
               type: 'richText',
               label: 'Body',
+              editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, BlocksFeature({ blocks: [YouTubeBlock] })] }),
               admin: { condition: (_, s) => s?.type !== 'live', description: 'Put the key facts (who/what/where/when) in the first paragraph.' },
             },
             {
@@ -174,11 +198,43 @@ export const Articles: CollectionConfig = {
                 { name: 'rating', type: 'select', label: 'Verdict', options: [{ label: 'सही (True)', value: 'true' }, { label: 'ग़लत (False)', value: 'false' }, { label: 'भ्रामक (Misleading)', value: 'misleading' }, { label: 'आंशिक रूप से सही (Partly true)', value: 'partly' }, { label: 'सबूत नहीं (Unproven)', value: 'unproven' }] },
               ],
             },
+    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary Category', admin: { description: 'Decides the URL and breadcrumb.' } },
+    {
+      name: 'additionalCategories',
+      type: 'relationship',
+      relationTo: 'categories',
+      hasMany: true,
+      index: true,
+      label: 'Secondary Category',
+      admin: { description: 'Story also appears on these category pages (URL stays the primary one).' },
+      filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
+    },
+            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { description: 'Pick tags (create new ones under Tags).' } },
+    {
+      name: 'author',
+      type: 'relationship',
+      relationTo: 'authors',
+      required: true,
+      index: true,
+      label: 'Author',
+      // Preselected = the desk byline ("न्यूज़ डेस्क") so editors only change it when a named reporter wrote the story.
+      defaultValue: async ({ req }: { req: { user?: { authorProfile?: unknown } | null; payload: { find: (a: unknown) => Promise<{ docs: { id: number | string }[] }> } } }) => {
+        const mine = req.user?.authorProfile
+        if (mine) return typeof mine === 'object' ? (mine as { id: number | string }).id : (mine as number | string)
+        const name = (req.user as { name?: string } | null)?.name?.trim()
+        if (name) {
+          const own = await req.payload.find({ collection: 'authors', where: { name: { equals: name } }, limit: 1, depth: 0 })
+          if (own.docs[0]) return own.docs[0].id
+        }
+        const { docs } = await req.payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0, sort: 'createdAt' })
+        return docs[0]?.id
+      },
+      admin: { description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
+    },
             { name: 'metaTitle', type: 'text', label: 'Meta Title', maxLength: 60, admin: { description: '≤ 60 chars. Empty = headline.' } },
             { name: 'metaDescription', type: 'textarea', label: 'Meta Description', maxLength: 160, admin: { description: '≤ 160 chars. Empty = summary.' } },
             { name: 'ogImage', admin: { hidden: true }, type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
             { name: 'titleEn', type: 'text', label: 'English title (optional)', admin: { hidden: true, description: 'For English search. Used as alternative headline in structured data; not shown as the main title.' } },
-            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { description: 'Pick tags (create new ones under Tags).' } },
             { name: 'focusKeyphrase', type: 'text', label: 'Focus keyphrase', admin: { hidden: true, description: 'The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.' } },
             { name: 'newsKeywords', type: 'text', hasMany: true, label: 'Meta Keywords', admin: { description: 'Up to 10 short phrases.' } },
             {
@@ -210,7 +266,6 @@ export const Articles: CollectionConfig = {
       label: 'Live coverage finished (Mark as complete)',
       admin: { position: 'sidebar', condition: (_, s) => s?.type === 'live', description: 'Removes the LIVE badge; Google gets the end time (coverageEndTime).' },
     },
-    slugField(),
     { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/SeoChecklist' } } },
     { name: 'createdBy', type: 'relationship', relationTo: 'users', index: true, admin: { hidden: true } },
     {
@@ -230,33 +285,6 @@ export const Articles: CollectionConfig = {
       index: true,
       label: 'Pending approval',
       admin: { hidden: true, position: 'sidebar', description: 'Set automatically when a reporter clicks Publish. Cleared when an editor publishes.' },
-    },
-    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary category', admin: { position: 'sidebar', description: 'Decides the URL and breadcrumb.' } },
-    {
-      name: 'additionalCategories',
-      type: 'relationship',
-      relationTo: 'categories',
-      hasMany: true,
-      index: true,
-      label: 'Additional categories',
-      admin: { position: 'sidebar', description: 'Story also appears on these category pages (URL stays the primary one).' },
-      filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
-    },
-    {
-      name: 'author',
-      type: 'relationship',
-      relationTo: 'authors',
-      required: true,
-      index: true,
-      label: 'Author',
-      // Preselected = the desk byline ("न्यूज़ डेस्क") so editors only change it when a named reporter wrote the story.
-      defaultValue: async ({ req }: { req: { user?: { authorProfile?: unknown } | null; payload: { find: (a: unknown) => Promise<{ docs: { id: number | string }[] }> } } }) => {
-        const mine = req.user?.authorProfile
-        if (mine) return typeof mine === 'object' ? (mine as { id: number | string }).id : (mine as number | string)
-        const { docs } = await req.payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0, sort: 'createdAt' })
-        return docs[0]?.id
-      },
-      admin: { position: 'sidebar', description: 'Default = your own byline (set in Team → Users), else the desk byline. Change if needed.' },
     },
     { name: 'editedBy', type: 'relationship', relationTo: 'authors', label: 'Edited by (optional)', admin: { hidden: true, position: 'sidebar' } },
     { name: 'hideAuthor', type: 'checkbox', defaultValue: false, label: 'Show as "Sachet News Desk" (hide reporter name)', admin: { hidden: true, position: 'sidebar', description: 'For desk/agency-based copy. Byline + schema then credit the organisation.' } },
