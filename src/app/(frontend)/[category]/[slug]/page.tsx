@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { RichText } from '@payloadcms/richtext-lexical/react'
+import { ArticleBody } from '@/components/ArticleBody'
+import { youtubeId } from '@/lib/youtube'
 import { Section, RowN } from '@/components/Cards'
 import { AdRail, AdSlot, railBanners } from '@/components/AdSlot'
 import { ArticleTools } from '@/components/ArticleTools'
@@ -63,11 +64,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const fmt = (d?: string | null) => (d ? new Intl.DateTimeFormat('hi-IN', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(d)) + ' IST' : '')
 const clock = (d: string) => new Intl.DateTimeFormat('hi-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(d)) + ' IST'
 const VERDICT: Record<string, string> = { true: 'सही', false: 'ग़लत', misleading: 'भ्रामक', partly: 'आंशिक रूप से सही', unproven: 'सबूत नहीं' }
-/** Only real YouTube links become an embed (privacy-friendly domain, lazy-loaded). */
-function youtubeId(u?: string | null) {
-  const m = u?.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)
-  return m?.[1] ?? null
-}
 const LABEL: Record<string, string> = { agency: 'एजेंसी', opinion: 'राय (Opinion)', sponsored: 'Sponsored', ugc: 'पाठक की ओर से' }
 
 type LexRoot = { root: { children: unknown[] } & Record<string, unknown> }
@@ -174,7 +170,7 @@ export default async function ArticlePage({ params }: Props) {
 
       {isLive ? (
         <>
-          {a.liveIntro && <div className="prose-hi"><RichText data={a.liveIntro} /></div>}
+          {a.liveIntro && <div className="prose-hi"><ArticleBody data={a.liveIntro} /></div>}
           <section className="my-[22px]" aria-label="लाइव अपडेट">
             <div className="sh"><h2><i className="ldot" style={{ background: '#fff' }} />लाइव अपडेट</h2>{updates[0] && <span className="text-[13px] text-ink3">आख़िरी अपडेट <Ago at={updates[0].postedAt} /></span>}</div>
             <ol className="tl">
@@ -195,9 +191,9 @@ export default async function ArticlePage({ params }: Props) {
         </>
       ) : (
         <div className="prose-hi">
-          {head && <RichText data={head as never} />}
+          {head && <ArticleBody data={head as never} />}
           <AdSlot kind="in" page="article" categoryIds={[cat.id, ...(a.additionalCategories ?? []).map((c) => (typeof c === 'object' ? c.id : c))]} />
-          {tail && <RichText data={tail as never} />}
+          {tail && <ArticleBody data={tail as never} />}
         </div>
       )}
 

@@ -12,54 +12,7 @@
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "supportedTimezones".
  */
-export type SupportedTimezones =
-  | 'Pacific/Midway'
-  | 'Pacific/Niue'
-  | 'Pacific/Honolulu'
-  | 'Pacific/Rarotonga'
-  | 'America/Anchorage'
-  | 'Pacific/Gambier'
-  | 'America/Los_Angeles'
-  | 'America/Tijuana'
-  | 'America/Denver'
-  | 'America/Phoenix'
-  | 'America/Chicago'
-  | 'America/Guatemala'
-  | 'America/New_York'
-  | 'America/Bogota'
-  | 'America/Caracas'
-  | 'America/Santiago'
-  | 'America/Buenos_Aires'
-  | 'America/Sao_Paulo'
-  | 'Atlantic/South_Georgia'
-  | 'Atlantic/Azores'
-  | 'Atlantic/Cape_Verde'
-  | 'Europe/London'
-  | 'Europe/Berlin'
-  | 'Africa/Lagos'
-  | 'Europe/Athens'
-  | 'Africa/Cairo'
-  | 'Europe/Moscow'
-  | 'Asia/Riyadh'
-  | 'Asia/Dubai'
-  | 'Asia/Baku'
-  | 'Asia/Karachi'
-  | 'Asia/Tashkent'
-  | 'Asia/Calcutta'
-  | 'Asia/Dhaka'
-  | 'Asia/Almaty'
-  | 'Asia/Jakarta'
-  | 'Asia/Bangkok'
-  | 'Asia/Shanghai'
-  | 'Asia/Singapore'
-  | 'Asia/Tokyo'
-  | 'Asia/Seoul'
-  | 'Australia/Brisbane'
-  | 'Australia/Sydney'
-  | 'Pacific/Guam'
-  | 'Pacific/Noumea'
-  | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+export type SupportedTimezones = 'Asia/Kolkata' | 'UTC' | 'Asia/Dubai' | 'Europe/London' | 'America/New_York';
 
 export interface Config {
   auth: {
@@ -163,6 +116,7 @@ export interface Article {
    * Precise, not sensational. Keep key search words (e.g. IND vs ENG, Sensex) in Latin script.
    */
   title: string;
+  slug: string;
   summary: string;
   /**
    * Min 1200px wide, original or licensed, with alt + credit.
@@ -238,6 +192,22 @@ export interface Article {
     rating?: ('true' | 'false' | 'misleading' | 'partly' | 'unproven') | null;
   };
   /**
+   * Decides the URL and breadcrumb.
+   */
+  category: number | Category;
+  /**
+   * Story also appears on these category pages (URL stays the primary one).
+   */
+  additionalCategories?: (number | Category)[] | null;
+  /**
+   * Pick tags (create new ones under Tags).
+   */
+  tags?: (number | Tag)[] | null;
+  /**
+   * Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.
+   */
+  author: number | Author;
+  /**
    * ≤ 60 chars. Empty = headline.
    */
   metaTitle?: string | null;
@@ -250,10 +220,6 @@ export interface Article {
    * For English search. Used as alternative headline in structured data; not shown as the main title.
    */
   titleEn?: string | null;
-  /**
-   * Pick tags (create new ones under Tags).
-   */
-  tags?: (number | Tag)[] | null;
   /**
    * The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.
    */
@@ -276,10 +242,6 @@ export interface Article {
    * Removes the LIVE badge; Google gets the end time (coverageEndTime).
    */
   liveEnded?: boolean | null;
-  /**
-   * English, lowercase, hyphens only. Do not change after publishing.
-   */
-  slug: string;
   createdBy?: (number | null) | User;
   reviewStatus?: ('none' | 'revision' | 'rejected') | null;
   reviewNote?: string | null;
@@ -287,18 +249,6 @@ export interface Article {
    * Set automatically when a reporter clicks Publish. Cleared when an editor publishes.
    */
   needsApproval?: boolean | null;
-  /**
-   * Decides the URL and breadcrumb.
-   */
-  category: number | Category;
-  /**
-   * Story also appears on these category pages (URL stays the primary one).
-   */
-  additionalCategories?: (number | Category)[] | null;
-  /**
-   * Default = your own byline (set in Team → Users), else the desk byline. Change if needed.
-   */
-  author: number | Author;
   editedBy?: (number | null) | Author;
   /**
    * For desk/agency-based copy. Byline + schema then credit the organisation.
@@ -382,6 +332,35 @@ export interface Media {
   };
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * English, lowercase, hyphens only. Do not change after publishing.
+   */
+  slug: string;
+  /**
+   * Menu order (small = first)
+   */
+  order?: number | null;
+  group?: ('state' | 'national' | 'other') | null;
+  /**
+   * Unique 1–2 line introduction – avoids thin category pages.
+   */
+  intro?: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  /**
+   * Show a block for this category on the home page
+   */
+  showOnHome?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Create tags here, then pick them on each story (Tags field). Tags are keywords only – they have no public page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -390,6 +369,37 @@ export interface Media {
 export interface Tag {
   id: number;
   name: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors".
+ */
+export interface Author {
+  id: number;
+  name: string;
+  /**
+   * English, lowercase, hyphens only. Do not change after publishing.
+   */
+  slug: string;
+  /**
+   * e.g. राजनीतिक संवाददाता, स्पोर्ट्स डेस्क
+   */
+  role?: string | null;
+  photo?: (number | null) | Media;
+  /**
+   * Real bio and experience only.
+   */
+  bio: string;
+  social?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  isDesk?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -430,66 +440,6 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "authors".
- */
-export interface Author {
-  id: number;
-  name: string;
-  /**
-   * English, lowercase, hyphens only. Do not change after publishing.
-   */
-  slug: string;
-  /**
-   * e.g. राजनीतिक संवाददाता, स्पोर्ट्स डेस्क
-   */
-  role?: string | null;
-  photo?: (number | null) | Media;
-  /**
-   * Real bio and experience only.
-   */
-  bio: string;
-  social?:
-    | {
-        label: string;
-        url: string;
-        id?: string | null;
-      }[]
-    | null;
-  isDesk?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  name: string;
-  /**
-   * English, lowercase, hyphens only. Do not change after publishing.
-   */
-  slug: string;
-  /**
-   * Menu order (small = first)
-   */
-  order?: number | null;
-  group?: ('state' | 'national' | 'other') | null;
-  /**
-   * Unique 1–2 line introduction – avoids thin category pages.
-   */
-  intro?: string | null;
-  metaTitle?: string | null;
-  metaDescription?: string | null;
-  /**
-   * Show a block for this category on the home page
-   */
-  showOnHome?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -930,6 +880,7 @@ export interface PayloadMigration {
  */
 export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
+  slug?: T;
   summary?: T;
   heroImage?: T;
   body?: T;
@@ -963,11 +914,14 @@ export interface ArticlesSelect<T extends boolean = true> {
         claimant?: T;
         rating?: T;
       };
+  category?: T;
+  additionalCategories?: T;
+  tags?: T;
+  author?: T;
   metaTitle?: T;
   metaDescription?: T;
   ogImage?: T;
   titleEn?: T;
-  tags?: T;
   focusKeyphrase?: T;
   newsKeywords?: T;
   ogTitle?: T;
@@ -978,14 +932,10 @@ export interface ArticlesSelect<T extends boolean = true> {
   noindex?: T;
   type?: T;
   liveEnded?: T;
-  slug?: T;
   createdBy?: T;
   reviewStatus?: T;
   reviewNote?: T;
   needsApproval?: T;
-  category?: T;
-  additionalCategories?: T;
-  author?: T;
   editedBy?: T;
   hideAuthor?: T;
   contentLabel?: T;

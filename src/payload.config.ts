@@ -36,6 +36,16 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' – Sachet News CMS' },
+    timezones: {
+      defaultTimezone: 'Asia/Kolkata',
+      supportedTimezones: [
+        { label: 'India (IST)', value: 'Asia/Kolkata' },
+        { label: 'UTC', value: 'UTC' },
+        { label: 'Dubai', value: 'Asia/Dubai' },
+        { label: 'London', value: 'Europe/London' },
+        { label: 'New York', value: 'America/New_York' },
+      ],
+    },
     components: {
       beforeNavLinks: ['@/components/admin/NavShortcuts'],
       afterNavLinks: ['@/components/admin/LogoutLink'],
