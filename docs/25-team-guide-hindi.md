@@ -42,3 +42,10 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - **Team फ़ील्ड:** Designation, Contact, Active (बंद करने पर लॉगिन रुकता है), Author profile (उसकी नई ख़बरों में यही byline पहले से चुना रहता है)।
 - **Display Order:** drag & drop भी चलता है।
 - **Schedule:** समय पर अपने-आप छपने के लिए एक cron चाहिए – `docs/publish-scheduled.workflow.yml` और Vercel में `CRON_SECRET` (देखें docs)।
+
+## Update: Breaking, Lead aur Video
+- Article form mein ab **Lead, Breaking, YouTube URL** nahi hain.
+- **Breaking:** khabar Publish karo → menu → **Breaking News** → list se khabar chuno → **+ Add to Breaking**.
+- **Lead (home slider):** menu → **Display Order** → khabar chuno → **+ Add** → **Save order**.
+- **Video:** Body mein `/` dabao → **YouTube Video**.
+

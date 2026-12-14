@@ -306,8 +306,8 @@ export const Articles: CollectionConfig = {
       type: 'row',
       admin: { position: 'sidebar' },
       fields: [
-        { name: 'featured', type: 'checkbox', label: 'Lead', defaultValue: false },
-        { name: 'breaking', type: 'checkbox', label: 'Breaking', defaultValue: false },
+        { name: 'featured', type: 'checkbox', label: 'Lead', defaultValue: false, admin: { hidden: true } }, // set from Display Order
+        { name: 'breaking', type: 'checkbox', label: 'Breaking', defaultValue: false, admin: { hidden: true } }, // set from the Breaking News screen
         { name: 'trending', type: 'checkbox', label: 'Trending', defaultValue: false, admin: { hidden: true } },
       ],
     },
@@ -319,7 +319,7 @@ export const Articles: CollectionConfig = {
       label: 'Lead position (1 = first slide)',
       admin: { hidden: true, position: 'sidebar', condition: (_, s) => !!s?.featured, description: 'Order of Lead stories in the home slider.' },
     },
-    { name: 'videoUrl', type: 'text', label: 'YouTube URL', admin: { position: 'sidebar' } },
+    { name: 'videoUrl', type: 'text', label: 'YouTube URL', admin: { hidden: true, position: 'sidebar' } }, // videos go inside the body
     { name: 'publishedAt', type: 'date', index: true, admin: { hidden: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' }, description: 'Set automatically on first publish. Not changed later.' } },
     { name: 'modifiedAt', type: 'date', admin: { hidden: true, position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'Public "updated" time. Only changes when you tick the box below.' } },
     { name: 'markUpdated', type: 'checkbox', defaultValue: false, label: 'Significant update (changes the public updated time)', admin: { hidden: true, position: 'sidebar' } },

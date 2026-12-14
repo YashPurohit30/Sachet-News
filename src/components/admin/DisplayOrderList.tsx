@@ -1,5 +1,6 @@
 'use client'
-import React, { useState } from 'react'
+import { useStepNav } from '@payloadcms/ui'
+import React, { useEffect, useRef, useState } from 'react'
 
 export type Item = { id: number | string; title: string; category: string }
 
@@ -10,6 +11,10 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
   const [drag, setDrag] = useState<number | null>(null)
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [msg, setMsg] = useState('')
+  const [note, setNote] = useState('')
+  const select = useRef<HTMLSelectElement>(null)
+  const { setStepNav } = useStepNav()
+  useEffect(() => setStepNav([{ label: 'Display Order' }]), [setStepNav])
   const dirty = (next: Item[]) => { setTop(next); setState('idle') }
 
   const move = (i: number, d: -1 | 1) => {
@@ -33,10 +38,17 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
   }
   const add = () => {
     const item = pool.find((p) => String(p.id) === pick)
-    if (!item || top.length >= max) return
+    if (top.length >= max) return setNote(`Max ${max} stories. Remove one first.`)
+    if (!item) {
+      setNote('First choose a story from the box, then tap Add.')
+      select.current?.focus()
+      try { select.current?.showPicker() } catch {}
+      return
+    }
     setPool(pool.filter((p) => p !== item))
     dirty([...top, item])
     setPick('')
+    setNote('Added at the bottom. Tap Save order.')
   }
   const save = async () => {
     setState('saving')
@@ -73,13 +85,14 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
       </ol>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 20 }}>
-        <select value={pick} onChange={(e) => setPick(e.target.value)} style={{ flex: '1 1 320px', minHeight: 40, padding: '0 8px', background: 'var(--theme-input-bg)', color: 'var(--theme-text)', border: '1px solid var(--theme-elevation-200)', borderRadius: 8 }} disabled={top.length >= max}>
+        <select ref={select} value={pick} onChange={(e) => { setPick(e.target.value); setNote('') }} style={{ flex: '1 1 320px', minHeight: 40, padding: '0 8px', background: 'var(--theme-input-bg)', color: 'var(--theme-text)', border: '1px solid var(--theme-elevation-200)', borderRadius: 8 }} disabled={top.length >= max}>
           <option value="">{top.length >= max ? `Max ${max} ho gaye` : 'Nayi ख़बर jodo (recent published)…'}</option>
           {pool.map((p) => (
             <option key={p.id} value={String(p.id)}>{p.title}</option>
           ))}
         </select>
-        <button type="button" style={{ ...btn, padding: '0 14px' }} onClick={add} disabled={!pick || top.length >= max}>+ Add</button>
+        <button type="button" style={{ ...btn, padding: '0 14px' }} onClick={add}>+ Add</button>
+        {note && <span role="status" style={{ flexBasis: '100%', fontWeight: 600 }}>{note}</span>}
       </div>
 
       <button type="button" onClick={save} disabled={state === 'saving'} style={{ ...btn, padding: '0 22px', minHeight: 44, background: 'var(--sn-navy, #0b2559)', color: '#fff', border: 0, fontWeight: 700 }}>
