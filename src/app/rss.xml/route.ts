@@ -16,7 +16,7 @@ export async function GET() {
       if (!c) return ''
       const u = articleUrl(c.slug, a.slug)
       const img = mediaUrl(a.heroImage as Media | null)
-      return `<item><title>${x(a.title)}</title><link>${x(u)}</link><guid isPermaLink="true">${x(u)}</guid><pubDate>${new Date(a.publishedAt ?? a.createdAt).toUTCString()}</pubDate><category>${x(c.name)}</category><description>${x(a.summary)}</description>${img ? `<media:content url="${x(img)}" medium="image"/>` : ''}</item>`
+      return `<item><title>${x(a.title)}</title><link>${x(u)}</link><guid isPermaLink="true">${x(u)}</guid><pubDate>${new Date(a.publishedAt ?? a.createdAt).toUTCString()}</pubDate><category>${x(c.name)}</category><description>${x(a.summary ?? a.title)}</description>${img ? `<media:content url="${x(img)}" medium="image"/>` : ''}</item>`
     })
     .join('')
   const built = new Date(docs[0]?.modifiedAt ?? docs[0]?.publishedAt ?? Date.now()).toUTCString()

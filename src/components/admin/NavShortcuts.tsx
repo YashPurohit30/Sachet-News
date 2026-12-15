@@ -16,7 +16,7 @@ export default function NavShortcuts({ user }: { user?: { role?: string } | null
   ]
   return (
     <div className="sn-shortcuts">
-      <CloseMenuOnTap />
+      <CloseMenuOnTap role={role} />
       <Link href="/admin" className="nav__link">
         <span className="nav__link-label">Home</span>
       </Link>

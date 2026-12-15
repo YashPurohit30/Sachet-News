@@ -39,7 +39,7 @@ export function toCard(art: Article): Card | null {
   const m = typeof art.heroImage === 'object' ? (art.heroImage as Media | null) : null
   const [a, b] = COLORS[art.id % COLORS.length]
   return {
-    id: art.id, title: art.title, summary: art.summary, href: `/${c.slug}/${art.slug}`, cat: c.name, catSlug: c.slug,
+    id: art.id, title: art.title, summary: art.summary ?? art.title, href: `/${c.slug}/${art.slug}`, cat: c.name, catSlug: c.slug,
     cats: [c.slug, ...(art.additionalCategories ?? []).flatMap((x) => (typeof x === 'object' && x ? [x.slug] : []))], rank: art.featuredRank ?? 99,
     author: au?.name ?? '', live: art.type === 'live' && !art.liveEnded, breaking: !!art.breaking, trending: !!art.trending, featured: !!art.featured,
     video: !!art.videoUrl, at: art.publishedAt ?? art.createdAt, img: m?.sizes?.card?.url || m?.url || null, alt: m?.alt ?? '', a, b,
