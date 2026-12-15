@@ -1,11 +1,15 @@
 import Link from 'next/link'
 import React from 'react'
+import ThemeToggle from './ThemeToggle'
 
-/** Clear "Log out" button at the bottom of the sidebar (all roles). */
+/** Bottom of the sidebar (all roles): light/dark switch and a clear "Log out" button. */
 export default function LogoutLink() {
   return (
-    <Link href="/admin/logout" className="sn-logout" prefetch={false}>
-      Log out
-    </Link>
+    <>
+      <ThemeToggle />
+      <Link href="/admin/logout" className="sn-logout" prefetch={false}>
+        Log out
+      </Link>
+    </>
   )
 }
