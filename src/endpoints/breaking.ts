@@ -22,7 +22,7 @@ export const breakingEndpoint: Endpoint = {
     if (!body?.id || typeof body.breaking !== 'boolean') return Response.json({ error: 'id/breaking missing' }, { status: 400 })
     const blocked = await withUnpublishedChanges(payload, [body.id])
     if (blocked.length) return Response.json({ error: 'This story has unpublished changes. Open it and Publish first.' }, { status: 409 })
-    await payload.update({ collection: 'articles', id: body.id, data: { breaking: body.breaking }, overrideAccess: true, user: req.user })
+    await payload.update({ collection: 'articles', id: body.id, data: { breaking: body.breaking }, overrideAccess: true, user: req.user, context: { skipSeoRequired: true } })
     return Response.json({ ok: true })
   },
 }

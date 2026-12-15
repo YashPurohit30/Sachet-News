@@ -23,7 +23,7 @@ export const articleReviewEndpoint: Endpoint = {
       id: body.id,
       draft: true,
       overrideAccess: true,
-      context: { skipLog: true, skipRevalidate: true },
+      context: { skipLog: true, skipRevalidate: true, skipSeoRequired: true },
       data: { needsApproval: false, reviewStatus: body.action === 'revision' ? 'revision' : 'rejected', reviewNote: note || null, _status: 'draft' },
     })
     await logActivity(req.payload, body.action === 'revision' ? 'sent back for revision' : 'rejected', updated, user, note)

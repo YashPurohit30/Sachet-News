@@ -10,6 +10,10 @@ import { slugify } from '../lib/slugify'
 /** Writers (role "reporter") get a short form: this hides the extra fields from them. */
 const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
 /** Breaking stories use a very short form: Title, URL, Body, Category only (image and summary are filled in automatically). */
+// Meta Title / Description are required when a person publishes in the form. The one-click screens (Approve, Display Order, Breaking, send back)
+// save stories from code and pass context.skipSeoRequired, so old stories or a writer's story (no SEO yet) never block them.
+const seoRequired = ((v: unknown, { req }: { req?: { context?: Record<string, unknown> } } = {}) =>
+  (typeof v === 'string' && v.trim()) || req?.context?.skipSeoRequired ? true : 'Required (SEO).') as never
 const DEFAULT_BREAKING_ALT = 'Sachet News logo (default Breaking image)'
 const notBreaking = ((d: { breaking?: boolean } | undefined) => !d?.breaking) as never
 const fullForm = ((d: { breaking?: boolean } | undefined, _: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter' && !d?.breaking) as never
@@ -314,8 +318,8 @@ export const Articles: CollectionConfig = {
               label: 'SEO *',
               admin: { initCollapsed: false, condition: fullForm }, // open by default: nobody has to keep expanding it
               fields: [
-                { name: 'metaTitle', type: 'text', label: 'Meta Title', required: true, maxLength: 60, admin: { description: 'Required. Up to 60 characters.' } },
-                { name: 'metaDescription', type: 'textarea', label: 'Meta Description', required: true, maxLength: 160, admin: { description: 'Required. Up to 160 characters.' } },
+                { name: 'metaTitle', type: 'text', label: 'Meta Title', required: true, validate: seoRequired, maxLength: 60, admin: { description: 'Required. Up to 60 characters.' } },
+                { name: 'metaDescription', type: 'textarea', label: 'Meta Description', required: true, validate: seoRequired, maxLength: 160, admin: { description: 'Required. Up to 160 characters.' } },
                 { name: 'newsKeywords', type: 'text', hasMany: true, label: 'Meta Keywords', admin: { description: 'Up to 10 short phrases.' } },
                 { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Exclude from search engines (hide from Google, e.g. PR copy)' },
               ],
