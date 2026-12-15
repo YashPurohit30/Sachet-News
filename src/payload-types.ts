@@ -1291,7 +1291,7 @@ export interface SiteSetting {
   siteName: string;
   tagline?: string | null;
   /**
-   * Used automatically for Breaking stories and for stories written by editors and writers (they have no image field).
+   * Every Breaking story gets this image automatically.
    */
   breakingImage?: (number | null) | Media;
   announcement?: {

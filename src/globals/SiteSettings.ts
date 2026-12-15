@@ -11,7 +11,7 @@ export const SiteSettings: GlobalConfig = {
   fields: [
     { name: 'siteName', type: 'text', defaultValue: 'Sachet News', required: true },
     { name: 'tagline', type: 'text', defaultValue: 'सच के साथ, हर पल सचेत' },
-    { name: 'breakingImage', type: 'upload', relationTo: 'media', label: 'Default image for stories', admin: { description: 'Used automatically for Breaking stories and for stories written by editors and writers (they have no image field).' } },
+    { name: 'breakingImage', type: 'upload', relationTo: 'media', label: 'Default image for Breaking stories', admin: { description: 'Every Breaking story gets this image automatically.' } },
     {
       name: 'announcement',
       type: 'group',
