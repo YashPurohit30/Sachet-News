@@ -7,6 +7,11 @@ import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { YouTubeBlock } from '../blocks/youtube'
 import { slugify } from '../lib/slugify'
 
+/** Writers (role "reporter") get a short form: this hides the extra fields from them. */
+const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
+/** Autosave requests carry ?autosave=true: they must not fill the activity log or refresh the website cache. */
+const isAutosave = (req: { query?: Record<string, unknown> }) => String(req.query?.autosave) === 'true'
+
 /**
  * One collection, two post types:
  *  - article: normal story
@@ -19,9 +24,13 @@ export const Articles: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Content Creation',
+    // "Preview" button: shows the saved draft exactly as readers will see it (staff only, not indexed).
+    preview: (doc, { req }) => (doc?.id ? `${new URL(req.url ?? 'http://localhost').origin}/preview/${doc.id}` : null),
     components: { edit: { PublishButton: '@/components/admin/PublishControls' } },
     defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt'],
     listSearchableFields: ['title', 'slug', 'summary'],
+    // Opening "Create" makes an empty draft at once (autosave). Hide those until a title is typed.
+    baseListFilter: () => ({ title: { exists: true } }),
   },
   trash: true, // delete = move to Trash (restorable from the list's Trash tab); editors/admins only
   access: {
@@ -41,7 +50,7 @@ export const Articles: CollectionConfig = {
     }) as Access,
     delete: isEditorOrAdmin,
   },
-  versions: { drafts: { schedulePublish: true }, maxPerDoc: 25 }, // manual "Save draft" – no autosave, so no blank drafts pile up
+  versions: { drafts: { autosave: { interval: 3000, showSaveDraftButton: true }, schedulePublish: true }, maxPerDoc: 25 }, // drafts save themselves every few seconds
   hooks: {
     beforeChange: [
       ({ data, originalDoc, req, operation }) => {
@@ -68,9 +77,25 @@ export const Articles: CollectionConfig = {
       },
     ],
     afterChange: [
+      // Opening "Create" leaves an empty draft behind if nothing is typed: remove this person's old empty drafts (older than 10 min).
+      async ({ doc, req, operation }) => {
+        if (operation !== 'create' || !req.user || req.context?.skipLog) return
+        try {
+          await req.payload.delete({
+            collection: 'articles',
+            where: { and: [{ createdBy: { equals: req.user.id } }, { title: { exists: false } }, { id: { not_equals: doc.id } }, { createdAt: { less_than: new Date(Date.now() - 10 * 60_000).toISOString() } }] },
+            overrideAccess: true,
+            context: { skipLog: true, skipRevalidate: true },
+          })
+        } catch (e) {
+          req.payload.logger.error(`empty-draft cleanup failed: ${String(e)}`)
+        }
+      },
       // Activity log: who did what.
       async ({ doc, previousDoc, req, operation }) => {
         if (req.context?.skipRevalidate || req.context?.skipLog) return
+        if (operation === 'update' && isAutosave(req)) return
+        if (!doc.title) return // empty draft made by opening the Create page
         const wasPublished = previousDoc?._status === 'published'
         let action = 'edited'
         const trashed = (d: { deletedAt?: string | null } | undefined) => !!d?.deletedAt
@@ -83,7 +108,7 @@ export const Articles: CollectionConfig = {
       },
       // Instant cache refresh of the story, its categories, home, latest, sitemaps and RSS (published or unpublished).
       async ({ doc, previousDoc, req }) => {
-        if (req.context?.skipRevalidate) return // bulk reorder refreshes once at the end
+        if (req.context?.skipRevalidate || isAutosave(req)) return // bulk reorder refreshes once at the end; autosave is only a draft
         if (doc._status === 'published' || previousDoc?._status === 'published') await refreshArticlePaths(req.payload, [doc, previousDoc].filter(Boolean))
       },
       // Permalink changed on a live story (slug or primary category) -> automatic 301 from the old URL,
@@ -195,7 +220,7 @@ export const Articles: CollectionConfig = {
               fields: [
                 { name: 'claim', type: 'textarea', label: 'Claim checked' },
                 { name: 'claimant', type: 'text', label: 'Who made the claim' },
-                { name: 'rating', type: 'select', label: 'Verdict', options: [{ label: 'सही (True)', value: 'true' }, { label: 'ग़लत (False)', value: 'false' }, { label: 'भ्रामक (Misleading)', value: 'misleading' }, { label: 'आंशिक रूप से सही (Partly true)', value: 'partly' }, { label: 'सबूत नहीं (Unproven)', value: 'unproven' }] },
+                { name: 'rating', type: 'select', label: 'Verdict', options: [{ label: 'True', value: 'true' }, { label: 'False', value: 'false' }, { label: 'Misleading', value: 'misleading' }, { label: 'Partly true', value: 'partly' }, { label: 'Unproven', value: 'unproven' }] },
               ],
             },
     { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary Category', admin: { description: 'Decides the URL and breadcrumb.' } },
@@ -206,10 +231,10 @@ export const Articles: CollectionConfig = {
       hasMany: true,
       index: true,
       label: 'Secondary Category',
-      admin: { description: 'Story also appears on these category pages (URL stays the primary one).' },
+      admin: { condition: notWriter, description: 'Story also appears on these category pages (URL stays the primary one).' },
       filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
     },
-            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { description: 'Pick tags (create new ones under Tags).' } },
+            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { condition: notWriter, description: 'Pick tags (create new ones under Tags).' } },
     {
       name: 'author',
       type: 'relationship',
@@ -217,7 +242,7 @@ export const Articles: CollectionConfig = {
       required: true,
       index: true,
       label: 'Author',
-      // Preselected = the desk byline ("न्यूज़ डेस्क") so editors only change it when a named reporter wrote the story.
+      // Preselected = the desk byline ("News Desk") so editors only change it when a named reporter wrote the story.
       defaultValue: async ({ req }: { req: { user?: { authorProfile?: unknown } | null; payload: { find: (a: unknown) => Promise<{ docs: { id: number | string }[] }> } } }) => {
         const mine = req.user?.authorProfile
         if (mine) return typeof mine === 'object' ? (mine as { id: number | string }).id : (mine as number | string)
@@ -229,14 +254,22 @@ export const Articles: CollectionConfig = {
         const { docs } = await req.payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0, sort: 'createdAt' })
         return docs[0]?.id
       },
-      admin: { description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
+      admin: { condition: notWriter, description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
     },
-            { name: 'metaTitle', type: 'text', label: 'Meta Title', maxLength: 60, admin: { description: '≤ 60 chars. Empty = headline.' } },
-            { name: 'metaDescription', type: 'textarea', label: 'Meta Description', maxLength: 160, admin: { description: '≤ 160 chars. Empty = summary.' } },
+            {
+              type: 'collapsible',
+              label: 'SEO (optional)',
+              admin: { initCollapsed: true, condition: notWriter },
+              fields: [
+                { name: 'metaTitle', type: 'text', label: 'Meta Title', maxLength: 60, admin: { description: 'Up to 60 characters. Empty = the headline is used.' } },
+                { name: 'metaDescription', type: 'textarea', label: 'Meta Description', maxLength: 160, admin: { description: 'Up to 160 characters. Empty = the summary is used.' } },
+                { name: 'newsKeywords', type: 'text', hasMany: true, label: 'Meta Keywords', admin: { description: 'Up to 10 short phrases.' } },
+                { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Exclude from search engines (hide from Google, e.g. PR copy)' },
+              ],
+            },
             { name: 'ogImage', admin: { hidden: true }, type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
             { name: 'titleEn', type: 'text', label: 'English title (optional)', admin: { hidden: true, description: 'For English search. Used as alternative headline in structured data; not shown as the main title.' } },
             { name: 'focusKeyphrase', type: 'text', label: 'Focus keyphrase', admin: { hidden: true, description: 'The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.' } },
-            { name: 'newsKeywords', type: 'text', hasMany: true, label: 'Meta Keywords', admin: { description: 'Up to 10 short phrases.' } },
             {
               type: 'collapsible',
               label: 'Social share text (optional)',
@@ -255,10 +288,9 @@ export const Articles: CollectionConfig = {
               admin: { hidden: true, description: 'Leave EMPTY. Only for a story first published elsewhere (syndicated copy) – paste that original full https:// URL.' },
               validate: (v: string | null | undefined) => !v || /^https:\/\/[^\s]+$/.test(v) || 'Must be a full https:// URL',
             },
-            { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Exclude from search engines (hide from Google, e.g. PR copy)' },
 
     // ---- sidebar ----
-    { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar' }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
+    { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar', condition: notWriter }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
     {
       name: 'liveEnded',
       type: 'checkbox',

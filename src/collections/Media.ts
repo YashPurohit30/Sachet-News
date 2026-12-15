@@ -25,7 +25,7 @@ export const Media: CollectionConfig = {
       type: 'text',
       required: true,
       label: 'Credit / source',
-      admin: { description: 'e.g. फ़ोटो: सचेत न्यूज़, PIB, Unsplash/<name>. Never copy images from Google.' },
+      admin: { description: 'e.g. Photo: Sachet News, PIB, Unsplash/<name>. Never copy images from Google.' },
     },
     // The cloud-storage plugin adds this column only when Cloudinary is on. Declaring it always keeps the
     // database schema (and migrations) identical with and without Cloudinary. The plugin replaces this field.

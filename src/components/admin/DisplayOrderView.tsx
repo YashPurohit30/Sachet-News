@@ -26,16 +26,16 @@ export default async function DisplayOrderView({ initPageResult, params, searchP
   return (
     <DefaultTemplate i18n={req.i18n} locale={locale} params={params} payload={req.payload} permissions={permissions} searchParams={searchParams} user={req.user || undefined} visibleEntities={visibleEntities}>
       <Gutter>
-        <h1>Display Order (टॉप ख़बरें)</h1>
+        <h1>Display Order</h1>
         {allowed ? (
           <>
             <p style={{ maxWidth: 640 }}>
-              Yeh home page ke slider ki top ख़बरें hain, upar se neeche ke order mein (1 = pehli). pakad kar (drag & drop) ya ↑ ↓ se order badlo, ✕ se hatao, neeche se nayi ख़बर jodo (max {MAX_TOP}). Phir <b>Save order</b> dabao – site par turant badal jaata hai.
+              These are the top stories of the home page slider, first to last (1 = first slide). Drag and drop, or use the ↑ ↓ buttons, to change the order. ✕ removes a story. Add more from the list below (max {MAX_TOP}). Then tap <b>Save order</b>: the website changes at once.
             </p>
             <DisplayOrderList initialTop={top} candidates={more} max={MAX_TOP} />
           </>
         ) : (
-          <p>Sirf Admin aur Editor yeh screen use kar sakte hain.</p>
+          <p>Only Admin and Editor can use this screen.</p>
         )}
       </Gutter>
     </DefaultTemplate>

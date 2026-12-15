@@ -12,7 +12,7 @@ export const WebStories: CollectionConfig = {
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   versions: { drafts: true, maxPerDoc: 10 },
   fields: [
-    { name: 'title', type: 'text', required: true, label: 'शीर्षक' },
+    { name: 'title', type: 'text', required: true, label: 'Title' },
     slugField(),
     { name: 'cover', type: 'upload', relationTo: 'media', required: true, label: 'Cover image (vertical 9:16 works best)' },
     {

@@ -17,11 +17,11 @@ export default async function UnusedMediaView({ initPageResult, params, searchPa
         <h1>Unused Images</h1>
         {allowed ? (
           <>
-            <p style={{ maxWidth: 640 }}>Yeh images kisi khabar, banner ya author mein use nahi ho rahi. Zaroorat na ho to delete karo (wapas nahi aayengi).</p>
+            <p style={{ maxWidth: 640 }}>These images are not used in any story, banner or author. Delete them if you do not need them (this cannot be undone).</p>
             <UnusedMediaList initial={items} />
           </>
         ) : (
-          <p>Sirf Admin aur Editor.</p>
+          <p>Only Admin and Editor can use this screen.</p>
         )}
       </Gutter>
     </DefaultTemplate>

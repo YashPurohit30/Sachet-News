@@ -7,7 +7,7 @@ export const mediaUnusedEndpoint: Endpoint = {
   method: 'get',
   handler: async (req) => {
     const role = (req.user as { role?: string } | null)?.role
-    if (role !== 'admin' && role !== 'editor') return Response.json({ error: 'Sirf Admin/Editor.' }, { status: 403 })
+    if (role !== 'admin' && role !== 'editor') return Response.json({ error: 'Only Admin or Editor.' }, { status: 403 })
     return Response.json({ docs: await findUnusedMedia(req.payload) })
   },
 }

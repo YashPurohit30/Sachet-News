@@ -11,7 +11,7 @@ export const Categories: CollectionConfig = {
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   fields: [
-    { name: 'name', type: 'text', required: true, label: 'नाम (Hindi)' },
+    { name: 'name', type: 'text', required: true, label: 'Name', admin: { description: 'Shown on the website. Write it in Hindi.' } },
     slugField(),
     { name: 'order', type: 'number', defaultValue: 100, admin: { position: 'sidebar', description: 'Menu order (small = first)' } },
     {
@@ -20,9 +20,9 @@ export const Categories: CollectionConfig = {
       defaultValue: 'other',
       admin: { position: 'sidebar' },
       options: [
-        { label: 'राज्य (State)', value: 'state' },
-        { label: 'देश-दुनिया', value: 'national' },
-        { label: 'अन्य', value: 'other' },
+        { label: 'State', value: 'state' },
+        { label: 'National & World', value: 'national' },
+        { label: 'Other', value: 'other' },
       ],
     },
     {

@@ -7,14 +7,16 @@ import { slugify } from '../../lib/slugify'
 export default function SlugField({ path }: { path: string }) {
   const { value, setValue, showError, errorMessage } = useField<string>({ path: path || 'slug' })
   const title = useFormFields(([f]) => f.title?.value as string | undefined)
-  const { id } = useDocumentInfo()
-  const manual = useRef(false)
+  const { id, hasPublishedDoc } = useDocumentInfo()
+  // Follow the title only while the URL is empty or still equals the URL made from the title (never after the user edits it).
+  const follow = useRef<boolean | null>(null)
   const [taken, setTaken] = useState(false)
 
   useEffect(() => {
-    if (id || manual.current) return // never change the URL of a saved story by itself
-    setValue(slugify(title ?? ''))
-  }, [title, id, setValue])
+    if (follow.current === null) follow.current = !value || value === slugify(title ?? '')
+    if (hasPublishedDoc || !follow.current || !title) return // a live story's URL never changes by itself
+    setValue(slugify(title))
+  }, [title, hasPublishedDoc, setValue]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!value) return setTaken(false)
@@ -35,7 +37,7 @@ export default function SlugField({ path }: { path: string }) {
         value={value ?? ''}
         showError={showError}
         onChange={(e: unknown) => {
-          manual.current = true
+          follow.current = false
           setValue((e as React.ChangeEvent<HTMLInputElement>).target.value)
         }}
       />
