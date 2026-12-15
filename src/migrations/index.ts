@@ -8,6 +8,7 @@ import * as migration_20261209_062722_writer_role_back from './20261209_062722_w
 import * as migration_20261209_090756_tags_push_default_author from './20261209_090756_tags_push_default_author';
 import * as migration_20261209_094531_review_trash_activity_team from './20261209_094531_review_trash_activity_team';
 import * as migration_20261209_100203_banners_publive from './20261209_100203_banners_publive';
+import * as migration_20261215_091454_autosave_versions from './20261215_091454_autosave_versions';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261209_100203_banners_publive.up,
     down: migration_20261209_100203_banners_publive.down,
-    name: '20261209_100203_banners_publive'
+    name: '20261209_100203_banners_publive',
+  },
+  {
+    up: migration_20261215_091454_autosave_versions.up,
+    down: migration_20261215_091454_autosave_versions.down,
+    name: '20261215_091454_autosave_versions'
   },
 ];
