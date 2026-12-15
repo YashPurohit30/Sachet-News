@@ -5,7 +5,8 @@ export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'User', plural: 'Users' },
   admin: { useAsTitle: 'email', group: 'Team', hidden: adminOnlyNav, defaultColumns: ['name', 'email', 'role', 'designation', 'active'] },
-  auth: true,
+  // Relaxed on request: 20 wrong passwords before a lock, and the lock lasts only 2 minutes (default was 5 attempts / 10 minutes).
+  auth: { maxLoginAttempts: 20, lockTime: 2 * 60 * 1000 },
   hooks: {
     // Inactive team members cannot log in.
     beforeLogin: [
