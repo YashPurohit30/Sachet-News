@@ -56,6 +56,8 @@ export const Articles: CollectionConfig = {
       ({ data, originalDoc, req, operation }) => {
         const role = (req.user as { role?: string } | null)?.role
         if (operation === 'create' && req.user && !data.createdBy) data.createdBy = req.user.id
+        // "New story" on the Breaking News screen sets a short-lived cookie: that story starts as Breaking (editor/admin only).
+        if (operation === 'create' && role !== 'reporter' && /(?:^|;\s*)sn-new-breaking=1/.test(req.headers?.get('cookie') ?? '')) data.breaking = true
         // Reporters may only save drafts; their "Publish" = "Send for approval" (Publive-style Pending Approval).
         if (role === 'reporter' && data._status === 'published') {
           data._status = 'draft'
