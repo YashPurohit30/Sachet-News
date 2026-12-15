@@ -7,14 +7,11 @@ import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { YouTubeBlock } from '../blocks/youtube'
 import { slugify } from '../lib/slugify'
 
-/** Editors, writers and every Breaking story use the short form: Title, URL, Body, Category.
- *  Summary and image are filled in automatically. Only the admin sees the full form. */
-type Cu = { user?: { role?: string } | null }
-const isShort = (d: { breaking?: boolean } | undefined, user?: { role?: string } | null) => !!d?.breaking || user?.role !== 'admin'
-/** Shown only in the full form (admin, normal story): Summary, Image, Secondary Category, Tags, Author, SEO. */
-const notShort = ((d: { breaking?: boolean } | undefined, _: unknown, { user }: Cu = {}) => !isShort(d, user)) as never
-/** Article / Live picker: admin and editor, never on Breaking stories. */
-const typePicker = ((d: { breaking?: boolean } | undefined, _: unknown, { user }: Cu = {}) => (user?.role === 'admin' || user?.role === 'editor') && !d?.breaking) as never
+/** Writers (role "reporter") get a short form: this hides the extra fields from them. */
+const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
+/** Breaking stories use a very short form: Title, URL, Body, Category only (image and summary are filled in automatically). */
+const notBreaking = ((d: { breaking?: boolean } | undefined) => !d?.breaking) as never
+const fullForm = ((d: { breaking?: boolean } | undefined, _: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter' && !d?.breaking) as never
 /** Autosave requests carry ?autosave=true: they must not fill the activity log or refresh the website cache. */
 const isAutosave = (req: { query?: Record<string, unknown> }) => String(req.query?.autosave) === 'true'
 
@@ -60,21 +57,16 @@ export const Articles: CollectionConfig = {
   hooks: {
     beforeValidate: [
       // Breaking stories: only "New story" on the Breaking News screen (link ...create?breaking=1, editor/admin only) makes one.
-      // Short-form stories (Breaking, and everything an editor or writer writes) get the default image and a summary made from the title.
+      // The story then gets the default Breaking image and uses its title as the summary. Normal articles are never affected.
       async ({ data, originalDoc, req, operation }) => {
         if (!data) return data
         const role = (req.user as { role?: string } | null)?.role
         const asked = (req as unknown as { searchParams?: URLSearchParams }).searchParams?.get('breaking') === '1' || String((req.query as Record<string, unknown> | undefined)?.breaking) === '1'
         if (operation === 'create' && role !== 'reporter' && asked) data.breaking = true
         const breaking = data.breaking ?? originalDoc?.breaking
-        if (!isShort({ breaking }, { role })) return data
+        if (!breaking) return data
         const title = data.title ?? originalDoc?.title
-        if (title) {
-          // keep a summary the admin wrote by hand; refresh only an empty or title-made one
-          const current = data.summary ?? originalDoc?.summary
-          const madeFromTitle = !current || current === String(originalDoc?.title ?? '').slice(0, 300)
-          if (breaking || madeFromTitle) data.summary = String(title).slice(0, 300)
-        }
+        if (title) data.summary = String(title).slice(0, 300)
         if (!data.heroImage && !originalDoc?.heroImage) {
           const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
           const img = settings.breakingImage
@@ -183,7 +175,7 @@ export const Articles: CollectionConfig = {
                 ],
               },
             } as TextField,
-            { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'Summary', admin: { condition: notShort } },
+            { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'Summary', admin: { condition: notBreaking } },
             {
               name: 'heroImage',
               type: 'upload',
@@ -196,7 +188,7 @@ export const Articles: CollectionConfig = {
                 return true
               },
               label: 'Image (required to publish)',
-              admin: { condition: notShort, description: 'Min 1200px wide, original or licensed, with alt + credit.' },
+              admin: { condition: notBreaking, description: 'Min 1200px wide, original or licensed, with alt + credit.' },
             },
             {
               name: 'body',
@@ -262,10 +254,10 @@ export const Articles: CollectionConfig = {
       hasMany: true,
       index: true,
       label: 'Secondary Category',
-      admin: { condition: notShort, description: 'Story also appears on these category pages (URL stays the primary one).' },
+      admin: { condition: fullForm, description: 'Story also appears on these category pages (URL stays the primary one).' },
       filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
     },
-            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { condition: notShort, description: 'Pick tags (create new ones under Tags).' } },
+            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { condition: fullForm, description: 'Pick tags (create new ones under Tags).' } },
     {
       name: 'author',
       type: 'relationship',
@@ -285,12 +277,12 @@ export const Articles: CollectionConfig = {
         const { docs } = await req.payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0, sort: 'createdAt' })
         return docs[0]?.id
       },
-      admin: { condition: notShort, description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
+      admin: { condition: fullForm, description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
     },
             {
               type: 'collapsible',
               label: 'SEO (optional)',
-              admin: { initCollapsed: true, condition: notShort },
+              admin: { initCollapsed: true, condition: fullForm },
               fields: [
                 { name: 'metaTitle', type: 'text', label: 'Meta Title', maxLength: 60, admin: { description: 'Up to 60 characters. Empty = the headline is used.' } },
                 { name: 'metaDescription', type: 'textarea', label: 'Meta Description', maxLength: 160, admin: { description: 'Up to 160 characters. Empty = the summary is used.' } },
@@ -321,7 +313,7 @@ export const Articles: CollectionConfig = {
             },
 
     // ---- sidebar ----
-    { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar', condition: typePicker }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
+    { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar', condition: fullForm }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
     {
       name: 'liveEnded',
       type: 'checkbox',
@@ -329,7 +321,7 @@ export const Articles: CollectionConfig = {
       label: 'Live coverage finished (Mark as complete)',
       admin: { position: 'sidebar', condition: (_, s) => s?.type === 'live', description: 'Removes the LIVE badge; Google gets the end time (coverageEndTime).' },
     },
-    { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', condition: notShort, components: { Field: '@/components/admin/SeoChecklist' } } },
+    { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', condition: notBreaking, components: { Field: '@/components/admin/SeoChecklist' } } },
     { name: 'breakingCrumb', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/BreakingCrumb' } } },
     { name: 'createdBy', type: 'relationship', relationTo: 'users', index: true, admin: { hidden: true } },
     {
