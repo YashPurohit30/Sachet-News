@@ -1,12 +1,28 @@
-import type { CollectionConfig } from 'payload'
-import { editorNav, isAdmin, isEditorOrAdmin, isStaff } from '../access'
+import type { CollectionConfig, TextareaField } from 'payload'
+import { editorNav, isEditorOrAdmin, isStaff } from '../access'
+
+const MAX_WORDS = 100
+const words = (s?: string | null) => (s ?? '').trim().split(/\s+/).filter(Boolean).length
+const maxWords: NonNullable<TextareaField['validate']> = (value) => (words(value) > MAX_WORDS ? `Maximum ${MAX_WORDS} words (now ${words(value)}).` : true)
 
 // Managed list of tags. Tags are internal keywords (article metadata) – there are NO public tag pages,
 // so they cannot create thin pages for Google (docs/14, CLAUDE.md §14).
 export const Tags: CollectionConfig = {
   slug: 'tags',
   labels: { singular: 'Tag', plural: 'Tags' },
-  admin: { useAsTitle: 'name', group: 'Content Creation', defaultColumns: ['name', 'createdAt'], hidden: editorNav, description: 'Create tags here, then pick them on each story (Tags field). Tags are keywords only – they have no public page.' },
-  access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
-  fields: [{ name: 'name', type: 'text', required: true, unique: true, index: true, label: 'Tag name (e.g. Gold Price Today)' }],
+  admin: {
+    useAsTitle: 'name',
+    group: 'Content Creation',
+    defaultColumns: ['name', 'description', 'createdAt', 'updatedAt'],
+    hidden: editorNav,
+    hideAPIURL: true, // no API tab / API URL
+    description: 'Create tags here, then pick them on each story (Tags field). Tags are keywords only – they have no public page.',
+  },
+  access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin, readVersions: isEditorOrAdmin },
+  versions: { maxPerDoc: 50 }, // History tab: every change to a tag with its date and who/what changed
+  fields: [
+    { name: 'name', type: 'text', required: true, unique: true, index: true, label: 'Tag name (e.g. Gold Price Today)' },
+    { name: 'description', type: 'textarea', label: 'Description (optional, max 100 words)', validate: maxWords, admin: { description: 'A short note on what this tag is for. Max 100 words.' } },
+    { name: 'tagCrumb', type: 'ui', admin: { components: { Field: '@/components/admin/TagCrumb' } } },
+  ],
 }

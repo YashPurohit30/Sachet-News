@@ -10,6 +10,7 @@ import * as migration_20261209_094531_review_trash_activity_team from './2026120
 import * as migration_20261209_100203_banners_publive from './20261209_100203_banners_publive';
 import * as migration_20261215_091454_autosave_versions from './20261215_091454_autosave_versions';
 import * as migration_20261215_103503_breaking_image_setting from './20261215_103503_breaking_image_setting';
+import * as migration_20261215_195230_tags_description_history from './20261215_195230_tags_description_history';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261215_103503_breaking_image_setting.up,
     down: migration_20261215_103503_breaking_image_setting.down,
-    name: '20261215_103503_breaking_image_setting'
+    name: '20261215_103503_breaking_image_setting',
+  },
+  {
+    up: migration_20261215_195230_tags_description_history.up,
+    down: migration_20261215_195230_tags_description_history.down,
+    name: '20261215_195230_tags_description_history'
   },
 ];

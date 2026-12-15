@@ -208,13 +208,13 @@ export interface Article {
    */
   author?: (number | null) | Author;
   /**
-   * Up to 60 characters. Empty = the headline is used.
+   * Required. Up to 60 characters.
    */
-  metaTitle?: string | null;
+  metaTitle: string;
   /**
-   * Up to 160 characters. Empty = the summary is used.
+   * Required. Up to 160 characters.
    */
-  metaDescription?: string | null;
+  metaDescription: string;
   /**
    * Up to 10 short phrases.
    */
@@ -258,9 +258,12 @@ export interface Article {
    * Readers must be able to tell these apart.
    */
   contentLabel: 'staff' | 'agency' | 'opinion' | 'sponsored' | 'ugc';
-  featured?: boolean | null;
   breaking?: boolean | null;
   trending?: boolean | null;
+  /**
+   * Shows this story in the home slider. Set the order in Display Order (sidebar).
+   */
+  featured?: boolean | null;
   /**
    * Order of Lead stories in the home slider.
    */
@@ -372,6 +375,10 @@ export interface Category {
 export interface Tag {
   id: number;
   name: string;
+  /**
+   * A short note on what this tag is for. Max 100 words.
+   */
+  description?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -942,9 +949,9 @@ export interface ArticlesSelect<T extends boolean = true> {
   editedBy?: T;
   hideAuthor?: T;
   contentLabel?: T;
-  featured?: T;
   breaking?: T;
   trending?: T;
+  featured?: T;
   featuredRank?: T;
   videoUrl?: T;
   publishedAt?: T;
@@ -1036,6 +1043,7 @@ export interface AuthorsSelect<T extends boolean = true> {
  */
 export interface TagsSelect<T extends boolean = true> {
   name?: T;
+  description?: T;
   updatedAt?: T;
   createdAt?: T;
 }

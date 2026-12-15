@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isEditorOrAdmin, isStaff } from '../access'
+import { isEditorOrAdmin, isStaff } from '../access'
 
 /**
  * Push notifications (OneSignal). Editor/Admin write a title + message (+ optional story), tick "Send now" and Save.
@@ -10,7 +10,7 @@ export const PushNotifications: CollectionConfig = {
   slug: 'push-notifications',
   labels: { singular: 'Push Notification', plural: 'Push Notifications' },
   admin: { useAsTitle: 'title', group: 'Content Creation', defaultColumns: ['title', 'article', 'status', 'sentAt', 'result'], hidden: ({ user }) => user?.role === 'reporter' },
-  access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
+  access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 60, label: 'Title (short)' },
     { name: 'message', type: 'textarea', required: true, maxLength: 140, label: 'Message' },

@@ -27,6 +27,7 @@ import { default as default_9ac3592cac3bf8d021f102a4cee362be } from '@/component
 import { default as default_3e8428eb83c37c6e1fed98b1dd4da6b2 } from '@/components/admin/BreakingCrumb'
 import { default as default_f62d9e2d8ff13d743464f5317b69b661 } from '@/components/admin/ReviewBox'
 import { default as default_ac332a63d00fc5af1152710c19570664 } from '@/components/admin/PublishControls'
+import { default as default_bcc2223ff729ad1eb8079447c3735ea2 } from '@/components/admin/TagCrumb'
 import { default as default_9049d9c4a7bc392c66c909be39a993cb } from '@/components/admin/UserSessionButton'
 import { default as default_d500ae2ad98a0a33d640ae0ac1a3417c } from '@/components/admin/AdminIcon'
 import { default as default_b80a86fce1072afc84cd6a430a965697 } from '@/components/admin/AdminLogo'
@@ -35,6 +36,7 @@ import { default as default_34514e53065f66b9126afa8bad59500f } from '@/component
 import { default as default_6df543cba1838ebc1d54937b2e1ece9a } from '@/components/admin/NavShortcuts'
 import { default as default_9bbc0bc971d4ee1466e6dcea150f5ec8 } from '@/components/admin/PasswordEye'
 import { default as default_cb6fb89bf98f385a6b1ea2c95b38a8a2 } from '@/components/admin/BreakingNewsView'
+import { default as default_7737f88ef77fb5894b6f19966ac3bd69 } from '@/components/admin/PostApprovalView'
 import { default as default_46176c3896708593c69d43e421e60842 } from '@/components/admin/DisplayOrderView'
 import { default as default_b2db689f69a0d5bb1a1116d6272d498c } from '@/components/admin/UnusedMediaView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -70,6 +72,7 @@ export const importMap = {
   "@/components/admin/BreakingCrumb#default": default_3e8428eb83c37c6e1fed98b1dd4da6b2,
   "@/components/admin/ReviewBox#default": default_f62d9e2d8ff13d743464f5317b69b661,
   "@/components/admin/PublishControls#default": default_ac332a63d00fc5af1152710c19570664,
+  "@/components/admin/TagCrumb#default": default_bcc2223ff729ad1eb8079447c3735ea2,
   "@/components/admin/UserSessionButton#default": default_9049d9c4a7bc392c66c909be39a993cb,
   "@/components/admin/AdminIcon#default": default_d500ae2ad98a0a33d640ae0ac1a3417c,
   "@/components/admin/AdminLogo#default": default_b80a86fce1072afc84cd6a430a965697,
@@ -78,6 +81,7 @@ export const importMap = {
   "@/components/admin/NavShortcuts#default": default_6df543cba1838ebc1d54937b2e1ece9a,
   "@/components/admin/PasswordEye#default": default_9bbc0bc971d4ee1466e6dcea150f5ec8,
   "@/components/admin/BreakingNewsView#default": default_cb6fb89bf98f385a6b1ea2c95b38a8a2,
+  "@/components/admin/PostApprovalView#default": default_7737f88ef77fb5894b6f19966ac3bd69,
   "@/components/admin/DisplayOrderView#default": default_46176c3896708593c69d43e421e60842,
   "@/components/admin/UnusedMediaView#default": default_b2db689f69a0d5bb1a1116d6272d498c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

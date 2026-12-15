@@ -11,7 +11,7 @@ export default function NavShortcuts({ user }: { user?: { role?: string } | null
   const newsroom = role === 'admin' || role === 'editor'
   const links = [
     { href: '/admin/breaking-news', label: 'Breaking News' },
-    { href: '/admin/collections/articles?where[needsApproval][equals]=true', label: 'Post for Approval' },
+    { href: '/admin/post-approval', label: 'Post for Approval' },
     { href: '/admin/display-order', label: 'Display Order' },
   ]
   return (

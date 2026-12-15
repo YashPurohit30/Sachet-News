@@ -24,9 +24,10 @@ import { mediaUnusedEndpoint } from './endpoints/mediaUnused'
 import { PushNotifications } from './collections/PushNotifications'
 import { SiteSettings } from './globals/SiteSettings'
 import { cloudinaryAdapter, cloudinaryEnabled } from './storage/cloudinary'
-import { editorNav, isAdmin, isEditorOrAdmin } from './access'
+import { editorNav, isEditorOrAdmin } from './access'
 import { displayOrderEndpoint } from './endpoints/displayOrder'
 import { breakingEndpoint } from './endpoints/breaking'
+import { pendingApprovalEndpoint } from './endpoints/pendingApproval'
 import { logoutUserEndpoint } from './endpoints/logoutUser'
 
 const filename = fileURLToPath(import.meta.url)
@@ -52,6 +53,7 @@ export default buildConfig({
       providers: ['@/components/admin/PasswordEye'],
       views: {
         breakingNews: { Component: '@/components/admin/BreakingNewsView', path: '/breaking-news' },
+        postApproval: { Component: '@/components/admin/PostApprovalView', path: '/post-approval' },
         displayOrder: { Component: '@/components/admin/DisplayOrderView', path: '/display-order' },
         unusedMedia: { Component: '@/components/admin/UnusedMediaView', path: '/unused-media' },
       },
@@ -63,7 +65,7 @@ export default buildConfig({
     },
   },
   collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, Subscribers, Users, ActivityLog],
-  endpoints: [breakingEndpoint, displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
+  endpoints: [breakingEndpoint, pendingApprovalEndpoint, displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
   // Scheduled publishing: a cron (GitHub Actions / Vercel cron) calls /api/payload-jobs/run with the CRON_SECRET.
   jobs: {
     access: {
@@ -94,7 +96,7 @@ export default buildConfig({
     redirectsPlugin({
       collections: ['articles', 'pages'],
       redirectTypes: ['301', '302'],
-      overrides: { admin: { group: false, hidden: editorNav }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin } },
+      overrides: { admin: { group: false, hidden: editorNav }, access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin } },
     }),
     // Photos go to Cloudinary when CLOUDINARY_* env vars are set; otherwise local disk (development).
     cloudStoragePlugin({
