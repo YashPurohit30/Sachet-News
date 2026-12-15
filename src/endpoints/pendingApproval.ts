@@ -28,16 +28,16 @@ export const pendingApprovalEndpoint: Endpoint = {
         if (!art.needsApproval) continue // only stories that are really waiting
         if (action === 'delete') {
           // Articles use Trash: delete = move to Trash (restorable); the save hook writes the activity-log line.
-          await payload.update({ collection: 'articles', id, overrideAccess: true, user: req.user, data: { deletedAt: new Date().toISOString(), needsApproval: false } })
+          await payload.update({ collection: 'articles', id, overrideAccess: true, user: req.user, data: { deletedAt: new Date().toISOString(), needsApproval: false }, context: { skipSeoRequired: true } })
         } else if (action === 'approve') {
-          await payload.update({ collection: 'articles', id, overrideAccess: true, user: req.user, data: { _status: 'published', needsApproval: false, reviewStatus: 'none', reviewNote: null } })
+          await payload.update({ collection: 'articles', id, overrideAccess: true, user: req.user, context: { skipSeoRequired: true }, data: { _status: 'published', needsApproval: false, reviewStatus: 'none', reviewNote: null } })
         } else {
           await payload.update({
             collection: 'articles',
             id,
             draft: true,
             overrideAccess: true,
-            context: { skipLog: true, skipRevalidate: true },
+            context: { skipLog: true, skipRevalidate: true, skipSeoRequired: true },
             data: { needsApproval: false, reviewStatus: 'revision', reviewNote: note || 'Please check the story and send it again.', _status: 'draft' },
           })
           await logActivity(payload, 'sent back for revision', art, user, note)

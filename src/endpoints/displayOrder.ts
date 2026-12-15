@@ -28,11 +28,11 @@ export const displayOrderEndpoint: Endpoint = {
 
     for (const doc of current.docs) {
       if (ids.some((id) => String(id) === String(doc.id))) continue
-      const u = await payload.update({ collection: 'articles', id: doc.id, data: { featured: false, featuredRank: null }, overrideAccess: true, context: { skipRevalidate: true } })
+      const u = await payload.update({ collection: 'articles', id: doc.id, data: { featured: false, featuredRank: null }, overrideAccess: true, context: { skipRevalidate: true, skipSeoRequired: true } })
       touched.push(u)
     }
     for (const [i, id] of ids.entries()) {
-      const u = await payload.update({ collection: 'articles', id, data: { featured: true, featuredRank: i + 1 }, overrideAccess: true, context: { skipRevalidate: true } })
+      const u = await payload.update({ collection: 'articles', id, data: { featured: true, featuredRank: i + 1 }, overrideAccess: true, context: { skipRevalidate: true, skipSeoRequired: true } })
       touched.push(u)
     }
     await refreshArticlePaths(payload, touched)
