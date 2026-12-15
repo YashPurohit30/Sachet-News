@@ -2,7 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 import type { Payload, Where } from 'payload'
 
-const PENDING = '/admin/collections/articles?where[needsApproval][equals]=true'
+const PENDING = '/admin/post-approval'
 const ACTIONS = [
   { href: PENDING, icon: '⏳', label: 'Pending Approval' },
   { href: '/admin/collections/banners/create', icon: '▬', label: 'Add Banner' },
@@ -24,7 +24,7 @@ export default async function QuickActions({ payload, user }: { payload: Payload
   const role = user?.role
   // admin: everything · editor: no Banners · writer (reporter): just write posts, see pending, view site
   const writerOnly = [PENDING, '/']
-  const actions = ACTIONS.filter((a) => (role === 'admin' ? true : role === 'editor' ? !a.href.includes('/banners/') : writerOnly.includes(a.href)))
+  const actions = ACTIONS.filter((a) => (role === 'admin' || role === 'editor' ? true : writerOnly.includes(a.href)))
   const since = new Date(Date.now() - 30 * DAY).toISOString()
   const cnt = (where: Where) => payload.count({ collection: 'articles', where })
   const [published, drafts, breaking, scheduled, pushSent, pushFailed, activity] = role === 'reporter' ? [] : await Promise.all([
@@ -34,7 +34,7 @@ export default async function QuickActions({ payload, user }: { payload: Payload
     payload.count({ collection: 'payload-jobs', where: { taskSlug: { equals: 'schedulePublish' }, completedAt: { exists: false }, hasError: { not_equals: true } } }),
     payload.count({ collection: 'push-notifications', where: { status: { equals: 'sent' } } }),
     payload.count({ collection: 'push-notifications', where: { status: { equals: 'failed' } } }),
-    role === 'admin' ? payload.find({ collection: 'activity-log', limit: 6, sort: '-createdAt', depth: 0 }) : Promise.resolve(null),
+    role === 'admin' || role === 'editor' ? payload.find({ collection: 'activity-log', limit: 6, sort: '-createdAt', depth: 0 }) : Promise.resolve(null),
   ])
   const [recent, pending, live] = await Promise.all([
     payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, publishedAt: { greater_than_equal: since } }, select: { createdAt: true, publishedAt: true }, limit: 1000, depth: 0 }),
@@ -61,7 +61,6 @@ export default async function QuickActions({ payload, user }: { payload: Payload
     : []
   return (
     <section className="sn-qa" aria-label="Dashboard">
-      <Link href="/admin/collections/articles/create" className="sn-qa__new">+ New Story</Link>
       {counts.length > 0 && (
         <div className="sn-qa__row sn-qa__stats">
           {counts.map((c) => (

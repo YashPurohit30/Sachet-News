@@ -5,9 +5,8 @@ import React, { useEffect, useState } from 'react'
 
 export type Item = { id: number | string; title: string; summary: string; url: string; image: string | null }
 
-export default function BreakingNewsList({ initial, initialTicker }: { initial: Item[]; initialTicker: boolean }) {
+export default function BreakingNewsList({ initial }: { initial: Item[]; initialTicker?: boolean }) {
   const [list, setList] = useState(initial)
-  const [ticker, setTicker] = useState(initialTicker)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { setStepNav } = useStepNav()
@@ -34,14 +33,10 @@ export default function BreakingNewsList({ initial, initialTicker }: { initial: 
   const btn: React.CSSProperties = { minHeight: 36, padding: '0 14px', borderRadius: 8, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-elevation-50)', color: 'var(--theme-text)', cursor: 'pointer' }
   return (
     <div style={{ maxWidth: 760 }}>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '12px 0', fontWeight: 700 }}>
-        <input type="checkbox" checked={ticker} disabled={busy} onChange={(e) => { const v = e.target.checked; post({ ticker: v }, () => setTicker(v)) }} style={{ width: 20, height: 20 }} />
-        Show Breaking bar on the website {ticker ? '(ON)' : '(OFF – hidden)'}
-      </label>
-      <p style={{ opacity: 0.8 }}>The red bar shows the newest 8 breaking stories. Changes apply at once. Tap New story to write a breaking story: when you publish it, it joins the red bar.</p>
+      <p style={{ opacity: 0.8 }}>The red bar shows the newest 8 breaking stories. Changes apply at once. Tap Add new to write a breaking story: when you publish it, it joins the red bar.</p>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' }}>
-        <Link href="/admin/collections/articles/create?breaking=1" style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>New story</Link>
+        <Link href="/admin/collections/articles/create?breaking=1" style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Add new</Link>
       </div>
       {error && <p style={{ color: '#c8102e' }}>{error}</p>}
 

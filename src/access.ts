@@ -2,8 +2,8 @@ import type { Access, FieldAccess } from 'payload'
 
 /**
  * Three roles (client's list, 2026-12-07):
- * - admin    : everything – incl. Banners and Team (users).
- * - editor   : all newsroom work – posts, live blogs, categories, media, display order, publish/approve. No Banners, no Team.
+ * - admin    : everything – incl. Team (users and roles), ads.txt / publisher identity, subscribers, deleting categories, force logout.
+ * - editor   : (2026-12-16) almost admin: posts, categories, media, Banners, display order, publish/approve, delete stories/tags/pages/banners, Activity Log. No Team, no role changes.
  * - reporter : writer / intern – full article writing, but cannot publish ("Send for approval" instead).
  */
 type Role = 'admin' | 'editor' | 'reporter'

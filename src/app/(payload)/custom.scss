@@ -104,6 +104,23 @@ html[data-sn-breaking]:not([data-sn-role='admin']) {
   .doc-header__title, .doc-tabs, .doc-controls__content { display: none; }
 }
 
+// Breaking stories: no three-dots menu (Create New / Duplicate / Delete) for anyone; Remove lives on the Breaking News screen
+html[data-sn-breaking] .doc-controls__popup { display: none; }
+
+// Tags: no big "Untitled" title (the breadcrumb shows Tags / New tag)
+.collection-edit--tags .doc-header__title { display: none; }
+
+// Articles list: heading on its own line, "Create New" and "All Articles / Trash" below it; no Columns / Filters buttons
+.collection-list--articles {
+  .list-header__content, .list-header__title-and-actions { flex-wrap: wrap; }
+  .list-header__title { flex: 0 0 100%; }
+  .list-controls__toggle-columns, .list-controls__toggle-where, .list-controls__columns, .list-controls__where { display: none; }
+}
+
+// No API tab anywhere; no Versions tab on Articles (Tags keep their History tab)
+.doc-tabs a[href$='/api'] { display: none; }
+.collection-edit--articles .doc-tabs a[href$='/versions'] { display: none; }
+
 // Loading bar (see CloseMenuOnTap)
 #sn-nav-bar { position: fixed; top: 0; left: 0; z-index: 99999; height: 4px; width: 0; opacity: 0; background: var(--sn-red); pointer-events: none; }
 #sn-nav-bar.on { opacity: 1; animation: sn-bar 25s cubic-bezier(.1, .7, .3, 1) forwards; }

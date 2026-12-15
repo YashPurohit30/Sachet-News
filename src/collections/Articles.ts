@@ -1,4 +1,4 @@
-import type { Access, CollectionConfig, TextField, Where } from 'payload'
+import { APIError, type Access, type CollectionConfig, type TextField, type Where } from 'payload'
 import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { slugField } from '../fields/slug'
 import { refreshArticlePaths } from '../lib/revalidate'
@@ -10,6 +10,7 @@ import { slugify } from '../lib/slugify'
 /** Writers (role "reporter") get a short form: this hides the extra fields from them. */
 const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
 /** Breaking stories use a very short form: Title, URL, Body, Category only (image and summary are filled in automatically). */
+const DEFAULT_BREAKING_ALT = 'Sachet News logo (default Breaking image)'
 const notBreaking = ((d: { breaking?: boolean } | undefined) => !d?.breaking) as never
 const fullForm = ((d: { breaking?: boolean } | undefined, _: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter' && !d?.breaking) as never
 /** Autosave requests carry ?autosave=true: they must not fill the activity log or refresh the website cache. */
@@ -56,7 +57,7 @@ export const Articles: CollectionConfig = {
   versions: { drafts: { autosave: { interval: 3000, showSaveDraftButton: true }, schedulePublish: true }, maxPerDoc: 25 }, // drafts save themselves every few seconds
   hooks: {
     beforeValidate: [
-      // Breaking stories: only "New story" on the Breaking News screen (link ...create?breaking=1, editor/admin only) makes one.
+      // Breaking stories: only "Add new" on the Breaking News screen (link ...create?breaking=1, editor/admin only) makes one.
       // The story then gets the default Breaking image and uses its title as the summary. Normal articles are never affected.
       async ({ data, originalDoc, req, operation }) => {
         if (!data) return data
@@ -69,13 +70,42 @@ export const Articles: CollectionConfig = {
         if (title) data.summary = String(title).slice(0, 300)
         if (!data.heroImage && !originalDoc?.heroImage) {
           const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
-          const img = settings.breakingImage
+          let img = settings.breakingImage
+          if (!img) {
+            // No default chosen yet: use the Sachet logo image (made once, then saved in Site Settings; change it there any time).
+            const found = await req.payload.find({ collection: 'media', where: { alt: { equals: DEFAULT_BREAKING_ALT } }, limit: 1, depth: 0, overrideAccess: true })
+            let id = found.docs[0]?.id
+            if (!id) {
+              const { ogImage } = await import('@/lib/brand/marks')
+              const buf = Buffer.from(await ogImage().arrayBuffer())
+              const made = await req.payload.create({
+                collection: 'media',
+                data: { alt: DEFAULT_BREAKING_ALT, credit: 'Sachet News' },
+                file: { data: buf, mimetype: 'image/png', name: 'sachet-logo-breaking.png', size: buf.length },
+                overrideAccess: true,
+              })
+              id = made.id
+            }
+            await req.payload.updateGlobal({ slug: 'site-settings', data: { breakingImage: id }, overrideAccess: true })
+            img = id
+          }
           if (img) data.heroImage = typeof img === 'object' ? img.id : img
         }
         return data
       },
     ],
     beforeChange: [
+      // Priority ticked here -> goes to the end of Display Order; unticked -> leaves it.
+      async ({ data, originalDoc, req }) => {
+        if (data.featured === false) data.featuredRank = null
+        else if (data.featured && !data.featuredRank && !originalDoc?.featuredRank) {
+          const last = await req.payload.find({ collection: 'articles', where: { and: [{ featured: { equals: true } }, { id: { not_equals: originalDoc?.id ?? 0 } }] }, sort: '-featuredRank', limit: 1, depth: 0, select: { featuredRank: true }, overrideAccess: true })
+          const next = (last.docs[0]?.featuredRank ?? last.totalDocs) + 1
+          if (next > 20) throw new APIError('Display Order is full (max 20 top stories). Remove one in Display Order first.', 400)
+          data.featuredRank = next
+        }
+        return data
+      },
       ({ data, originalDoc, req, operation }) => {
         const role = (req.user as { role?: string } | null)?.role
         if (operation === 'create' && req.user && !data.createdBy) data.createdBy = req.user.id
@@ -246,7 +276,7 @@ export const Articles: CollectionConfig = {
                 { name: 'rating', type: 'select', label: 'Verdict', options: [{ label: 'True', value: 'true' }, { label: 'False', value: 'false' }, { label: 'Misleading', value: 'misleading' }, { label: 'Partly true', value: 'partly' }, { label: 'Unproven', value: 'unproven' }] },
               ],
             },
-    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary Category', admin: { description: 'Decides the URL and breadcrumb.' } },
+    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary Category', admin: { allowCreate: false, allowEdit: false, description: 'Decides the URL and breadcrumb.' } },
     {
       name: 'additionalCategories',
       type: 'relationship',
@@ -254,10 +284,10 @@ export const Articles: CollectionConfig = {
       hasMany: true,
       index: true,
       label: 'Secondary Category',
-      admin: { condition: fullForm, description: 'Story also appears on these category pages (URL stays the primary one).' },
+      admin: { allowCreate: false, allowEdit: false, condition: fullForm, description: 'Story also appears on these category pages (URL stays the primary one).' },
       filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
     },
-            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { condition: fullForm, description: 'Pick tags (create new ones under Tags).' } },
+            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { allowCreate: false, allowEdit: false, condition: fullForm, description: 'Pick tags (create new ones under Tags).' } },
     {
       name: 'author',
       type: 'relationship',
@@ -277,15 +307,15 @@ export const Articles: CollectionConfig = {
         const { docs } = await req.payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0, sort: 'createdAt' })
         return docs[0]?.id
       },
-      admin: { condition: fullForm, description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
+      admin: { allowCreate: false, allowEdit: false, condition: fullForm, description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
     },
             {
               type: 'collapsible',
-              label: 'SEO (optional)',
-              admin: { initCollapsed: true, condition: fullForm },
+              label: 'SEO *',
+              admin: { initCollapsed: false, condition: fullForm }, // open by default: nobody has to keep expanding it
               fields: [
-                { name: 'metaTitle', type: 'text', label: 'Meta Title', maxLength: 60, admin: { description: 'Up to 60 characters. Empty = the headline is used.' } },
-                { name: 'metaDescription', type: 'textarea', label: 'Meta Description', maxLength: 160, admin: { description: 'Up to 160 characters. Empty = the summary is used.' } },
+                { name: 'metaTitle', type: 'text', label: 'Meta Title', required: true, maxLength: 60, admin: { description: 'Required. Up to 60 characters.' } },
+                { name: 'metaDescription', type: 'textarea', label: 'Meta Description', required: true, maxLength: 160, admin: { description: 'Required. Up to 160 characters.' } },
                 { name: 'newsKeywords', type: 'text', hasMany: true, label: 'Meta Keywords', admin: { description: 'Up to 10 short phrases.' } },
                 { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Exclude from search engines (hide from Google, e.g. PR copy)' },
               ],
@@ -362,10 +392,19 @@ export const Articles: CollectionConfig = {
       type: 'row',
       admin: { position: 'sidebar' },
       fields: [
-        { name: 'featured', type: 'checkbox', label: 'Lead', defaultValue: false, admin: { hidden: true } }, // set from Display Order
         { name: 'breaking', type: 'checkbox', label: 'Breaking', defaultValue: false, admin: { hidden: true } }, // set from the Breaking News screen
         { name: 'trending', type: 'checkbox', label: 'Trending', defaultValue: false, admin: { hidden: true } },
       ],
+    },
+    // Priority = Lead = a top story of the home slider. Same flag as the Display Order screen: tick it here and the story joins the
+    // end of Display Order (then move it up/down there); untick it and it leaves. Editors/admins only, never on Breaking stories.
+    {
+      name: 'featured',
+      type: 'checkbox',
+      label: 'Priority (top story)',
+      defaultValue: false,
+      access: { update: ({ req }) => (req.user as { role?: string } | null)?.role !== 'reporter' },
+      admin: { position: 'sidebar', condition: fullForm, description: 'Shows this story in the home slider. Set the order in Display Order (sidebar).' },
     },
     {
       name: 'featuredRank',
