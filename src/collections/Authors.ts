@@ -13,7 +13,7 @@ export const Authors: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', required: true },
     slugField(),
-    { name: 'role', type: 'text', label: 'Role / beat', admin: { description: 'e.g. राजनीतिक संवाददाता, स्पोर्ट्स डेस्क' } },
+    { name: 'role', type: 'text', label: 'Role / beat', admin: { description: 'e.g. Political reporter, Sports desk' } },
     { name: 'photo', type: 'upload', relationTo: 'media' },
     { name: 'bio', type: 'textarea', required: true, admin: { description: 'Real bio and experience only.' } },
     {
@@ -25,6 +25,6 @@ export const Authors: CollectionConfig = {
         { name: 'url', type: 'text', required: true },
       ],
     },
-    { name: 'isDesk', type: 'checkbox', label: 'This is a desk / team byline (e.g. न्यूज़ डेस्क)', defaultValue: false },
+    { name: 'isDesk', type: 'checkbox', label: 'This is a desk / team byline (e.g. News Desk)', defaultValue: false },
   ],
 }

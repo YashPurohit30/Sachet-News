@@ -28,10 +28,10 @@ export const SiteSettings: GlobalConfig = {
       label: 'Home page sections',
       fields: [
         { name: 'showTicker', type: 'checkbox', defaultValue: true, label: 'Breaking ticker' },
-        { name: 'showRates', type: 'checkbox', defaultValue: false, label: 'आज के भाव (gold/petrol/Sensex)' },
-        { name: 'showHoroscope', type: 'checkbox', defaultValue: false, label: 'आज का राशिफल' },
-        { name: 'showWebStories', type: 'checkbox', defaultValue: false, label: 'वेब स्टोरी' },
-        { name: 'showTrending', type: 'checkbox', defaultValue: false, label: 'ट्रेंडिंग' },
+        { name: 'showRates', type: 'checkbox', defaultValue: false, label: 'Today\'s rates (gold / petrol / Sensex)' },
+        { name: 'showHoroscope', type: 'checkbox', defaultValue: false, label: 'Daily horoscope' },
+        { name: 'showWebStories', type: 'checkbox', defaultValue: false, label: 'Web stories' },
+        { name: 'showTrending', type: 'checkbox', defaultValue: false, label: 'Trending' },
       ],
     },
     {

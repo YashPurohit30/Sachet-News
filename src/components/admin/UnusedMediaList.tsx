@@ -7,12 +7,12 @@ export default function UnusedMediaList({ initial }: { initial: Item[] }) {
   const [items, setItems] = useState(initial)
   const [err, setErr] = useState('')
   const del = async (it: Item) => {
-    if (!window.confirm(`${it.filename} delete karein? Yeh wapas nahi aayegi.`)) return
+    if (!window.confirm(`Delete ${it.filename}? This cannot be undone.`)) return
     const r = await fetch(`/api/media/${it.id}`, { method: 'DELETE', credentials: 'include' })
     if (r.ok) setItems((x) => x.filter((y) => y.id !== it.id))
-    else setErr(`Delete nahi hua (${r.status})`)
+    else setErr(`Could not delete (${r.status})`)
   }
-  if (!items.length) return <p>Koi unused image nahi mili. 👍</p>
+  if (!items.length) return <p>No unused images. 👍</p>
   return (
     <>
       {err && <p style={{ color: '#c8102e' }}>{err}</p>}

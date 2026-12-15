@@ -206,15 +206,20 @@ export interface Article {
   /**
    * Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.
    */
-  author: number | Author;
+  author?: (number | null) | Author;
   /**
-   * ≤ 60 chars. Empty = headline.
+   * Up to 60 characters. Empty = the headline is used.
    */
   metaTitle?: string | null;
   /**
-   * ≤ 160 chars. Empty = summary.
+   * Up to 160 characters. Empty = the summary is used.
    */
   metaDescription?: string | null;
+  /**
+   * Up to 10 short phrases.
+   */
+  newsKeywords?: string[] | null;
+  noindex?: boolean | null;
   ogImage?: (number | null) | Media;
   /**
    * For English search. Used as alternative headline in structured data; not shown as the main title.
@@ -224,10 +229,6 @@ export interface Article {
    * The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.
    */
   focusKeyphrase?: string | null;
-  /**
-   * Up to 10 short phrases.
-   */
-  newsKeywords?: string[] | null;
   ogTitle?: string | null;
   ogDescription?: string | null;
   twitterTitle?: string | null;
@@ -236,8 +237,7 @@ export interface Article {
    * Leave EMPTY. Only for a story first published elsewhere (syndicated copy) – paste that original full https:// URL.
    */
   canonicalUrl?: string | null;
-  noindex?: boolean | null;
-  type: 'article' | 'live';
+  type?: ('article' | 'live') | null;
   /**
    * Removes the LIVE badge; Google gets the end time (coverageEndTime).
    */
@@ -289,7 +289,7 @@ export interface Media {
   alt: string;
   caption?: string | null;
   /**
-   * e.g. फ़ोटो: सचेत न्यूज़, PIB, Unsplash/<name>. Never copy images from Google.
+   * e.g. Photo: Sachet News, PIB, Unsplash/<name>. Never copy images from Google.
    */
   credit: string;
   _objectKey?: string | null;
@@ -337,6 +337,9 @@ export interface Media {
  */
 export interface Category {
   id: number;
+  /**
+   * Shown on the website. Write it in Hindi.
+   */
   name: string;
   /**
    * English, lowercase, hyphens only. Do not change after publishing.
@@ -384,7 +387,7 @@ export interface Author {
    */
   slug: string;
   /**
-   * e.g. राजनीतिक संवाददाता, स्पोर्ट्स डेस्क
+   * e.g. Political reporter, Sports desk
    */
   role?: string | null;
   photo?: (number | null) | Media;
@@ -920,16 +923,16 @@ export interface ArticlesSelect<T extends boolean = true> {
   author?: T;
   metaTitle?: T;
   metaDescription?: T;
+  newsKeywords?: T;
+  noindex?: T;
   ogImage?: T;
   titleEn?: T;
   focusKeyphrase?: T;
-  newsKeywords?: T;
   ogTitle?: T;
   ogDescription?: T;
   twitterTitle?: T;
   twitterDescription?: T;
   canonicalUrl?: T;
-  noindex?: T;
   type?: T;
   liveEnded?: T;
   createdBy?: T;

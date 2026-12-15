@@ -68,7 +68,7 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
   return (
     <div style={{ maxWidth: 760 }}>
       <ol style={{ listStyle: 'none', margin: '16px 0', padding: 0, display: 'grid', gap: 8 }}>
-        {top.length === 0 && <li style={{ opacity: 0.7 }}>Koi top ख़बर nahi. Neeche se jodo.</li>}
+        {top.length === 0 && <li style={{ opacity: 0.7 }}>No top stories yet. Add one below.</li>}
         {top.map((t, i) => (
           <li key={t.id} draggable onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => dropOn(i)} onDragEnd={() => setDrag(null)} style={{ cursor: 'grab', opacity: drag === i ? 0.45 : 1, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10, background: 'var(--theme-elevation-0)' }}>
             <span aria-hidden="true" style={{ opacity: 0.5 }}>⋮⋮</span>
@@ -86,7 +86,7 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 20 }}>
         <select ref={select} value={pick} onChange={(e) => { setPick(e.target.value); setNote('') }} style={{ flex: '1 1 320px', minHeight: 40, padding: '0 8px', background: 'var(--theme-input-bg)', color: 'var(--theme-text)', border: '1px solid var(--theme-elevation-200)', borderRadius: 8 }} disabled={top.length >= max}>
-          <option value="">{top.length >= max ? `Max ${max} ho gaye` : 'Nayi ख़बर jodo (recent published)…'}</option>
+          <option value="">{top.length >= max ? `Maximum ${max} reached` : 'Add a recent published story…'}</option>
           {pool.map((p) => (
             <option key={p.id} value={String(p.id)}>{p.title}</option>
           ))}

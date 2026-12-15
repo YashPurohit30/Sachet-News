@@ -11,7 +11,7 @@ export const breakingEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     const role = (req.user as { role?: string } | null)?.role
-    if (role !== 'admin' && role !== 'editor') return Response.json({ error: 'Sirf Admin/Editor.' }, { status: 403 })
+    if (role !== 'admin' && role !== 'editor') return Response.json({ error: 'Only Admin or Editor.' }, { status: 403 })
     const body = (await req.json?.().catch(() => null)) as { id?: number | string; breaking?: boolean; ticker?: boolean } | null
     const { payload } = req
     if (typeof body?.ticker === 'boolean') {
@@ -21,7 +21,7 @@ export const breakingEndpoint: Endpoint = {
     }
     if (!body?.id || typeof body.breaking !== 'boolean') return Response.json({ error: 'id/breaking missing' }, { status: 400 })
     const blocked = await withUnpublishedChanges(payload, [body.id])
-    if (blocked.length) return Response.json({ error: 'Is khabar mein unpublished changes hain. Pehle khabar kholkar Publish karo.' }, { status: 409 })
+    if (blocked.length) return Response.json({ error: 'This story has unpublished changes. Open it and Publish first.' }, { status: 409 })
     await payload.update({ collection: 'articles', id: body.id, data: { breaking: body.breaking }, overrideAccess: true, user: req.user })
     return Response.json({ ok: true })
   },

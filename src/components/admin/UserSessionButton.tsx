@@ -24,7 +24,7 @@ export default function UserSessionButton() {
   }
   return (
     <div style={{ margin: '12px 0 20px' }}>
-      <p style={{ margin: '0 0 8px', fontSize: 13, opacity: 0.8 }}>Role badalne ke liye upar <b>Role</b> chuno aur Save karo. Phir neeche wala button dabao taaki naya role turant lagu ho.</p>
+      <p style={{ margin: '0 0 8px', fontSize: 13, opacity: 0.8 }}>To change the role: choose the new <b>Role</b> above and Save. Then tap the button below so the new role works at once.</p>
       <button type="button" onClick={run} disabled={state === 'busy'} style={{ minHeight: 40, padding: '0 16px', borderRadius: 8, border: '1px solid var(--theme-elevation-300)', background: 'var(--theme-elevation-50)', color: 'var(--theme-text)', cursor: 'pointer', fontWeight: 600 }}>
         {state === 'busy' ? 'Please wait…' : 'Log out this user everywhere'}
       </button>

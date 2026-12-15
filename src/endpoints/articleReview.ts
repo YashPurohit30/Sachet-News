@@ -11,13 +11,13 @@ export const articleReviewEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     const user = req.user as { id: number | string; role?: string; name?: string | null; email?: string } | null
-    if (user?.role !== 'admin' && user?.role !== 'editor') return Response.json({ error: 'Sirf Admin/Editor.' }, { status: 403 })
+    if (user?.role !== 'admin' && user?.role !== 'editor') return Response.json({ error: 'Only Admin or Editor.' }, { status: 403 })
     const body = (await req.json?.().catch(() => null)) as { id?: number | string; action?: string; note?: string } | null
     if (!body?.id || (body.action !== 'revision' && body.action !== 'reject')) return Response.json({ error: 'id/action missing' }, { status: 400 })
     const note = (body.note ?? '').trim().slice(0, 500)
-    if (body.action === 'revision' && !note) return Response.json({ error: 'Writer ke liye ek chhota note likho (kya sudhaarna hai).' }, { status: 400 })
+    if (body.action === 'revision' && !note) return Response.json({ error: 'Write a short note for the writer (what to fix).' }, { status: 400 })
     const art = await req.payload.findByID({ collection: 'articles', id: body.id, depth: 0, draft: true, overrideAccess: true }).catch(() => null)
-    if (!art) return Response.json({ error: 'Story nahi mili' }, { status: 404 })
+    if (!art) return Response.json({ error: 'Story not found' }, { status: 404 })
     const updated = await req.payload.update({
       collection: 'articles',
       id: body.id,

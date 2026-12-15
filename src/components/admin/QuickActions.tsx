@@ -4,7 +4,6 @@ import type { Payload, Where } from 'payload'
 
 const PENDING = '/admin/collections/articles?where[needsApproval][equals]=true'
 const ACTIONS = [
-  { href: '/admin/collections/articles/create', icon: '✎', label: 'Create Post' },
   { href: PENDING, icon: '⏳', label: 'Pending Approval' },
   { href: '/admin/collections/banners/create', icon: '▬', label: 'Add Banner' },
   { href: '/admin/collections/categories/create', icon: '▦', label: 'Create Category' },
@@ -24,13 +23,13 @@ function duration(ms: number) {
 export default async function QuickActions({ payload, user }: { payload: Payload; user?: { role?: string } | null }) {
   const role = user?.role
   // admin: everything · editor: no Banners · writer (reporter): just write posts, see pending, view site
-  const writerOnly = ['/admin/collections/articles/create', PENDING, '/']
+  const writerOnly = [PENDING, '/']
   const actions = ACTIONS.filter((a) => (role === 'admin' ? true : role === 'editor' ? !a.href.includes('/banners/') : writerOnly.includes(a.href)))
   const since = new Date(Date.now() - 30 * DAY).toISOString()
   const cnt = (where: Where) => payload.count({ collection: 'articles', where })
   const [published, drafts, breaking, scheduled, pushSent, pushFailed, activity] = role === 'reporter' ? [] : await Promise.all([
     cnt({ _status: { equals: 'published' } }),
-    cnt({ _status: { equals: 'draft' }, needsApproval: { not_equals: true } }),
+    cnt({ _status: { equals: 'draft' }, needsApproval: { not_equals: true }, title: { exists: true } }),
     cnt({ _status: { equals: 'published' }, breaking: { equals: true } }),
     payload.count({ collection: 'payload-jobs', where: { taskSlug: { equals: 'schedulePublish' }, completedAt: { exists: false }, hasError: { not_equals: true } } }),
     payload.count({ collection: 'push-notifications', where: { status: { equals: 'sent' } } }),
@@ -62,6 +61,7 @@ export default async function QuickActions({ payload, user }: { payload: Payload
     : []
   return (
     <section className="sn-qa" aria-label="Dashboard">
+      <Link href="/admin/collections/articles/create" className="sn-qa__new">+ New Story</Link>
       {counts.length > 0 && (
         <div className="sn-qa__row sn-qa__stats">
           {counts.map((c) => (
