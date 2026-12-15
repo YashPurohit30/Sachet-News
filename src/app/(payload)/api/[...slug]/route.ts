@@ -1,5 +1,8 @@
 /* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
 /* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
+/* Added by us: a sleeping database + cold start can be slow; allow up to 60 s instead of failing early. */
+export const maxDuration = 60
+
 import config from '@payload-config'
 import '@payloadcms/next/css'
 import {
