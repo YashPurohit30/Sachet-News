@@ -72,8 +72,13 @@
 // Light / dark switch above Log out
 .sn-theme { display: block; width: 100%; min-height: 44px; margin-top: 14px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; background: transparent; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 
-// Log out link at the bottom of the sidebar
-.sn-logout { display: block; margin-top: 14px; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+// Log out: Payload's own bottom button (it was only an icon), shown as a clear "Log out" button
+.nav .nav__log-out {
+  display: flex; align-items: center; justify-content: center; gap: 0; width: auto; min-width: 110px; min-height: 44px; margin-top: 14px; padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; background: transparent; color: #fff; font-weight: 700; text-decoration: none;
+  svg { display: none; }
+  &::after { content: 'Log out'; }
+}
 
 // Image upload: a big, obvious box
 .field-type.upload {
