@@ -99,6 +99,11 @@
 // Show / hide password (eye)
 .sn-eye { position: absolute; right: 8px; bottom: 5px; width: 34px; height: 30px; border: 0; background: transparent; color: var(--theme-text); cursor: pointer; font-size: 16px; z-index: 2; }
 
+// Story page for editors and writers: no big title, no Edit/Versions/API tabs, no status line (admin keeps them)
+html[data-sn-role='editor'], html[data-sn-role='reporter'] {
+  .doc-header__title, .doc-tabs, .doc-controls__content { display: none; }
+}
+
 // Loading bar (see CloseMenuOnTap)
 #sn-nav-bar { position: fixed; top: 0; left: 0; z-index: 99999; height: 4px; width: 0; opacity: 0; background: var(--sn-red); pointer-events: none; }
 #sn-nav-bar.on { opacity: 1; animation: sn-bar 25s cubic-bezier(.1, .7, .3, 1) forwards; }

@@ -9,6 +9,9 @@ import { slugify } from '../lib/slugify'
 
 /** Writers (role "reporter") get a short form: this hides the extra fields from them. */
 const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
+/** Breaking stories use a very short form: Title, URL, Body, Category only (image and summary are filled in automatically). */
+const notBreaking = ((d: { breaking?: boolean } | undefined) => !d?.breaking) as never
+const fullForm = ((d: { breaking?: boolean } | undefined, _: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter' && !d?.breaking) as never
 /** Autosave requests carry ?autosave=true: they must not fill the activity log or refresh the website cache. */
 const isAutosave = (req: { query?: Record<string, unknown> }) => String(req.query?.autosave) === 'true'
 
@@ -52,12 +55,29 @@ export const Articles: CollectionConfig = {
   },
   versions: { drafts: { autosave: { interval: 3000, showSaveDraftButton: true }, schedulePublish: true }, maxPerDoc: 25 }, // drafts save themselves every few seconds
   hooks: {
+    beforeValidate: [
+      // Breaking stories: "New story" on the Breaking News screen sets a short-lived cookie (editor/admin only);
+      // the story then gets the default Breaking image and uses its title as the summary.
+      async ({ data, originalDoc, req, operation }) => {
+        if (!data) return data
+        const role = (req.user as { role?: string } | null)?.role
+        if (operation === 'create' && role !== 'reporter' && /(?:^|;\s*)sn-new-breaking=1/.test(req.headers?.get('cookie') ?? '')) data.breaking = true
+        const breaking = data.breaking ?? originalDoc?.breaking
+        if (!breaking) return data
+        const title = data.title ?? originalDoc?.title
+        if (title) data.summary = String(title).slice(0, 300)
+        if (!data.heroImage && !originalDoc?.heroImage) {
+          const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
+          const img = settings.breakingImage
+          if (img) data.heroImage = typeof img === 'object' ? img.id : img
+        }
+        return data
+      },
+    ],
     beforeChange: [
       ({ data, originalDoc, req, operation }) => {
         const role = (req.user as { role?: string } | null)?.role
         if (operation === 'create' && req.user && !data.createdBy) data.createdBy = req.user.id
-        // "New story" on the Breaking News screen sets a short-lived cookie: that story starts as Breaking (editor/admin only).
-        if (operation === 'create' && role !== 'reporter' && /(?:^|;\s*)sn-new-breaking=1/.test(req.headers?.get('cookie') ?? '')) data.breaking = true
         // Reporters may only save drafts; their "Publish" = "Send for approval" (Publive-style Pending Approval).
         if (role === 'reporter' && data._status === 'published') {
           data._status = 'draft'
@@ -154,7 +174,7 @@ export const Articles: CollectionConfig = {
                 ],
               },
             } as TextField,
-            { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'Summary' },
+            { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'Summary', admin: { condition: notBreaking } },
             {
               name: 'heroImage',
               type: 'upload',
@@ -167,7 +187,7 @@ export const Articles: CollectionConfig = {
                 return true
               },
               label: 'Image (required to publish)',
-              admin: { description: 'Min 1200px wide, original or licensed, with alt + credit.' },
+              admin: { condition: notBreaking, description: 'Min 1200px wide, original or licensed, with alt + credit.' },
             },
             {
               name: 'body',
@@ -233,10 +253,10 @@ export const Articles: CollectionConfig = {
       hasMany: true,
       index: true,
       label: 'Secondary Category',
-      admin: { condition: notWriter, description: 'Story also appears on these category pages (URL stays the primary one).' },
+      admin: { condition: fullForm, description: 'Story also appears on these category pages (URL stays the primary one).' },
       filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
     },
-            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { condition: notWriter, description: 'Pick tags (create new ones under Tags).' } },
+            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { condition: fullForm, description: 'Pick tags (create new ones under Tags).' } },
     {
       name: 'author',
       type: 'relationship',
@@ -256,12 +276,12 @@ export const Articles: CollectionConfig = {
         const { docs } = await req.payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0, sort: 'createdAt' })
         return docs[0]?.id
       },
-      admin: { condition: notWriter, description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
+      admin: { condition: fullForm, description: 'Default = your own name (Team → Users → Author profile, or an Author with the same name). Otherwise the news desk.' },
     },
             {
               type: 'collapsible',
               label: 'SEO (optional)',
-              admin: { initCollapsed: true, condition: notWriter },
+              admin: { initCollapsed: true, condition: fullForm },
               fields: [
                 { name: 'metaTitle', type: 'text', label: 'Meta Title', maxLength: 60, admin: { description: 'Up to 60 characters. Empty = the headline is used.' } },
                 { name: 'metaDescription', type: 'textarea', label: 'Meta Description', maxLength: 160, admin: { description: 'Up to 160 characters. Empty = the summary is used.' } },
@@ -292,7 +312,7 @@ export const Articles: CollectionConfig = {
             },
 
     // ---- sidebar ----
-    { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar', condition: notWriter }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
+    { name: 'type', type: 'select', required: true, defaultValue: 'article', admin: { position: 'sidebar', condition: fullForm }, options: [{ label: 'Article', value: 'article' }, { label: 'Live', value: 'live' }] },
     {
       name: 'liveEnded',
       type: 'checkbox',
@@ -300,7 +320,8 @@ export const Articles: CollectionConfig = {
       label: 'Live coverage finished (Mark as complete)',
       admin: { position: 'sidebar', condition: (_, s) => s?.type === 'live', description: 'Removes the LIVE badge; Google gets the end time (coverageEndTime).' },
     },
-    { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/SeoChecklist' } } },
+    { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', condition: notBreaking, components: { Field: '@/components/admin/SeoChecklist' } } },
+    { name: 'breakingCrumb', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/BreakingCrumb' } } },
     { name: 'createdBy', type: 'relationship', relationTo: 'users', index: true, admin: { hidden: true } },
     {
       name: 'reviewStatus',

@@ -44,8 +44,11 @@ function watchLoad() {
  *  - phone/tablet: the sidebar closes first (it used to cover popups, and Home did nothing on the dashboard);
  *  - a loading bar shows until the next page is ready.
  */
-export default function CloseMenuOnTap() {
+export default function CloseMenuOnTap({ role }: { role?: string }) {
   const { setNavOpen } = useNav()
+  useEffect(() => {
+    document.documentElement.dataset.snRole = role ?? '' // lets the stylesheet hide admin-only bits
+  }, [role])
   useEffect(() => {
     const onTap = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null

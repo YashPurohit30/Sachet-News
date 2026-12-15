@@ -117,7 +117,7 @@ export interface Article {
    */
   title: string;
   slug: string;
-  summary: string;
+  summary?: string | null;
   /**
    * Min 1200px wide, original or licensed, with alt + credit.
    */
@@ -1290,6 +1290,10 @@ export interface SiteSetting {
   id: number;
   siteName: string;
   tagline?: string | null;
+  /**
+   * Every Breaking story gets this image automatically.
+   */
+  breakingImage?: (number | null) | Media;
   announcement?: {
     enabled?: boolean | null;
     text?: string | null;
@@ -1339,6 +1343,7 @@ export interface SiteSetting {
 export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   tagline?: T;
+  breakingImage?: T;
   announcement?:
     | T
     | {

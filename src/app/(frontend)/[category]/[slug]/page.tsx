@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const keywords = [...new Set((a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name ? [t.name] : [])))]
   const base = pageMeta({
     title: a.metaTitle || a.title,
-    description: a.metaDescription || a.summary,
+    description: a.metaDescription || a.summary || a.title,
     // Self-referencing canonical; an override only for genuinely syndicated copies (editor pastes the original URL).
     canonical: a.canonicalUrl || url,
     noindex: !!a.noindex,
