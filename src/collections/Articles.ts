@@ -56,12 +56,13 @@ export const Articles: CollectionConfig = {
   versions: { drafts: { autosave: { interval: 3000, showSaveDraftButton: true }, schedulePublish: true }, maxPerDoc: 25 }, // drafts save themselves every few seconds
   hooks: {
     beforeValidate: [
-      // Breaking stories: "New story" on the Breaking News screen sets a short-lived cookie (editor/admin only);
-      // the story then gets the default Breaking image and uses its title as the summary.
+      // Breaking stories: only "New story" on the Breaking News screen (link ...create?breaking=1, editor/admin only) makes one.
+      // The story then gets the default Breaking image and uses its title as the summary. Normal articles are never affected.
       async ({ data, originalDoc, req, operation }) => {
         if (!data) return data
         const role = (req.user as { role?: string } | null)?.role
-        if (operation === 'create' && role !== 'reporter' && /(?:^|;\s*)sn-new-breaking=1/.test(req.headers?.get('cookie') ?? '')) data.breaking = true
+        const asked = (req as unknown as { searchParams?: URLSearchParams }).searchParams?.get('breaking') === '1' || String((req.query as Record<string, unknown> | undefined)?.breaking) === '1'
+        if (operation === 'create' && role !== 'reporter' && asked) data.breaking = true
         const breaking = data.breaking ?? originalDoc?.breaking
         if (!breaking) return data
         const title = data.title ?? originalDoc?.title

@@ -41,7 +41,7 @@ export default function BreakingNewsList({ initial, initialTicker }: { initial: 
       <p style={{ opacity: 0.8 }}>The red bar shows the newest 8 breaking stories. Changes apply at once. Tap New story to write a breaking story: when you publish it, it joins the red bar.</p>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' }}>
-        <Link href="/admin/collections/articles/create" onClick={() => { document.cookie = 'sn-new-breaking=1; path=/; max-age=60; samesite=lax' }} style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>New story</Link>
+        <Link href="/admin/collections/articles/create?breaking=1" style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>New story</Link>
       </div>
       {error && <p style={{ color: '#c8102e' }}>{error}</p>}
 
