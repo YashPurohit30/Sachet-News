@@ -6,14 +6,14 @@ import { isEditorOrAdmin, isStaff } from '../access'
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Media', plural: 'Media Library' },
-  admin: { group: 'Content Creation' },
+  admin: { group: 'Content Creation', description: 'Story photos: 1280×720 px (16:9 landscape). Other sizes are cropped from the centre to 16:9. Banners need the exact size of their placement.' },
   access: { read: () => true, create: isStaff, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   upload: {
     mimeTypes: ['image/*'],
     imageSizes: [
       { name: 'thumb', width: 400, height: 225, position: 'centre' },
       { name: 'card', width: 800, height: 450, position: 'centre' },
-      { name: 'hero', width: 1200, height: 675, position: 'centre' }, // Google News / Discover: >=1200px wide
+      { name: 'hero', width: 1280, height: 720, position: 'centre' }, // standard story photo 1280×720 (16:9, same as News Nation); also satisfies Google News / Discover (>=1200px wide)
     ],
     adminThumbnail: 'thumb',
   },
