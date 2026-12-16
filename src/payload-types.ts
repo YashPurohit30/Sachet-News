@@ -360,6 +360,10 @@ export interface Category {
   metaTitle?: string | null;
   metaDescription?: string | null;
   /**
+   * Untick to remove this category from the header and the menu. Its page and stories stay online.
+   */
+  showInMenu?: boolean | null;
+  /**
    * Show a block for this category on the home page
    */
   showOnHome?: boolean | null;
@@ -1012,6 +1016,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   intro?: T;
   metaTitle?: T;
   metaDescription?: T;
+  showInMenu?: T;
   showOnHome?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -18,7 +18,7 @@ const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-int
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME_HI} – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़`, template: `%s – ${SITE_NAME_HI}` },
-  description: 'देश-दुनिया की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। सच के साथ, हर पल सचेत।',
+  description: 'देश-दुनिया की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। आपका जागरुकता, देश की ताकत।',
   applicationName: SITE_NAME,
   // No canonical here on purpose: every page sets its own (a layout canonical would leak to 404/search pages).
   alternates: { types: { 'application/rss+xml': '/rss.xml' } },

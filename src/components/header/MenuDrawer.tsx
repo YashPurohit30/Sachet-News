@@ -21,7 +21,11 @@ export function MenuDrawer({ cats, hasLive }: { cats: Cat[]; hasLive: boolean })
     }
   }, [open])
 
-  const by = (g: string) => cats.filter((c) => (c.group ?? 'other') === g)
+  // Utility sits at the top; Desh and Duniya are their own links; states and the rest stay in groups
+  const TOP = ['utility']
+  const top = cats.filter((c) => TOP.includes(c.slug))
+  const rest = cats.filter((c) => !TOP.includes(c.slug))
+  const by = (g: string) => rest.filter((c) => (c.group ?? 'other') === g)
   const close = () => setOpen(false)
   const Group = ({ label, items }: { label: string; items: Cat[] }) =>
     items.length ? (
@@ -45,12 +49,14 @@ export function MenuDrawer({ cats, hasLive }: { cats: Cat[]; hasLive: boolean })
           <Link className="dl" href="/" onClick={close}>होम</Link>
           <Link className="dl" href="/latest" onClick={close}>ताज़ा ख़बरें</Link>
           {hasLive && <Link className="dl" href="/live" onClick={close}>● LIVE अपडेट</Link>}
+          {top.map((c) => <Link key={c.slug} className="dl" href={`/${c.slug}`} onClick={close}>{c.name}</Link>)}
+          {by('national').map((c) => <Link key={c.slug} className="dl" href={`/${c.slug}`} onClick={close}>{c.name}</Link>)}
           <Group label="राज्य" items={by('state')} />
-          <Group label="देश-दुनिया" items={by('national')} />
           <Group label="अन्य" items={by('other')} />
           <div className="border-t border-line">
             <Link className="dl" href="/page/about-us" onClick={close}>हमारे बारे में</Link>
             <Link className="dl" href="/page/contact-us" onClick={close}>संपर्क करें</Link>
+            <Link className="dl" href="/#subscribe" onClick={close}>सब्सक्राइब करें</Link>
           </div>
         </nav>
       </div>

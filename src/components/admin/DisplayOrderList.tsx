@@ -9,6 +9,7 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
   const [pool, setPool] = useState<Item[]>(candidates)
   const [pick, setPick] = useState('')
   const [drag, setDrag] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [msg, setMsg] = useState('')
   const [note, setNote] = useState('')
@@ -17,14 +18,13 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
   useEffect(() => setStepNav([{ label: 'Display Order' }]), [setStepNav])
   const dirty = (next: Item[]) => { setTop(next); setState('idle') }
 
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d
-    if (j < 0 || j >= top.length) return
-    const next = [...top]
-    ;[next[i], next[j]] = [next[j], next[i]]
-    dirty(next)
+  // Touch + mouse drag by the ⋮⋮ handle (pointer events work on phones; HTML5 drag does not)
+  const indexAt = (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y)?.closest('[data-idx]') as HTMLElement | null
+    return el ? Number(el.dataset.idx) : null
   }
   const dropOn = (to: number) => {
+    setOver(null)
     if (drag === null || drag === to) return setDrag(null)
     const next = [...top]
     const [m] = next.splice(drag, 1)
@@ -70,15 +70,21 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
       <ol style={{ listStyle: 'none', margin: '16px 0', padding: 0, display: 'grid', gap: 8 }}>
         {top.length === 0 && <li style={{ opacity: 0.7 }}>No top stories yet. Add one below.</li>}
         {top.map((t, i) => (
-          <li key={t.id} draggable onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => dropOn(i)} onDragEnd={() => setDrag(null)} style={{ cursor: 'grab', opacity: drag === i ? 0.45 : 1, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10, background: 'var(--theme-elevation-0)' }}>
-            <span aria-hidden="true" style={{ opacity: 0.5 }}>⋮⋮</span>
+          <li key={t.id} data-idx={i} style={{ opacity: drag === i ? 0.45 : 1, outline: over === i && drag !== i ? '2px solid var(--sn-red, #c8102e)' : 'none', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10, background: 'var(--theme-elevation-0)' }}>
+            <span
+              role="button"
+              aria-label="Drag to reorder"
+              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(i); setOver(i) }}
+              onPointerMove={(e) => { if (drag === i) setOver(indexAt(e.clientX, e.clientY)) }}
+              onPointerUp={(e) => { if (drag === i) { const to = indexAt(e.clientX, e.clientY); if (to === null) { setDrag(null); setOver(null) } else dropOn(to) } }}
+              onPointerCancel={() => { setDrag(null); setOver(null) }}
+              style={{ cursor: 'grab', touchAction: 'none', userSelect: 'none', padding: '8px 6px', fontSize: 18, opacity: 0.7 }}
+            >⋮⋮</span>
             <b style={{ minWidth: 28, color: 'var(--sn-red, #c8102e)' }}>{i + 1}</b>
             <span style={{ flex: 1, lineHeight: 1.4 }}>
               {t.title}
               {t.category && <small style={{ display: 'block', opacity: 0.65 }}>{t.category}</small>}
             </span>
-            <button type="button" style={btn} aria-label="Upar" onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
-            <button type="button" style={btn} aria-label="Neeche" onClick={() => move(i, 1)} disabled={i === top.length - 1}>↓</button>
             <button type="button" style={btn} aria-label="Hatao" onClick={() => remove(i)}>✕</button>
           </li>
         ))}

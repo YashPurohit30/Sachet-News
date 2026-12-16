@@ -22,6 +22,7 @@ export default async function BreakingNewsView({ initPageResult, params, searchP
       title: d.title,
       summary: d.summary ?? '',
       url: typeof d.category === 'object' && d.category ? `/${d.category.slug}/${d.slug}` : '',
+      category: typeof d.category === 'object' && d.category ? d.category.name : '',
       image: typeof d.heroImage === 'object' && d.heroImage ? (d.heroImage.sizes?.card?.url ?? d.heroImage.url ?? null) : null,
     })
     current = on.docs.map(toItem)

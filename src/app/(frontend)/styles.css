@@ -58,6 +58,7 @@
   /* red counter of the real "A": svg = A's advance (0.7695em) × cap height (0.727em), pulled back over the glyph */
   .wa { display: inline-block; width: 0.7695em; height: 0.727em; vertical-align: baseline; margin: 0 0.5px 0 calc(-0.7695em - 0.5px); fill: var(--red); }
   .wm2 { @apply flex items-center font-latin; gap: 7px; margin-top: 5px; color: #ff4d5e; font-weight: 900; font-size: 14px; line-height: 1; letter-spacing: 0.34em; }
+  .wm-news { font-weight: inherit; margin-right: -0.34em; } /* the last letter's spacing would push NEWS off-centre between the red lines */
   .wm2 i { flex: 1; height: 2.5px; background: #ff4d5e; min-width: 6px; }
 
   /* section heading: navy label + red slash */

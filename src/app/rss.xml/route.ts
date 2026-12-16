@@ -20,6 +20,6 @@ export async function GET() {
     })
     .join('')
   const built = new Date(docs[0]?.modifiedAt ?? docs[0]?.publishedAt ?? Date.now()).toUTCString()
-  const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>${SITE_NAME} – सचेत न्यूज़</title><link>${SITE_URL}</link><atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/><description>सच के साथ, हर पल सचेत – ताज़ा हिंदी ख़बरें</description><language>hi-IN</language><lastBuildDate>${built}</lastBuildDate><image><url>${LOGO_URL}</url><title>${SITE_NAME} – सचेत न्यूज़</title><link>${SITE_URL}</link></image>${items}</channel></rss>`
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>${SITE_NAME} – सचेत न्यूज़</title><link>${SITE_URL}</link><atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/><description>आपका जागरुकता, देश की ताकत – ताज़ा हिंदी ख़बरें</description><language>hi-IN</language><lastBuildDate>${built}</lastBuildDate><image><url>${LOGO_URL}</url><title>${SITE_NAME} – सचेत न्यूज़</title><link>${SITE_URL}</link></image>${items}</channel></rss>`
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } })
 }

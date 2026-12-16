@@ -12,7 +12,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const page = Math.max(1, Number((await searchParams).page) || 1)
   return pageMeta({
     title: 'Latest News in Hindi: ताज़ा ख़बरें' + pageSuffix(page),
-    description: 'सचेत न्यूज़ की सबसे ताज़ा हिंदी ख़बरें – देश, दुनिया, राज्य, राजनीति, खेल और बिजनेस की हर नई अपडेट एक जगह।' + pageSuffix(page),
+    description: 'सचेत न्यूज़ की सबसे ताज़ा हिंदी ख़बरें – देश, दुनिया, राज्य, खेल और बिजनेस की हर नई अपडेट एक जगह।' + pageSuffix(page),
     canonical: page > 1 ? `/latest?page=${page}` : '/latest',
   })
 }

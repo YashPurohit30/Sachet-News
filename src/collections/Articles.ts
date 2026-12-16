@@ -14,6 +14,18 @@ const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string 
 // save stories from code and pass context.skipSeoRequired, so old stories or a writer's story (no SEO yet) never block them.
 const seoRequired = ((v: unknown, { req }: { req?: { context?: Record<string, unknown> } } = {}) =>
   (typeof v === 'string' && v.trim()) || req?.context?.skipSeoRequired ? true : 'Required (SEO).') as never
+type Skip = { req?: { context?: Record<string, unknown> } }
+const hasContent = (n: unknown): boolean => {
+  const x = n as { type?: string; text?: string; children?: unknown[]; root?: unknown } | null
+  if (!x) return false
+  if (x.root) return hasContent(x.root)
+  if (x.type === 'text') return !!x.text?.trim()
+  if (x.type === 'block' || x.type === 'upload') return true
+  return Array.isArray(x.children) && x.children.some(hasContent)
+}
+// Body and Tags: required to publish from the form (star shown). One-click screens skip it like SEO.
+const bodyRequired = ((v: unknown, { req }: Skip = {}) => (hasContent(v) || req?.context?.skipSeoRequired ? true : 'Body is required.')) as never
+const tagsRequired = ((v: unknown, { req }: Skip = {}) => ((Array.isArray(v) && v.length) || req?.context?.skipSeoRequired ? true : 'Add at least one tag.')) as never
 const DEFAULT_BREAKING_ALT = 'Sachet News logo (default Breaking image)'
 const notBreaking = ((d: { breaking?: boolean } | undefined) => !d?.breaking) as never
 const fullForm = ((d: { breaking?: boolean } | undefined, _: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter' && !d?.breaking) as never
@@ -35,7 +47,7 @@ export const Articles: CollectionConfig = {
     // "Preview" button: shows the saved draft exactly as readers will see it (staff only, not indexed).
     preview: (doc, { req }) => (doc?.id ? `${new URL(req.url ?? 'http://localhost').origin}/preview/${doc.id}` : null),
     components: { edit: { PublishButton: '@/components/admin/PublishControls' } },
-    defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt'],
+    defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt', 'rowActions'],
     listSearchableFields: ['title', 'slug', 'summary'],
     // Opening "Create" makes an empty draft at once (autosave). Hide those until a title is typed.
     baseListFilter: () => ({ title: { exists: true } }),
@@ -228,6 +240,8 @@ export const Articles: CollectionConfig = {
               name: 'body',
               type: 'richText',
               label: 'Body',
+              required: true,
+              validate: bodyRequired,
               editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, BlocksFeature({ blocks: [YouTubeBlock] })] }),
               admin: { condition: (_, s) => s?.type !== 'live', description: 'Put the key facts (who/what/where/when) in the first paragraph.' },
             },
@@ -291,7 +305,7 @@ export const Articles: CollectionConfig = {
       admin: { allowCreate: false, allowEdit: false, condition: fullForm, description: 'Story also appears on these category pages (URL stays the primary one).' },
       filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
     },
-            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, label: 'Tags', admin: { allowCreate: false, allowEdit: false, condition: fullForm, description: 'Pick tags (create new ones under Tags).' } },
+            { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, required: true, validate: tagsRequired, label: 'Tags', admin: { allowCreate: false, allowEdit: false, condition: fullForm, description: 'Pick tags (create new ones under Tags).' } },
     {
       name: 'author',
       type: 'relationship',
@@ -356,6 +370,7 @@ export const Articles: CollectionConfig = {
       admin: { position: 'sidebar', condition: (_, s) => s?.type === 'live', description: 'Removes the LIVE badge; Google gets the end time (coverageEndTime).' },
     },
     { name: 'seoChecklist', type: 'ui', admin: { position: 'sidebar', condition: notBreaking, components: { Field: '@/components/admin/SeoChecklist' } } },
+    { name: 'rowActions', type: 'ui', label: 'Actions', admin: { components: { Field: '@/components/admin/NoField', Cell: '@/components/admin/ArticleRowMenu' } } },
     { name: 'breakingCrumb', type: 'ui', admin: { position: 'sidebar', components: { Field: '@/components/admin/BreakingCrumb' } } },
     { name: 'createdBy', type: 'relationship', relationTo: 'users', index: true, admin: { hidden: true } },
     {

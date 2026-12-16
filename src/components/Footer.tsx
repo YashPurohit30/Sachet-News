@@ -14,7 +14,7 @@ export async function Footer() {
     <footer className="mt-[30px] bg-navy py-[22px] pb-[26px] text-sm text-[#dbe3f5]">
       <div className="wrap">
         <Link href="/" className="inline-block text-white"><span className="sr-only">Sachet News – होम</span><Logo /></Link>
-        <p className="mt-1.5 text-[13px] text-[#9fb0d6]">{s.tagline || 'सच के साथ, हर पल सचेत'}</p>
+        <p className="mt-1.5 text-[13px] text-[#9fb0d6]">{s.tagline || 'आपका जागरुकता, देश की ताकत'}</p>
         <Social links={s.social as Record<string, string | null>} onDark />
         <nav aria-label="Information" lang="en" className="my-3 flex flex-wrap gap-x-[18px] gap-y-2.5">
           {INFO.map(([slug, label]) => <Link key={slug} href={`/page/${slug}`} className="hover:text-white hover:underline">{label}</Link>)}
