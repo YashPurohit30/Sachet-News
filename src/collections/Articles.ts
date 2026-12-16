@@ -234,7 +234,7 @@ export const Articles: CollectionConfig = {
                 return true
               },
               label: 'Image (required to publish)',
-              admin: { condition: notBreaking, description: 'Min 1200px wide, original or licensed, with alt + credit.' },
+              admin: { condition: notBreaking, description: 'Size 1280×720 px (16:9 landscape). Original or licensed, with alt + credit.' },
             },
             {
               name: 'body',

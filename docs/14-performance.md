@@ -12,7 +12,7 @@
 - Category archives paginate with crawlable `?page=N` links (12 per page, `src/app/(frontend)/[category]/page.tsx`).
 
 ## Rendering
-- Server Components by default; article hero uses `next/image` with fixed 1200×675 dimensions and `priority` (`[category]/[slug]/page.tsx`). Fonts via `next/font` with `display: swap`.
+- Server Components by default; article hero uses `next/image` with fixed 1280×720 dimensions (standard story photo, 16:9) and `priority` (`[category]/[slug]/page.tsx`). Fonts via `next/font` with `display: swap`.
 
 ## SEO implementation (source of truth for what is built)
 | Concern | Where |
