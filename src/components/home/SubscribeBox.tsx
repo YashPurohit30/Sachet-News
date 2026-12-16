@@ -17,7 +17,7 @@ export function SubscribeBox() {
     } catch { setState('error') }
   }
   return (
-    <section className="mt-[22px] rounded-[14px] bg-navy p-3.5 text-white" aria-label="न्यूज़लेटर">
+    <section id="subscribe" className="mt-[22px] scroll-mt-24 rounded-[14px] bg-navy p-3.5 text-white" aria-label="न्यूज़लेटर">
       <form className="flex gap-2" onSubmit={send}>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         <input name="email" type="email" required aria-label="ईमेल" placeholder="aapka@email.com" autoComplete="email" className="flex-1 rounded-[10px] border-0 bg-card px-3.5 py-3 text-base text-ink" />

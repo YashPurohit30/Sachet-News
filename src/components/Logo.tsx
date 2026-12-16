@@ -21,7 +21,7 @@ export function Logo({ className = '' }: { className?: string }) {
       </span>
       <span className="wm2">
         <i />
-        NEWS
+        <b className="wm-news">NEWS</b>
         <i />
       </span>
     </span>

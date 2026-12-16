@@ -33,6 +33,7 @@ export const Categories: CollectionConfig = {
     },
     { name: 'metaTitle', type: 'text', maxLength: 60 },
     { name: 'metaDescription', type: 'textarea', maxLength: 160 },
+    { name: 'showInMenu', type: 'checkbox', defaultValue: true, label: 'Show in menu', admin: { position: 'sidebar', description: 'Untick to remove this category from the header and the menu. Its page and stories stay online.' } },
     { name: 'showOnHome', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar', description: 'Show a block for this category on the home page' } },
   ],
 }

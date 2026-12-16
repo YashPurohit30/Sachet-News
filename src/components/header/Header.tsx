@@ -7,7 +7,8 @@ import { MenuDrawer } from './MenuDrawer'
 import { Ticker } from './Ticker'
 
 export async function Header() {
-  const [cats, liveCount, settings] = await Promise.all([getCategories(), getLiveCount(), getSettings()])
+  const [allCats, liveCount, settings] = await Promise.all([getCategories(), getLiveCount(), getSettings()])
+  const cats = allCats.filter((c) => c.showInMenu !== false) // removed from the menu in the CMS (Show in menu)
   const breaking = settings.homeSections?.showTicker === false ? [] : await getBreaking(8)
   const items: NavItem[] = [
     { href: '/', label: 'होम' },
