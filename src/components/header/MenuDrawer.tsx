@@ -56,7 +56,7 @@ export function MenuDrawer({ cats, hasLive }: { cats: Cat[]; hasLive: boolean })
           <div className="border-t border-line">
             <Link className="dl" href="/page/about-us" onClick={close}>हमारे बारे में</Link>
             <Link className="dl" href="/page/contact-us" onClick={close}>संपर्क करें</Link>
-            <Link className="dl" href="/#subscribe" onClick={close}>सब्सक्राइब करें</Link>
+            <Link className="dl" href="/#subscribe" lang="en" onClick={close}>Subscribe</Link>
           </div>
         </nav>
       </div>

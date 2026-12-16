@@ -51,7 +51,6 @@ export default async function HomePage() {
       </section>
 
       {states.length > 0 && <Section title="राज्यवार ख़बरें"><StateCard tabs={states} /></Section>}
-      <SubscribeBox />
 
       {sections?.showRates && settings.rates && settings.rates.length > 0 && (
         <Section title="आज के भाव">

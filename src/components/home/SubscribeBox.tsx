@@ -17,11 +17,11 @@ export function SubscribeBox() {
     } catch { setState('error') }
   }
   return (
-    <section id="subscribe" className="mt-[22px] scroll-mt-24 rounded-[14px] bg-navy p-3.5 text-white" aria-label="न्यूज़लेटर">
+    <section id="subscribe" className="mt-[22px] scroll-mt-24 rounded-[14px] bg-navy p-3.5 text-white" aria-label="Subscribe">
       <form className="flex gap-2" onSubmit={send}>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         <input name="email" type="email" required aria-label="ईमेल" placeholder="aapka@email.com" autoComplete="email" className="flex-1 rounded-[10px] border-0 bg-card px-3.5 py-3 text-base text-ink" />
-        <button disabled={state === 'busy'} className="min-h-[46px] rounded-[10px] bg-red px-4 font-bold text-white">सब्सक्राइब</button>
+        <button disabled={state === 'busy'} className="min-h-[46px] rounded-[10px] bg-red px-4 font-bold text-white" lang="en">Subscribe</button>
       </form>
       {state === 'done' && <p role="status" className="mt-2 text-sm text-white/80">धन्यवाद! आपका ईमेल जुड़ गया है।</p>}
       {state === 'error' && <p role="alert" className="mt-2 text-sm text-[#ffb3bf]">कुछ गड़बड़ हुई, कृपया सही ईमेल के साथ दोबारा कोशिश करें।</p>}
