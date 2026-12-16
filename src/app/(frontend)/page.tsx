@@ -33,8 +33,8 @@ export default async function HomePage() {
   const leads = all.filter((c) => c.featured).sort((x, y) => x.rank - y.rank)
   const slides = [...new Map([...leads, ...all.filter((c) => c.breaking), ...all.filter((c) => c.trending)].filter(Boolean).map((c) => [c!.id, c!])).values()].slice(0, 4)
   const rest = all.filter((c) => !slides.includes(c)).slice(0, 8)
-  const states = STATE_SLUGS.filter((s) => cats.some((c) => c.slug === s)).map((slug) => ({ slug, name: name(slug), items: all.filter((c) => c.cats.includes(slug)).slice(0, 5) }))
-  const blocks = HOME_BLOCKS.filter((s) => cats.some((c) => c.slug === s))
+  const states = STATE_SLUGS.filter((s) => cats.some((c) => c.slug === s && c.showInMenu !== false)).map((slug) => ({ slug, name: name(slug), items: all.filter((c) => c.cats.includes(slug)).slice(0, 5) }))
+  const blocks = HOME_BLOCKS.filter((s) => cats.some((c) => c.slug === s && c.showInMenu !== false)) // categories removed in the CMS (Show in menu) leave the home page too
   const trending = all.filter((c) => c.trending).slice(0, 5)
 
   if (!all.length) return <Empty title="अभी कोई ख़बर प्रकाशित नहीं हुई है" text="/admin में जाकर पहली ख़बर जोड़ें।" />
