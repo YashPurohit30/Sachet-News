@@ -1,7 +1,7 @@
 import type { Article, Author, Category, Media } from '@/payload-types'
 import { getPayloadClient } from './site'
 
-export const STATE_SLUGS = ['uttar-pradesh', 'madhya-pradesh', 'delhi-ncr', 'uttarakhand', 'bihar']
+export const STATE_SLUGS = ['uttar-pradesh', 'madhya-pradesh', 'delhi-ncr', 'uttarakhand', 'bihar', 'haryana']
 /** Order of the category blocks on the home page (client request 2026-12-03). */
 export const HOME_BLOCKS = ['world', 'india', 'crime', 'utility', 'politics', 'sports', 'entertainment', 'business']
 
