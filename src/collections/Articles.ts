@@ -3,17 +3,17 @@ import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { slugField } from '../fields/slug'
 import { refreshArticlePaths } from '../lib/revalidate'
 import { logActivity } from '../lib/activity'
-import { BlocksFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { YouTubeBlock } from '../blocks/youtube'
 
 /** Writers (role "reporter") get a short form: this hides the extra fields from them. */
 const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
-/** Breaking stories use a very short form: Title, URL, Body, Category only (image and summary are filled in automatically). */
 // Meta Title / Description are required when a person publishes in the form. The one-click screens (Approve, Display Order, Breaking, send back)
 // save stories from code and pass context.skipSeoRequired, so old stories or a writer's story (no SEO yet) never block them.
-const seoRequired = ((v: unknown, { req }: { req?: { context?: Record<string, unknown> } } = {}) =>
-  (typeof v === 'string' && v.trim()) || req?.context?.skipSeoRequired ? true : 'Required (SEO).') as never
-type Skip = { req?: { context?: Record<string, unknown> } }
+// Breaking stories never need SEO / Tags: they are published from the short form, and the full form (opened later) keeps them optional.
+type Skip = { req?: { context?: Record<string, unknown> }; data?: { breaking?: boolean | null } }
+const seoRequired = ((v: unknown, { req, data }: Skip = {}) =>
+  (typeof v === 'string' && v.trim()) || data?.breaking || req?.context?.skipSeoRequired ? true : 'Required (SEO).') as never
 const hasContent = (n: unknown): boolean => {
   const x = n as { type?: string; text?: string; children?: unknown[]; root?: unknown } | null
   if (!x) return false
@@ -24,10 +24,13 @@ const hasContent = (n: unknown): boolean => {
 }
 // Body and Tags: required to publish from the form (star shown). One-click screens skip it like SEO.
 const bodyRequired = ((v: unknown, { req }: Skip = {}) => (hasContent(v) || req?.context?.skipSeoRequired ? true : 'Body is required.')) as never
-const tagsRequired = ((v: unknown, { req }: Skip = {}) => ((Array.isArray(v) && v.length) || req?.context?.skipSeoRequired ? true : 'Add at least one tag.')) as never
+const tagsRequired = ((v: unknown, { req, data }: Skip = {}) => ((Array.isArray(v) && v.length) || data?.breaking || req?.context?.skipSeoRequired ? true : 'Add at least one tag.')) as never
 const DEFAULT_BREAKING_ALT = 'Sachet News logo (default Breaking image)'
-const notBreaking = ((d: { breaking?: boolean } | undefined) => !d?.breaking) as never
-const fullForm = ((d: { breaking?: boolean } | undefined, _: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter' && !d?.breaking) as never
+/** A NEW Breaking story uses a very short form: Title, URL, Body, Category (image and summary are filled in). Once published, it opens with all options. */
+type FormData = { breaking?: boolean; publishedAt?: string | null } | undefined
+const shortForm = (d: FormData) => !!d?.breaking && !d.publishedAt
+const notBreaking = ((d: FormData) => !shortForm(d)) as never
+const fullForm = ((d: FormData, _: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter' && !shortForm(d)) as never
 /** Autosave requests carry ?autosave=true: they must not fill the activity log or refresh the website cache. */
 const isAutosave = (req: { query?: Record<string, unknown> }) => String(req.query?.autosave) === 'true'
 
@@ -50,10 +53,19 @@ export const Articles: CollectionConfig = {
     listSearchableFields: ['title', 'slug', 'summary'],
     // Opening "Create" makes an empty draft at once (autosave). Hide those until a title is typed.
     // All Articles = published only; Drafts is its own view (?status=draft); Trash is Payload's Trash tab.
-    baseListFilter: ({ req }): Where => {
+    baseListFilter: async ({ req }): Promise<Where> => {
       const q = (req?.query ?? {}) as Record<string, unknown>
       if (q.trash === 'true') return { title: { exists: true } }
-      return { and: [{ title: { exists: true } }, { _status: { equals: q.status === 'draft' ? 'draft' : 'published' } }] }
+      // The list reads the newest version, so a LIVE story with unpublished edits looks like a draft. It is still on the website: keep it under Published.
+      const edited = await req.payload.find({ collection: 'articles', draft: true, where: { _status: { equals: 'draft' } }, pagination: false, depth: 0, select: { title: true }, overrideAccess: true })
+      const live = edited.docs.length
+        ? (await req.payload.find({ collection: 'articles', where: { and: [{ id: { in: edited.docs.map((d) => d.id) } }, { _status: { equals: 'published' } }] }, pagination: false, depth: 0, select: { title: true }, overrideAccess: true })).docs.map((d) => d.id)
+        : []
+      const status: Where[] =
+        q.status === 'draft'
+          ? [{ _status: { equals: 'draft' } }, ...(live.length ? [{ id: { not_in: live } }] : [])]
+          : [{ or: [{ _status: { equals: 'published' } }, ...(live.length ? [{ id: { in: live } }] : [])] }]
+      return { and: [{ title: { exists: true } }, ...status] }
     },
   },
   trash: true, // delete = move to Trash (restorable from the list's Trash tab); editors/admins only
@@ -87,7 +99,9 @@ export const Articles: CollectionConfig = {
         const breaking = data.breaking ?? originalDoc?.breaking
         if (!breaking) return data
         const title = data.title ?? originalDoc?.title
-        if (title) data.summary = String(title).slice(0, 300)
+        // Summary follows the title until somebody writes their own in the full form.
+        const summary = data.summary ?? originalDoc?.summary
+        if (title && (!summary || summary === String(originalDoc?.title ?? '').slice(0, 300))) data.summary = String(title).slice(0, 300)
         if (!data.heroImage && !originalDoc?.heroImage) {
           const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
           let img = settings.breakingImage
@@ -232,7 +246,8 @@ export const Articles: CollectionConfig = {
               label: 'Body',
               required: true,
               validate: bodyRequired,
-              editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== 'heading'), HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BlocksFeature({ blocks: [YouTubeBlock] })] }),
+              editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== 'heading'), FixedToolbarFeature(), // always visible: on a phone the pop-up toolbar is hard to find
+                 HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BlocksFeature({ blocks: [YouTubeBlock] })] }),
               admin: { condition: (_, s) => s?.type !== 'live', description: 'Put the key facts (who/what/where/when) in the first paragraph.' },
             },
             {

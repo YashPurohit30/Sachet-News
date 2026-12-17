@@ -82,7 +82,7 @@ function Slot({ placement, row, onSaved, onRemoved }: { placement: string; row?:
       if (file) {
         const fd = new FormData()
         fd.append('file', file)
-        fd.append('_payload', JSON.stringify({ alt: `Banner ${placement.replace(/_/g, ' ')}` }))
+        fd.append('_payload', JSON.stringify({ alt: `Banner ${placement.replace(/_/g, ' ')}`, credit: 'Advertisement' }))
         image = (await api('/media', { method: 'POST', body: fd })).doc.id
       }
       const data = { name: `Banner ${placement.replace(/_/g, ' ')}`, placement, url: url || null, expiresAt: endOfDay(exp), active, ...(image ? { image } : {}) }
@@ -160,7 +160,7 @@ function Group({ device, sec, rows, setRows }: { device: 'desktop' | 'mobile'; s
           </button>
         ))}
       </div>
-      <Slot key={placement + (row?.id ?? 'new')} placement={placement} row={row} onSaved={(b) => setRows((l) => (l.some((x) => x.id === b.id) ? l.map((x) => (x.id === b.id ? b : x)) : [...l, b]))} onRemoved={(id) => setRows((l) => l.filter((x) => x.id !== id))} />
+      <Slot key={placement} placement={placement} row={row} onSaved={(b) => setRows((l) => (l.some((x) => x.id === b.id) ? l.map((x) => (x.id === b.id ? b : x)) : [...l, b]))} onRemoved={(id) => setRows((l) => l.filter((x) => x.id !== id))} />
     </section>
   )
 }

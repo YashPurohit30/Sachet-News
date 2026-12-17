@@ -5,7 +5,7 @@ import type { Card } from '@/lib/content'
 import { Ago } from '../Ago'
 import { Thumb } from '../Thumb'
 
-/** Lead slider: swipe/scroll-snap, dots, auto-advance 5 s (pauses on touch/hover; off with reduced motion). */
+/** Lead slider (on desktop the 2 cards sit side by side): swipe/scroll-snap, dots, auto-advance 5 s (pauses on touch/hover; off with reduced motion). */
 export function Slider({ items }: { items: Card[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const [i, setI] = useState(0)
@@ -46,7 +46,7 @@ export function Slider({ items }: { items: Card[] }) {
         })}
       </div>
       {items.length > 1 && (
-        <div className="dots" role="group" aria-label="स्लाइड चुनें">
+        <div className="dots lg:!hidden" role="group" aria-label="स्लाइड चुनें">
           {items.map((c, n) => <button key={c.id} type="button" aria-label={`स्लाइड ${n + 1}`} aria-current={n === i} onClick={() => go(n)} />)}
         </div>
       )}

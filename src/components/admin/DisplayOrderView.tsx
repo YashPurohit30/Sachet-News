@@ -30,7 +30,7 @@ export default async function DisplayOrderView({ initPageResult, params, searchP
         {allowed ? (
           <>
             <p style={{ maxWidth: 640 }}>
-              These are the top stories of the home page slider, first to last (1 = first slide). Hold the ⋮⋮ handle and drag a story up or down to change the order. ✕ removes a story. Add more from the list below (max {MAX_TOP}). Then tap <b>Save order</b>: the website changes at once. The same list is the <b>Priority (top story)</b> checkbox inside each article: tick it there and the story joins the end of this list.
+              These are the top stories of the home page. The first 2 are the big cards; the next ones come first in the cards below them. Hold the ⋮⋮ handle and drag a story up or down to change the order. ✕ removes a story. Add more from the list below (max {MAX_TOP}). Then tap <b>Save order</b>: the website changes at once.
             </p>
             <DisplayOrderList initialTop={top} candidates={more} max={MAX_TOP} />
           </>

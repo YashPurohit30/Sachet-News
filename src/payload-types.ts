@@ -119,7 +119,7 @@ export interface Article {
   slug: string;
   summary?: string | null;
   /**
-   * Min 1200px wide, original or licensed, with alt + credit.
+   * Size 1280×720 px (16:9 landscape). Original or licensed, with alt + credit.
    */
   heroImage?: (number | null) | Media;
   /**
@@ -261,7 +261,7 @@ export interface Article {
   breaking?: boolean | null;
   trending?: boolean | null;
   /**
-   * Shows this story in the home slider. Set the order in Display Order (sidebar).
+   * Set from the Display Order screen (not shown in the story form).
    */
   featured?: boolean | null;
   /**
@@ -284,6 +284,8 @@ export interface Article {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Story photos: 1280×720 px (16:9 landscape). Other sizes are cropped from the centre to 16:9. Banners need the exact size of their placement.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */

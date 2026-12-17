@@ -2,9 +2,9 @@
 import { useFormFields, useStepNav } from '@payloadcms/ui'
 import { useEffect } from 'react'
 
-/** Breaking stories show "Breaking News" at the top instead of "Articles / title". */
+/** New (not yet published) Breaking stories show "Breaking News" at the top instead of "Articles / title". */
 export default function BreakingCrumb() {
-  const breaking = useFormFields(([f]) => f.breaking?.value as boolean | undefined)
+  const breaking = useFormFields(([f]) => !!f.breaking?.value && !f.publishedAt?.value)
   const { setStepNav } = useStepNav()
   useEffect(() => {
     // lets the stylesheet hide the big title / tabs / status line on Breaking stories only
