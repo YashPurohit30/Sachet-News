@@ -572,7 +572,7 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Ads (Publive style). Pick the placement (device + column + size), upload an image of EXACTLY that size, set pages and expiry. Announcement bar text: Settings → Site Settings → Announcement.
+ * Ads (Publive style). Pick the placement (device + column + size), upload an image of EXACTLY that size, set pages and expiry.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
