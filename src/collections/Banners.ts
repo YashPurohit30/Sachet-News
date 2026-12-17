@@ -13,9 +13,9 @@ export const Banners: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Content Creation',
-    hidden: true, // managed on the Banners screen (/admin/banners: Desktop / Mobile / Announcement tabs)
+    hidden: true, // managed on the Banners screen (/admin/banners: Desktop / Mobile tabs)
     defaultColumns: ['name', 'placement', 'pages', 'active', 'expiresAt'],
-    description: 'Ads (Publive style). Pick the placement (device + column + size), upload an image of EXACTLY that size, set pages and expiry. Announcement bar text: Settings → Site Settings → Announcement.',
+    description: 'Ads (Publive style). Pick the placement (device + column + size), upload an image of EXACTLY that size, set pages and expiry.',
   },
   access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },

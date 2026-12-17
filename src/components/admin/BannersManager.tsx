@@ -3,13 +3,13 @@ import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect, useState } from 'react'
 
 export type BannerRow = { id: number | string; placement: string; url: string; expiresAt: string | null; active: boolean; imageUrl: string | null }
-export type Announcement = { enabled: boolean; text: string; url: string; expiresAt: string | null }
 
-type Section = { key: string; title: string; sizes: string[] }
-const LAYOUT: Record<'desktop' | 'mobile', Section[]> = {
+type Device = 'desktop' | 'mobile'
+type Column = { key: 'left' | 'right' | 'center'; title: string; sizes: string[] }
+const LAYOUT: Record<Device, Column[]> = {
   desktop: [
-    { key: 'left', title: 'Left', sizes: ['728x90', '728x180'] },
-    { key: 'right', title: 'Right', sizes: ['300x50', '300x250', '300x600'] },
+    { key: 'left', title: 'Left Column', sizes: ['728x90', '728x180'] },
+    { key: 'right', title: 'Right Column', sizes: ['300x50', '300x250', '300x600'] },
   ],
   mobile: [{ key: 'center', title: 'Center', sizes: ['300x50', '300x250', '300x600'] }],
 }
@@ -23,14 +23,14 @@ const WHERE: Record<string, string> = {
   mobile_center_300x250: 'Middle of the home page and inside stories',
   mobile_center_300x600: 'Inside stories',
 }
+const nice = (placement: string) => placement.replace(/_/g, ' ')
+
+/** What is typed for one placement. Kept for all placements, so changing size or tab never loses it; Save stores every changed one. */
+type Draft = { file: File | null; preview: string | null; url: string; exp: string; active: boolean; dirty: boolean; error: string }
 
 const dateOnly = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA') : '') // yyyy-mm-dd, local
 const endOfDay = (d: string) => (d ? new Date(`${d}T23:59:59`).toISOString() : null)
-
-const card: React.CSSProperties = { border: '1px solid var(--theme-elevation-150)', borderRadius: 12, padding: 14, marginBottom: 16 }
-const btn: React.CSSProperties = { minHeight: 40, padding: '0 16px', borderRadius: 8, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-elevation-50)', color: 'var(--theme-text)', cursor: 'pointer', fontWeight: 600 }
-const input: React.CSSProperties = { width: '100%', minHeight: 40, padding: '0 10px', borderRadius: 8, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-input-bg, var(--theme-bg))', color: 'var(--theme-text)', boxSizing: 'border-box' }
-const label: React.CSSProperties = { display: 'block', fontWeight: 600, margin: '12px 0 4px' }
+const draftOf = (r?: BannerRow): Draft => ({ file: null, preview: r?.imageUrl ?? null, url: r?.url ?? '', exp: dateOnly(r?.expiresAt ?? null), active: r?.active ?? true, dirty: false, error: '' })
 
 async function api(path: string, init: RequestInit) {
   const r = await fetch(`/api${path}`, { credentials: 'include', ...init })
@@ -49,175 +49,184 @@ const imageSize = (f: File) =>
     i.src = u
   })
 
-function Slot({ placement, row, onSaved, onRemoved }: { placement: string; row?: BannerRow; onSaved: (b: BannerRow) => void; onRemoved: (id: number | string) => void }) {
-  const [w, h] = placement.split('_').pop()!.split('x').map(Number)
-  const [file, setFile] = useState<File | null>(null)
-  const [preview, setPreview] = useState<string | null>(row?.imageUrl ?? null)
-  const [url, setUrl] = useState(row?.url ?? '')
-  const [exp, setExp] = useState(dateOnly(row?.expiresAt ?? null))
-  const [active, setActive] = useState(row?.active ?? true)
-  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
-  const [busy, setBusy] = useState(false)
-
-  const pick = async (f: File | null) => {
-    setMsg(null)
-    if (!f) return
-    try {
-      const s = await imageSize(f)
-      if (s.w !== w || s.h !== h) return setMsg({ ok: false, t: `This picture is ${s.w}×${s.h}. It must be exactly ${w}×${h} px.` })
-    } catch (e) {
-      return setMsg({ ok: false, t: (e as Error).message })
-    }
-    setFile(f)
-    setPreview(URL.createObjectURL(f))
-  }
-
-  const save = async () => {
-    setMsg(null)
-    if (!file && !row) return setMsg({ ok: false, t: 'Upload a banner picture first.' })
-    if (url && !/^https?:\/\/\S+$/.test(url)) return setMsg({ ok: false, t: 'Banner URL must start with http:// or https://' })
-    setBusy(true)
-    try {
-      let image: number | string | undefined
-      if (file) {
-        const fd = new FormData()
-        fd.append('file', file)
-        fd.append('_payload', JSON.stringify({ alt: `Banner ${placement.replace(/_/g, ' ')}`, credit: 'Advertisement' }))
-        image = (await api('/media', { method: 'POST', body: fd })).doc.id
-      }
-      const data = { name: `Banner ${placement.replace(/_/g, ' ')}`, placement, url: url || null, expiresAt: endOfDay(exp), active, ...(image ? { image } : {}) }
-      const j = await api(`/banners${row ? `/${row.id}` : ''}?depth=1`, { method: row ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-      const d = j.doc
-      onSaved({ id: d.id, placement, url: d.url ?? '', expiresAt: d.expiresAt ?? null, active: d.active !== false, imageUrl: d.image?.url ?? null })
-      setFile(null)
-      setMsg({ ok: true, t: 'Saved. The website shows it within a minute.' })
-    } catch (e) {
-      setMsg({ ok: false, t: (e as Error).message })
-    }
-    setBusy(false)
-  }
-
-  const remove = async () => {
-    if (!row || !window.confirm('Remove this banner? The slot goes back to the empty placeholder.')) return
-    setBusy(true)
-    try {
-      await api(`/banners/${row.id}`, { method: 'DELETE' })
-      onRemoved(row.id)
-      setPreview(null)
-      setFile(null)
-      setUrl('')
-      setExp('')
-      setMsg({ ok: true, t: 'Removed.' })
-    } catch (e) {
-      setMsg({ ok: false, t: (e as Error).message })
-    }
-    setBusy(false)
-  }
-
+/** Small drawing of the screen with the banner's place in blue. */
+function Pic({ device, col, size }: { device: Device; col: Column['key']; size: string }) {
+  const h = Number(size.split('x')[1])
+  const grey = 'var(--theme-elevation-150)'
+  if (device === 'mobile')
+    return (
+      <svg viewBox="0 0 30 52" width="30" height="52" aria-hidden="true">
+        <rect x="1" y="1" width="28" height="50" rx="3" fill="var(--theme-elevation-0)" stroke="var(--theme-elevation-400)" />
+        <rect x="4" y="16" width="22" height="26" fill={grey} />
+        <rect x="4" y="6" width="22" height={h === 50 ? 4 : h === 250 ? 13 : 24} fill="var(--sn-bn-blue)" />
+      </svg>
+    )
   return (
-    <div>
-      <p style={{ opacity: 0.8, margin: '4px 0 10px' }}>{WHERE[placement]} · {w}×{h} px</p>
-      <div style={{ border: '1px dashed var(--theme-elevation-300)', borderRadius: 8, padding: 8, display: 'grid', placeItems: 'center', background: 'var(--theme-elevation-50)', overflow: 'hidden' }}>
-        {preview ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="" style={{ maxWidth: '100%', height: 'auto', width: w }} />
-        ) : (
-          <span style={{ opacity: 0.6, padding: '24px 0' }}>No banner yet</span>
-        )}
-      </div>
-      <label style={{ ...btn, display: 'inline-flex', alignItems: 'center', marginTop: 10 }}>
-        {preview ? 'Change picture' : 'Upload picture'}
-        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" style={{ display: 'none' }} onChange={(e) => { void pick(e.target.files?.[0] ?? null); e.target.value = '' }} />
-      </label>
-      <label style={label} htmlFor={`u-${placement}`}>Banner URL (optional)</label>
-      <input id={`u-${placement}`} style={input} inputMode="url" placeholder="https://www.example.com/" value={url} onChange={(e) => setUrl(e.target.value)} />
-      <label style={label} htmlFor={`e-${placement}`}>Expiry date (optional)</label>
-      <input id={`e-${placement}`} type="date" style={input} value={exp} onChange={(e) => setExp(e.target.value)} />
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '12px 0' }}>
-        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} style={{ width: 18, height: 18 }} /> Active (shown on the website)
-      </label>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" style={{ ...btn, background: 'var(--theme-text)', color: 'var(--theme-bg)' }} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
-        {row && <button type="button" style={{ ...btn, borderColor: '#c8102e', color: '#c8102e' }} disabled={busy} onClick={remove}>Remove banner</button>}
-      </div>
-      {msg && <p style={{ color: msg.ok ? '#1a7f37' : '#c8102e', margin: '10px 0 0' }}>{msg.t}</p>}
-    </div>
+    <svg viewBox="0 0 64 48" width="60" height="45" aria-hidden="true">
+      <rect x="1" y="1" width="62" height="36" fill="var(--theme-elevation-0)" stroke="var(--theme-elevation-400)" strokeWidth="1.5" />
+      <path d="M32 37v8M22 46h20" stroke="var(--theme-elevation-400)" strokeWidth="2" />
+      <rect x="5" y="12" width="36" height="21" fill={grey} />
+      <rect x="45" y="5" width="14" height="28" fill={grey} />
+      {col === 'left' ? <rect x="5" y="5" width="36" height={h === 90 ? 4 : 9} fill="var(--sn-bn-blue)" /> : <rect x="45" y="5" width="14" height={h === 50 ? 4 : h === 250 ? 12 : 24} fill="var(--sn-bn-blue)" />}
+    </svg>
   )
 }
 
-function Group({ device, sec, rows, setRows }: { device: 'desktop' | 'mobile'; sec: Section; rows: BannerRow[]; setRows: React.Dispatch<React.SetStateAction<BannerRow[]>> }) {
-  const has = (s: string) => rows.some((r) => r.placement === `${device}_${sec.key}_${s}`)
-  const [size, setSize] = useState(sec.sizes.find(has) ?? sec.sizes[0])
-  const placement = `${device}_${sec.key}_${size}`
-  const row = rows.find((r) => r.placement === placement)
-  return (
-    <section style={card}>
-      <h3 style={{ margin: '0 0 10px' }}>{sec.title}</h3>
-      <div role="tablist" aria-label={`${sec.title} size`} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {sec.sizes.map((s) => (
-          <button key={s} type="button" role="tab" aria-selected={s === size} onClick={() => setSize(s)} style={{ ...btn, borderColor: s === size ? 'var(--theme-text)' : undefined, background: s === size ? 'var(--theme-elevation-150)' : undefined }}>
-            {s.replace('x', '×')}{has(s) ? ' ✓' : ''}
-          </button>
-        ))}
-      </div>
-      <Slot key={placement} placement={placement} row={row} onSaved={(b) => setRows((l) => (l.some((x) => x.id === b.id) ? l.map((x) => (x.id === b.id ? b : x)) : [...l, b]))} onRemoved={(id) => setRows((l) => l.filter((x) => x.id !== id))} />
-    </section>
-  )
-}
-
-function AnnouncementTab({ initial }: { initial: Announcement }) {
-  const [a, setA] = useState({ enabled: initial.enabled, text: initial.text, url: initial.url, exp: dateOnly(initial.expiresAt) })
-  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
-  const [busy, setBusy] = useState(false)
-  const save = async () => {
-    setMsg(null)
-    if (a.enabled && !a.text.trim()) return setMsg({ ok: false, t: 'Write the announcement text.' })
-    setBusy(true)
-    try {
-      await api('/globals/site-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ announcement: { enabled: a.enabled, text: a.text.trim(), url: a.url.trim() || null, expiresAt: endOfDay(a.exp) } }) })
-      setMsg({ ok: true, t: 'Saved. The website shows it within a minute.' })
-    } catch (e) {
-      setMsg({ ok: false, t: (e as Error).message })
-    }
-    setBusy(false)
-  }
-  return (
-    <section style={card}>
-      <p style={{ opacity: 0.8, marginTop: 0 }}>A thin strip under the header on every page.</p>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <input type="checkbox" checked={a.enabled} onChange={(e) => setA({ ...a, enabled: e.target.checked })} style={{ width: 18, height: 18 }} /> Show announcement
-      </label>
-      <label style={label} htmlFor="an-t">Text (max 90 characters)</label>
-      <input id="an-t" style={input} maxLength={90} value={a.text} onChange={(e) => setA({ ...a, text: e.target.value })} />
-      <label style={label} htmlFor="an-u">Link (optional, e.g. /live or https://…)</label>
-      <input id="an-u" style={input} value={a.url} onChange={(e) => setA({ ...a, url: e.target.value })} />
-      <label style={label} htmlFor="an-e">Hide automatically after (optional)</label>
-      <input id="an-e" type="date" style={input} value={a.exp} onChange={(e) => setA({ ...a, exp: e.target.value })} />
-      <div style={{ marginTop: 14 }}>
-        <button type="button" style={{ ...btn, background: 'var(--theme-text)', color: 'var(--theme-bg)' }} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
-      </div>
-      {msg && <p style={{ color: msg.ok ? '#1a7f37' : '#c8102e' }}>{msg.t}</p>}
-    </section>
-  )
-}
-
-export default function BannersManager({ initial, announcement }: { initial: BannerRow[]; announcement: Announcement }) {
-  const [tab, setTab] = useState<'desktop' | 'mobile' | 'announcement'>('desktop')
+export default function BannersManager({ initial }: { initial: BannerRow[] }) {
+  const [tab, setTab] = useState<Device>('desktop')
   const [rows, setRows] = useState(initial)
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({})
+  const rowOf = (p: string) => rows.find((r) => r.placement === p)
+  const [sizes, setSizes] = useState<Record<string, string>>(() =>
+    // open each column on a size that already has a banner
+    Object.fromEntries((Object.keys(LAYOUT) as Device[]).flatMap((d) => LAYOUT[d].map((c) => [`${d}_${c.key}`, c.sizes.find((s) => initial.some((r) => r.placement === `${d}_${c.key}_${s}`)) ?? c.sizes[0]]))),
+  )
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const { setStepNav } = useStepNav()
   useEffect(() => setStepNav([{ label: 'Banners' }]), [setStepNav])
-  const tabBtn = (t: typeof tab, text: string) => (
-    <button type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} style={{ minHeight: 44, padding: '0 18px', border: 0, borderBottom: tab === t ? '3px solid var(--sn-red, #c8102e)' : '3px solid transparent', background: 'none', color: 'var(--theme-text)', fontWeight: tab === t ? 800 : 500, fontSize: 16, cursor: 'pointer' }}>{text}</button>
-  )
+
+  const get = (p: string) => drafts[p] ?? draftOf(rowOf(p))
+  const set = (p: string, change: Partial<Draft>) => {
+    setMsg(null)
+    setDrafts((all) => ({ ...all, [p]: { ...(all[p] ?? draftOf(rowOf(p))), dirty: true, error: '', ...change } }))
+  }
+  const dirty = Object.keys(drafts).filter((p) => drafts[p].dirty)
+  useEffect(() => {
+    if (!dirty.length) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty.length])
+
+  const pick = async (p: string, f: File | undefined) => {
+    if (!f) return
+    const [w, h] = p.split('_').pop()!.split('x').map(Number)
+    const wasDirty = get(p).dirty
+    try {
+      const s = await imageSize(f)
+      if (s.w !== w || s.h !== h) throw new Error(`This picture is ${s.w}×${s.h}. It must be exactly ${w}×${h} px.`)
+      set(p, { file: f, preview: URL.createObjectURL(f) })
+    } catch (e) {
+      set(p, { error: (e as Error).message, dirty: wasDirty })
+    }
+  }
+
+  const save = async () => {
+    setMsg(null)
+    if (!dirty.length) return setMsg({ ok: true, t: 'Nothing to save: no changes made.' })
+    setBusy(true)
+    let failed = 0
+    for (const p of dirty) {
+      const d = drafts[p]
+      const row = rowOf(p)
+      try {
+        if (!d.file && !row) throw new Error('Add a banner image first.')
+        if (d.url && !/^https?:\/\/\S+$/.test(d.url)) throw new Error('Banner URL must start with http:// or https://')
+        let image: number | string | undefined
+        if (d.file) {
+          const fd = new FormData()
+          fd.append('file', d.file)
+          fd.append('_payload', JSON.stringify({ alt: `Banner ${nice(p)}`, credit: 'Advertisement' }))
+          image = (await api('/media', { method: 'POST', body: fd })).doc.id
+        }
+        // An existing banner keeps its own name, pages and categories.
+        const data = { ...(row ? {} : { name: `Banner ${nice(p)}`, placement: p }), url: d.url || null, expiresAt: endOfDay(d.exp), active: d.active, ...(image ? { image } : {}) }
+        const { doc } = await api(`/banners${row ? `/${row.id}` : ''}?depth=1`, { method: row ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        const saved: BannerRow = { id: doc.id, placement: p, url: doc.url ?? '', expiresAt: doc.expiresAt ?? null, active: doc.active !== false, imageUrl: doc.image?.url ?? null }
+        setRows((l) => (row ? l.map((x) => (x.id === row.id ? saved : x)) : [...l, saved]))
+        setDrafts((all) => ({ ...all, [p]: draftOf(saved) }))
+      } catch (e) {
+        failed++
+        setDrafts((all) => ({ ...all, [p]: { ...all[p], error: (e as Error).message } }))
+        // show the problem: open the tab and size it belongs to
+        const [device, col, size] = p.split('_')
+        setTab(device as Device)
+        setSizes((s) => ({ ...s, [`${device}_${col}`]: size }))
+      }
+    }
+    setBusy(false)
+    setMsg(failed ? { ok: false, t: `${failed} banner not saved. See the red note below.` } : { ok: true, t: 'Saved. The website shows it within a minute.' })
+  }
+
+  const remove = async (p: string) => {
+    const row = rowOf(p)
+    if (!window.confirm('Remove this banner from the website?')) return
+    setBusy(true)
+    setMsg(null)
+    try {
+      if (row) await api(`/banners/${row.id}`, { method: 'DELETE' })
+      const left = rows.filter((x) => x.id !== row?.id)
+      setRows(left)
+      setDrafts((all) => ({ ...all, [p]: draftOf(left.find((x) => x.placement === p)) }))
+      setMsg({ ok: true, t: 'Banner removed.' })
+    } catch (e) {
+      setMsg({ ok: false, t: (e as Error).message })
+    }
+    setBusy(false)
+  }
+
   return (
-    <div style={{ maxWidth: 760 }}>
-      <div role="tablist" style={{ display: 'flex', flexWrap: 'wrap', borderBottom: '1px solid var(--theme-elevation-150)', marginBottom: 16 }}>
-        {tabBtn('desktop', 'Desktop')}
-        {tabBtn('mobile', 'Mobile')}
-        {tabBtn('announcement', 'Announcement')}
+    <div className="sn-bn">
+      <div className="sn-bn__bar">
+        <div role="tablist" aria-label="Device">
+          {(['desktop', 'mobile'] as const).map((t) => (
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className="sn-bn__tab" onClick={() => setTab(t)}>{t === 'desktop' ? 'Desktop' : 'Mobile'}</button>
+          ))}
+        </div>
+        <button type="button" className="sn-bn__save" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
       </div>
-      {tab !== 'announcement' && LAYOUT[tab].map((s) => <Group key={`${tab}-${s.key}`} device={tab} sec={s} rows={rows} setRows={setRows} />)}
-      {tab === 'announcement' && <AnnouncementTab initial={announcement} />}
+      <p role="status" className={`sn-bn__msg${msg && !msg.ok ? ' sn-bn__msg--bad' : ''}`}>{msg?.t}</p>
+
+      <div className={`sn-bn__cols sn-bn__cols--${tab}`}>
+        {LAYOUT[tab].map((c) => {
+          const group = `${tab}_${c.key}`
+          const size = sizes[group]
+          const p = `${group}_${size}`
+          const d = get(p)
+          return (
+            <section key={group} aria-label={c.title}>
+              <header><Pic device={tab} col={c.key} size={c.sizes[0]} /><h2>{c.title}</h2></header>
+              <div className="sn-bn__slot">
+                <label className={`sn-bn__pic${d.preview ? ' sn-bn__pic--on' : ''}`}>
+                  {d.preview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={d.preview} alt="Banner. Tap to change the image" />
+                  ) : (
+                    <>
+                      <svg viewBox="0 0 48 40" width="48" height="40" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="1" y="1" width="38" height="30" rx="2" /><circle cx="11" cy="10" r="3" /><path d="M1 26l11-9 9 7 8-10 10 10" /><circle cx="38" cy="31" r="8" fill="var(--theme-elevation-50)" /><path d="M38 35v-8m-3 3l3-3 3 3" /></svg>
+                      <span>Add Banner Image</span>
+                    </>
+                  )}
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} onChange={(e) => { void pick(p, e.target.files?.[0]); e.target.value = '' }} />
+                </label>
+                <div>
+                  <label htmlFor={`u-${group}`}>Banner URL (Optional)</label>
+                  <input id={`u-${group}`} className="sn-bn__in" inputMode="url" placeholder="Enter URL" value={d.url} onChange={(e) => set(p, { url: e.target.value.trim() })} />
+                  <label htmlFor={`e-${group}`}>Set Expiry date (Optional)</label>
+                  <input id={`e-${group}`} className="sn-bn__in" type="date" value={d.exp} onChange={(e) => set(p, { exp: e.target.value })} />
+                  {d.preview && (
+                    <div className="sn-bn__more">
+                      <label><input type="checkbox" checked={d.active} onChange={(e) => set(p, { active: e.target.checked })} /> Active</label>
+                      <button type="button" disabled={busy} onClick={() => remove(p)}>Remove</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <p className="sn-bn__note">{size.replace('x', '×')} px · {WHERE[p]}{d.preview ? ' · tap the image to change it' : ''}</p>
+              {d.error && <p role="alert" className="sn-bn__err">{d.error}</p>}
+              <div className="sn-bn__sizes" role="group" aria-label={`${c.title} size`}>
+                {c.sizes.map((s) => (
+                  <button key={s} type="button" aria-pressed={s === size} onClick={() => setSizes((all) => ({ ...all, [group]: s }))}>
+                    <Pic device={tab} col={c.key} size={s} />
+                    <span>{s}{rowOf(`${group}_${s}`) ? ' ✓' : ''}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )
+        })}
+      </div>
     </div>
   )
 }
