@@ -40,7 +40,7 @@ export default function BreakingNewsList({ initial }: { initial: Item[]; initial
   const btn: React.CSSProperties = { minHeight: 40, padding: '0 14px', borderRadius: 8, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-elevation-50)', color: 'var(--theme-text)', cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }
   return (
     <div style={{ maxWidth: 760 }}>
-      <p style={{ opacity: 0.8 }}>The red bar shows the newest 8 breaking stories. Tap Add new to write a breaking story: when you publish it, it joins the red bar.</p>
+      <p style={{ opacity: 0.8 }}>The red bar shows the newest 8 breaking stories. Tap Add new to write a breaking story: when you publish it, it joins the red bar. To change a story later, open it from Articles.</p>
       <div style={{ margin: '16px 0 8px' }}>
         <Link href="/admin/collections/articles/create?breaking=1" style={btn}>Add new</Link>
       </div>
@@ -56,7 +56,6 @@ export default function BreakingNewsList({ initial }: { initial: Item[]; initial
               <small style={{ opacity: 0.75 }}>{[t.category, when(t.date)].filter(Boolean).join(' · ')}</small>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-              <Link href={`/admin/collections/articles/${t.id}`} style={btn}>Edit</Link>
               <button type="button" style={btn} disabled={busy === t.id} onClick={() => act(t, 'push')}>🔔 Push</button>
               <button type="button" style={{ ...btn, borderColor: '#c8102e', color: '#c8102e' }} disabled={busy === t.id} onClick={() => act(t, 'trash')}>Delete</button>
             </div>
