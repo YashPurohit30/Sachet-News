@@ -5,7 +5,7 @@ import type { Payload, Where } from 'payload'
 const PENDING = '/admin/post-approval'
 const ACTIONS = [
   { href: PENDING, icon: '⏳', label: 'Pending Approval' },
-  { href: '/admin/collections/banners/create', icon: '▬', label: 'Add Banner' },
+  { href: '/admin/banners', icon: '▬', label: 'Banners' },
   { href: '/admin/collections/categories/create', icon: '▦', label: 'Create Category' },
   { href: '/', icon: '↗', label: 'View Website' },
 ]

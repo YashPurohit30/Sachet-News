@@ -39,6 +39,7 @@ import { default as default_34514e53065f66b9126afa8bad59500f } from '@/component
 import { default as default_6df543cba1838ebc1d54937b2e1ece9a } from '@/components/admin/NavShortcuts'
 import { default as default_9bbc0bc971d4ee1466e6dcea150f5ec8 } from '@/components/admin/PasswordEye'
 import { default as default_cb6fb89bf98f385a6b1ea2c95b38a8a2 } from '@/components/admin/BreakingNewsView'
+import { default as default_9769bd947bf904183583fcd278cfa5a6 } from '@/components/admin/BannersView'
 import { default as default_7737f88ef77fb5894b6f19966ac3bd69 } from '@/components/admin/PostApprovalView'
 import { default as default_46176c3896708593c69d43e421e60842 } from '@/components/admin/DisplayOrderView'
 import { default as default_b2db689f69a0d5bb1a1116d6272d498c } from '@/components/admin/UnusedMediaView'
@@ -87,6 +88,7 @@ export const importMap = {
   "@/components/admin/NavShortcuts#default": default_6df543cba1838ebc1d54937b2e1ece9a,
   "@/components/admin/PasswordEye#default": default_9bbc0bc971d4ee1466e6dcea150f5ec8,
   "@/components/admin/BreakingNewsView#default": default_cb6fb89bf98f385a6b1ea2c95b38a8a2,
+  "@/components/admin/BannersView#default": default_9769bd947bf904183583fcd278cfa5a6,
   "@/components/admin/PostApprovalView#default": default_7737f88ef77fb5894b6f19966ac3bd69,
   "@/components/admin/DisplayOrderView#default": default_46176c3896708593c69d43e421e60842,
   "@/components/admin/UnusedMediaView#default": default_b2db689f69a0d5bb1a1116d6272d498c,
