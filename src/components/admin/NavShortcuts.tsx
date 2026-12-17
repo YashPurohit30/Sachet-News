@@ -3,7 +3,7 @@ import React from 'react'
 import CloseMenuOnTap from './CloseMenuOnTap'
 
 /**
- * Top of the sidebar, as in the client's menu list: Home · Breaking news · Post for approval · Display order.
+ * Top of the sidebar, as in the client's menu list: Home · Breaking news · Post for approval · Display order · Banners.
  * Writers/interns only see Home.
  */
 export default function NavShortcuts({ user }: { user?: { role?: string } | null }) {
@@ -13,6 +13,7 @@ export default function NavShortcuts({ user }: { user?: { role?: string } | null
     { href: '/admin/breaking-news', label: 'Breaking News' },
     { href: '/admin/post-approval', label: 'Post for Approval' },
     { href: '/admin/display-order', label: 'Display Order' },
+    { href: '/admin/banners', label: 'Banners' },
   ]
   return (
     <div className="sn-shortcuts">

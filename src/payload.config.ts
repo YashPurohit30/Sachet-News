@@ -53,6 +53,7 @@ export default buildConfig({
       providers: ['@/components/admin/PasswordEye'],
       views: {
         breakingNews: { Component: '@/components/admin/BreakingNewsView', path: '/breaking-news' },
+        banners: { Component: '@/components/admin/BannersView', path: '/banners' },
         postApproval: { Component: '@/components/admin/PostApprovalView', path: '/post-approval' },
         displayOrder: { Component: '@/components/admin/DisplayOrderView', path: '/display-order' },
         unusedMedia: { Component: '@/components/admin/UnusedMediaView', path: '/unused-media' },

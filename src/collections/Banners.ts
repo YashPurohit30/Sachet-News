@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { editorNav, isEditorOrAdmin, isStaff } from '../access'
+import { isEditorOrAdmin, isStaff } from '../access'
 import { refreshAll } from '../lib/revalidate'
 
 /**
@@ -13,7 +13,7 @@ export const Banners: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Content Creation',
-    hidden: editorNav, // Admin + Editor (writers do not see Banners)
+    hidden: true, // managed on the Banners screen (/admin/banners: Desktop / Mobile / Announcement tabs)
     defaultColumns: ['name', 'placement', 'pages', 'active', 'expiresAt'],
     description: 'Ads (Publive style). Pick the placement (device + column + size), upload an image of EXACTLY that size, set pages and expiry. Announcement bar text: Settings → Site Settings → Announcement.',
   },
