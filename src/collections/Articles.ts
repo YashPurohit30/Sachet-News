@@ -3,9 +3,8 @@ import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { slugField } from '../fields/slug'
 import { refreshArticlePaths } from '../lib/revalidate'
 import { logActivity } from '../lib/activity'
-import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { YouTubeBlock } from '../blocks/youtube'
-import { slugify } from '../lib/slugify'
 
 /** Writers (role "reporter") get a short form: this hides the extra fields from them. */
 const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
@@ -46,11 +45,16 @@ export const Articles: CollectionConfig = {
     group: 'Content Creation',
     // "Preview" button: shows the saved draft exactly as readers will see it (staff only, not indexed).
     preview: (doc, { req }) => (doc?.id ? `${new URL(req.url ?? 'http://localhost').origin}/preview/${doc.id}` : null),
-    components: { edit: { PublishButton: '@/components/admin/PublishControls' } },
+    components: { edit: { PublishButton: '@/components/admin/PublishControls' }, beforeListTable: ['@/components/admin/ArticleListTabs'] },
     defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt', 'rowActions'],
     listSearchableFields: ['title', 'slug', 'summary'],
     // Opening "Create" makes an empty draft at once (autosave). Hide those until a title is typed.
-    baseListFilter: () => ({ title: { exists: true } }),
+    // All Articles = published only; Drafts is its own view (?status=draft); Trash is Payload's Trash tab.
+    baseListFilter: ({ req }): Where => {
+      const q = (req?.query ?? {}) as Record<string, unknown>
+      if (q.trash === 'true') return { title: { exists: true } }
+      return { and: [{ title: { exists: true } }, { _status: { equals: q.status === 'draft' ? 'draft' : 'published' } }] }
+    },
   },
   trash: true, // delete = move to Trash (restorable from the list's Trash tab); editors/admins only
   access: {
@@ -206,20 +210,6 @@ export const Articles: CollectionConfig = {
               ...slugField(),
               label: 'URL',
               admin: { components: { Field: '@/components/admin/SlugField' } },
-              hooks: {
-                // Safety net for API saves: empty URL -> made from the title, made unique.
-                beforeValidate: [
-                  async ({ value, data, originalDoc, req }) => {
-                    if (value || originalDoc?.slug || !data?.title) return value
-                    const base = slugify(data.title) || 'story'
-                    for (let n = 1; ; n++) {
-                      const candidate = n === 1 ? base : `${base}-${n}`
-                      const { totalDocs } = await req.payload.count({ collection: 'articles', where: { slug: { equals: candidate } }, overrideAccess: true })
-                      if (!totalDocs) return candidate
-                    }
-                  },
-                ],
-              },
             } as TextField,
             { name: 'summary', type: 'textarea', required: true, maxLength: 300, label: 'Summary', admin: { condition: notBreaking } },
             {
@@ -242,7 +232,7 @@ export const Articles: CollectionConfig = {
               label: 'Body',
               required: true,
               validate: bodyRequired,
-              editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, BlocksFeature({ blocks: [YouTubeBlock] })] }),
+              editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== 'heading'), HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BlocksFeature({ blocks: [YouTubeBlock] })] }),
               admin: { condition: (_, s) => s?.type !== 'live', description: 'Put the key facts (who/what/where/when) in the first paragraph.' },
             },
             {
@@ -423,7 +413,7 @@ export const Articles: CollectionConfig = {
       label: 'Priority (top story)',
       defaultValue: false,
       access: { update: ({ req }) => (req.user as { role?: string } | null)?.role !== 'reporter' },
-      admin: { position: 'sidebar', condition: fullForm, description: 'Shows this story in the home slider. Set the order in Display Order (sidebar).' },
+      admin: { hidden: true, position: 'sidebar', description: 'Set from the Display Order screen (not shown in the story form).' },
     },
     {
       name: 'featuredRank',

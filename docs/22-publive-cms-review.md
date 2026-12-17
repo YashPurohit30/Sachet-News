@@ -59,6 +59,7 @@ Content types: Article, Video, Web Story, Photo Gallery, Live Blog, Newsletter, 
 | Breaking, Featured (lead) flags | Done; Lead order via `featuredRank` (2026-12-06) |
 | Live Blog, Web Story, Video embed | Done (Live type, `web-stories`, YouTube embed) |
 | Schedule, drafts | Done (`schedulePublish`, drafts) |
+| Raghav feedback 2026-12-17 | URL typed by hand (not made from the title); Schedule shows only date and time; body sub heads H2/H3/H4 (large/medium/small, `.prose-hi` in `styles.css`); Priority checkbox hidden (use Display Order); Articles list = Published by default, `?status=draft` Drafts, Payload Trash tab (`ArticleListTabs`); Breaking = plain list with Edit / Push / Delete per row |
 | Redirects, subscribers, horoscope | Done (extra) |
 | Roles | admin / editor / reporter – see docs/24 |
 | Admin look | Navy sidebar, grouped menu, Quick Actions (2026-12-05) |

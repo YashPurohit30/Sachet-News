@@ -12,7 +12,7 @@ export default async function BreakingNewsView({ initPageResult, params, searchP
   let current: Item[] = []
   let ticker = true
   if (allowed) {
-    const select = { title: true, category: true, slug: true, summary: true, heroImage: true } as const
+    const select = { title: true, category: true, slug: true, summary: true, publishedAt: true } as const
     const [on, settings] = await Promise.all([
       req.payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, breaking: { equals: true } }, sort: '-publishedAt', limit: 50, depth: 1, select, overrideAccess: true }),
       req.payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true }),
@@ -23,7 +23,7 @@ export default async function BreakingNewsView({ initPageResult, params, searchP
       summary: d.summary ?? '',
       url: typeof d.category === 'object' && d.category ? `/${d.category.slug}/${d.slug}` : '',
       category: typeof d.category === 'object' && d.category ? d.category.name : '',
-      image: typeof d.heroImage === 'object' && d.heroImage ? (d.heroImage.sizes?.card?.url ?? d.heroImage.url ?? null) : null,
+      date: d.publishedAt ?? '',
     })
     current = on.docs.map(toItem)
     ticker = settings.homeSections?.showTicker !== false

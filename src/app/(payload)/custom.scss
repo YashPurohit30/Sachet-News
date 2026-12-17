@@ -125,3 +125,11 @@ html[data-sn-breaking] .doc-controls__popup, .collection-edit--articles .doc-con
 #sn-nav-bar { position: fixed; top: 0; left: 0; z-index: 99999; height: 4px; width: 0; opacity: 0; background: var(--sn-red); pointer-events: none; }
 #sn-nav-bar.on { opacity: 1; animation: sn-bar 25s cubic-bezier(.1, .7, .3, 1) forwards; }
 @keyframes sn-bar { to { width: 94%; } }
+
+/* Schedule: only date + time (no Publish/Unpublish type choice) */
+.schedule-publish__scheduler > .field-label:first-child,
+.schedule-publish__type { display: none; }
+/* Body sub heads look different in the editor too */
+.collection-edit--articles .rich-text-lexical h2 { font-size: 24px; font-weight: 800; }
+.collection-edit--articles .rich-text-lexical h3 { font-size: 20px; font-weight: 800; }
+.collection-edit--articles .rich-text-lexical h4 { font-size: 17px; font-weight: 800; }
