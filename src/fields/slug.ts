@@ -9,8 +9,9 @@ export const slugField = (description = 'English, lowercase, hyphens only. Do no
   unique: true,
   index: true,
   admin: { position: 'sidebar', description },
+  hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.replace(/-+$/, '') : value)] }, // a trailing hyphen (typed space) is dropped
   validate: (v: unknown) =>
-    typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)
+    typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*-?$/.test(v)
       ? true
       : 'Use lowercase English letters, numbers and single hyphens (e.g. gold-price-today-falls)',
 })
