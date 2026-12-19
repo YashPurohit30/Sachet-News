@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { pageMeta } from '@/lib/seo'
 import { SITE_NAME_HI } from '@/lib/site'
-import { CatBlock, Empty, Section, StoryCard } from '@/components/Cards'
+import { CatBlock, Empty, NewsCard, Section } from '@/components/Cards'
 import { AdSlot } from '@/components/AdSlot'
 import { Slider } from '@/components/home/Slider'
 import { StateCard } from '@/components/home/StateCard'
@@ -45,7 +45,7 @@ export default async function HomePage() {
       <AdSlot kind="top" page="home" />
       <section className="mt-[22px]">
         <Slider items={slides} />
-        {rest.length > 0 && <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">{rest.map((c) => <StoryCard key={c.id} c={c} heading="h2" />)}</div>}
+        {rest.length > 0 && <div className="mt-4 rounded-[14px] border border-line bg-card px-3.5 sm:grid sm:gap-3.5 sm:border-0 sm:bg-transparent sm:px-0 sm:grid-cols-2 lg:grid-cols-5">{rest.map((c) => <NewsCard key={c.id} c={c} />)}</div>}
       </section>
 
       {states.length > 0 && <Section title="राज्यवार ख़बरें"><StateCard tabs={states} /></Section>}
