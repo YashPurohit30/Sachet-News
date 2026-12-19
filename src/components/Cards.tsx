@@ -27,6 +27,25 @@ export function RowN({ c }: { c: Card }) {
   )
 }
 
+/**
+ * Normal story under the home lead cards. Phone: compact row (small photo left, category + headline right), so it never
+ * looks like a lead story. Tablet/desktop: small card with the photo on top.
+ */
+export function NewsCard({ c }: { c: Card }) {
+  return (
+    <article className="border-b border-line last:border-0 sm:overflow-hidden sm:rounded-[14px] sm:border sm:bg-card sm:last:border">
+      <Link href={c.href} className="flex gap-3 py-3 sm:block sm:py-0">
+        <Thumb c={c} className="!w-28 flex-none self-start !rounded-[10px] sm:!w-full sm:!rounded-none" sizes="(max-width: 640px) 112px, 300px" />
+        <div className="min-w-0 flex-1 sm:px-3.5 sm:pt-3 sm:pb-3.5">
+          <span className={`text-xs font-bold ${c.breaking || c.live ? 'text-red' : 'text-navy'}`}>{c.live ? '● LIVE' : c.breaking ? 'BREAKING' : c.cat}</span>
+          <h2 className="mt-0.5 text-base leading-[1.45] font-bold"><Title c={c} /></h2>
+          <div className="mt-1.5 text-[13px] text-ink3"><Ago at={c.at} /></div>
+        </div>
+      </Link>
+    </article>
+  )
+}
+
 /** Card with category tag over the photo (category / latest / search pages). */
 export function StoryCard({ c, heading = 'h3', priority = false }: { c: Card; heading?: 'h2' | 'h3'; priority?: boolean }) {
   const H = heading
