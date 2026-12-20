@@ -10,19 +10,19 @@ export const Title = ({ c }: { c: Card }) => (
   </>
 )
 
-/** Plain row: headline left, photo right, no category label (client's layout). */
+/** Plain row: small photo left (centred on the text), headline right, no category label. Same look as the home NewsCard row. */
 export function RowN({ c }: { c: Card }) {
   return (
-    <article className="flex gap-3 border-b border-line py-3 last:border-0">
-      <div className="flex-1">
-        <h3 className="text-base leading-[1.4] font-semibold">
-          <Link href={c.href}><Title c={c} /></Link>
-        </h3>
-        <div className="mt-1.5 text-[13px] text-ink3"><Ago at={c.at} /></div>
-      </div>
+    <article className="flex items-center gap-3 border-b border-line py-3 last:border-0">
       <Link href={c.href} tabIndex={-1} aria-hidden="true" className="flex-none">
         <Thumb c={c} className="!w-28 !rounded-[10px]" sizes="112px" />
       </Link>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-[15px] leading-[1.45] font-semibold">
+          <Link href={c.href}><Title c={c} /></Link>
+        </h3>
+        <div className="mt-1 text-[13px] text-ink3"><Ago at={c.at} /></div>
+      </div>
     </article>
   )
 }
@@ -34,12 +34,12 @@ export function RowN({ c }: { c: Card }) {
 export function NewsCard({ c }: { c: Card }) {
   return (
     <article className="border-b border-line last:border-0 sm:overflow-hidden sm:rounded-[14px] sm:border sm:bg-card sm:last:border">
-      <Link href={c.href} className="flex gap-3 py-3 sm:block sm:py-0">
-        <Thumb c={c} className="!w-28 flex-none self-start !rounded-[10px] sm:!w-full sm:!rounded-none" sizes="(max-width: 640px) 112px, 300px" />
+      <Link href={c.href} className="flex items-center gap-3 py-3 sm:block sm:py-0">
+        <Thumb c={c} className="!w-28 flex-none !rounded-[10px] sm:!w-full sm:!rounded-none" sizes="(max-width: 640px) 112px, 300px" />
         <div className="min-w-0 flex-1 sm:px-3.5 sm:pt-3 sm:pb-3.5">
           <span className={`text-xs font-bold ${c.breaking || c.live ? 'text-red' : 'text-navy'}`}>{c.live ? '● LIVE' : c.breaking ? 'BREAKING' : c.cat}</span>
-          <h2 className="mt-0.5 text-base leading-[1.45] font-bold"><Title c={c} /></h2>
-          <div className="mt-1.5 text-[13px] text-ink3"><Ago at={c.at} /></div>
+          <h2 className="mt-0.5 text-[15px] leading-[1.45] font-semibold sm:text-base sm:font-bold"><Title c={c} /></h2>
+          <div className="mt-1 text-[13px] text-ink3"><Ago at={c.at} /></div>
         </div>
       </Link>
     </article>

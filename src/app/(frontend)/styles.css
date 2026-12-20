@@ -135,7 +135,7 @@
   .tl time { display: block; font: 700 13px var(--font-inter), sans-serif; color: var(--red); margin-bottom: 4px; }
 
   /* article body (Lexical output) */
-  .prose-hi p { font-size: calc(17px * var(--fs, 1)); line-height: 1.9; margin-bottom: 18px; }
+  .prose-hi p { font-size: calc(16px * var(--fs, 1)); line-height: 1.85; margin-bottom: 16px; }
   /* sub heads: H2 = large, H3 = medium, H4 = small (chosen in the body editor) */
   .prose-hi h2 { font-size: calc(24px * var(--fs, 1)); line-height: 1.5; font-weight: 800; margin: 28px 0 10px; }
   .prose-hi h3 { font-size: calc(20px * var(--fs, 1)); line-height: 1.55; font-weight: 800; margin: 24px 0 8px; }

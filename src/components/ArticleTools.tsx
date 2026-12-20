@@ -6,13 +6,14 @@ export function ArticleTools({ title }: { title: string }) {
   const [fs, setFs] = useState(1)
   const [msg, setMsg] = useState('')
   useEffect(() => {
-    const v = Number(localStorage.getItem('sn-fs')) || 1
+    // 'sn-fs2': the body got smaller on 2026-12-20, so an old A+ choice ('sn-fs') starts again from the normal size
+    const v = Number(localStorage.getItem('sn-fs2')) || 1
     setFs(v)
   }, [])
   useEffect(() => {
     document.documentElement.style.setProperty('--fs', String(fs))
   }, [fs])
-  const set = (v: number) => { const n = Math.min(1.4, Math.max(0.85, +(v).toFixed(2))); setFs(n); localStorage.setItem('sn-fs', String(n)) }
+  const set = (v: number) => { const n = Math.min(1.4, Math.max(0.85, +(v).toFixed(2))); setFs(n); localStorage.setItem('sn-fs2', String(n)) }
   const share = async () => {
     const url = location.href
     try {

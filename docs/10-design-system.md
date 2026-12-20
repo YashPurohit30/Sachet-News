@@ -15,7 +15,7 @@ Dark mode follows `prefers-color-scheme` automatically via `light-dark()` tokens
 - Wordmark "SACHET" (white, red triangle inside the A) with red "NEWS" between two red lines (client's logo option 3). SVG component `src/components/Logo.tsx`, used in header, drawer and footer.
 
 ## Component Primitives
-Shared components live in `src/components/` (`Cards.tsx`: RowN, StoryCard, CatBlock, Section, Ad; `Thumb.tsx`; `Social.tsx`; `header/*`; `home/*`). Component classes (`.sh`, `.thumb`, `.tagpill`, `.ad-*`, `.tl`, `.prose-hi`, drawer, slider, ticker) are in `styles.css` under `@layer components`. Image placeholders use a gradient until an editor adds a photo.
+Shared components live in `src/components/` (`Cards.tsx`: RowN and NewsCard (small photo left, centred on the text), StoryCard, CatBlock, Section, Ad; `Thumb.tsx`; `Social.tsx`; `header/*`; `home/*`). Component classes (`.sh`, `.thumb`, `.tagpill`, `.ad-*`, `.tl`, `.prose-hi`, drawer, slider, ticker) are in `styles.css` under `@layer components`. Image placeholders use a gradient until an editor adds a photo.
 
 ## Voice & Copy
 - Site and menus in Hindi (Devanagari); keep searchable terms in Latin script (IND vs ENG, Sensex, UPI). Labels BREAKING / LIVE are English. Footer links are English.
