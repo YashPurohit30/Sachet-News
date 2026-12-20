@@ -69,10 +69,10 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
         {liveNow ? <><i className="ldot" />LIVE</> : a.breaking ? 'BREAKING NEWS' : cat.name}
         {a.contentLabel && a.contentLabel !== 'staff' && <span className="ml-2 rounded bg-chip px-1.5 py-0.5 text-ink2">{LABEL[a.contentLabel]}</span>}
       </span>
-      <h1 className="my-2.5 text-[clamp(26px,5vw,40px)] leading-[1.25] font-extrabold tracking-[-0.4px] text-balance">
+      <h1 className="my-2.5 text-[clamp(27px,5vw,41px)] leading-[1.25] font-extrabold tracking-[-0.4px] text-balance">
         {liveNow && <span className="mr-1 font-latin text-red">LIVE:</span>}{a.title}
       </h1>
-      <p className="text-lg leading-normal text-ink2">{a.summary}</p>
+      <p className="summary-hi text-ink2">{a.summary}</p>
 
       <div className="my-4 flex flex-wrap items-center gap-2.5 border-y border-line py-3">
         <span className="grid size-10 place-items-center rounded-full bg-red font-extrabold text-white" aria-hidden="true">{a.hideAuthor ? 'स' : author.name[0]}</span>

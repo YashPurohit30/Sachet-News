@@ -135,11 +135,14 @@
   .tl time { display: block; font: 700 13px var(--font-inter), sans-serif; color: var(--red); margin-bottom: 4px; }
 
   /* article body (Lexical output) */
-  .prose-hi p { font-size: calc(16px * var(--fs, 1)); line-height: 1.85; margin-bottom: 16px; }
+  /* body text = summary size (client: "summary and body same"); A−/A+ (--fs) scales both together */
+  .summary-hi { font-size: calc(18px * var(--fs, 1)); line-height: 1.6; }
+  .prose-hi p, .prose-hi li, .prose-hi blockquote { font-size: calc(18px * var(--fs, 1)); line-height: 1.85; }
+  .prose-hi p { margin-bottom: 18px; }
   /* sub heads: H2 = large, H3 = medium, H4 = small (chosen in the body editor) */
   .prose-hi h2 { font-size: calc(24px * var(--fs, 1)); line-height: 1.5; font-weight: 800; margin: 28px 0 10px; }
   .prose-hi h3 { font-size: calc(20px * var(--fs, 1)); line-height: 1.55; font-weight: 800; margin: 24px 0 8px; }
-  .prose-hi h4 { font-size: calc(17px * var(--fs, 1)); line-height: 1.6; font-weight: 800; margin: 20px 0 6px; color: var(--red); }
+  .prose-hi h4 { font-size: calc(18px * var(--fs, 1)); line-height: 1.6; font-weight: 800; margin: 20px 0 6px; color: var(--red); }
   .prose-hi ul { list-style: disc; margin: 0 0 18px 22px; }
   .prose-hi ol { list-style: decimal; margin: 0 0 18px 22px; }
   .prose-hi a { color: var(--red); font-weight: 600; text-decoration: underline; }
