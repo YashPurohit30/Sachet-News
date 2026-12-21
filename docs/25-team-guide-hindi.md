@@ -49,3 +49,8 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - **Lead (home slider):** menu → **Display Order** → khabar chuno → **+ Add** → **Save order**.
 - **Video:** Body mein `/` dabao → **YouTube Video**.
 
+
+## ख़बर में सब-हेडिंग और Meta Keywords (2026-12-21)
+- किसी लाइन को Heading 2 / 3 / 4 बनाना: लाइन पर टैप करें, फिर ऊपर टूलबार में "Normal Text" → Heading 2। फ़ोन पर कीबोर्ड खुला हो तब भी टूलबार और Save पट्टी ऊपर दिखती रहती है।
+- छोटा तरीका: नई लाइन की शुरुआत में `/` लिखें, मेनू से Heading 2 / 3 / 4 चुनें।
+- Meta Keywords: पूरी लिस्ट कॉमा (,) के साथ पेस्ट करें और Enter दबाएँ; हर keyword अलग बन जाएगा। पेज पर पहले 10 keywords जाते हैं।
