@@ -3,6 +3,7 @@ import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { slugField } from '../fields/slug'
 import { refreshArticlePaths } from '../lib/revalidate'
 import { logActivity } from '../lib/activity'
+import { splitKeywords } from '../lib/keywords'
 import { BlocksFeature, FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { YouTubeBlock } from '../blocks/youtube'
 
@@ -339,7 +340,15 @@ export const Articles: CollectionConfig = {
               fields: [
                 { name: 'metaTitle', type: 'text', label: 'Meta Title', required: true, validate: seoRequired, maxLength: 60, admin: { description: 'Required. Up to 60 characters.' } },
                 { name: 'metaDescription', type: 'textarea', label: 'Meta Description', required: true, validate: seoRequired, maxLength: 160, admin: { description: 'Required. Up to 160 characters.' } },
-                { name: 'newsKeywords', type: 'text', hasMany: true, label: 'Meta Keywords', admin: { description: 'Up to 10 short phrases.' } },
+                {
+                  name: 'newsKeywords',
+                  type: 'text',
+                  hasMany: true,
+                  label: 'Meta Keywords',
+                  // a comma-separated line pasted as one entry is split into separate keywords (also on save)
+                  hooks: { beforeValidate: [({ value }) => (Array.isArray(value) ? splitKeywords(value) : value)] },
+                  admin: { description: 'Paste a comma-separated list and each phrase becomes its own keyword. The first 10 go on the page.', components: { Field: '@/components/admin/KeywordsField' } },
+                },
                 { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Exclude from search engines (hide from Google, e.g. PR copy)' },
               ],
             },

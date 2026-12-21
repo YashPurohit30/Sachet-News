@@ -216,7 +216,7 @@ export interface Article {
    */
   metaDescription: string;
   /**
-   * Up to 10 short phrases.
+   * Paste a comma-separated list and each phrase becomes its own keyword. The first 10 go on the page.
    */
   newsKeywords?: string[] | null;
   noindex?: boolean | null;
