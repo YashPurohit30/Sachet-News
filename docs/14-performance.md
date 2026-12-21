@@ -34,7 +34,7 @@
 | Image sitemap entries, `lastmod` for home/categories/authors, syndicated (`canonicalUrl`) stories excluded | `src/app/sitemap.ts`, news sitemap, RSS |
 | Publisher inline in NewsArticle (name + logo), image fallback, `sameAs` from Site settings → social, LiveBlogPosting `coverageEndTime` when "Live coverage finished" | `src/lib/schema.ts` |
 | ads.txt served from Site settings | `src/app/ads.txt/route.ts` |
-| Live SEO score in the article editor | `src/components/admin/SeoChecklist.tsx` |
+| Live SEO score in the article editor (Heading 25–110 characters, Meta Title up to 60, Description 70–160, image, 150+ words; each check measures the number its label shows) | `src/components/admin/SeoChecklist.tsx` |
 | Real published/updated dates (`modifiedAt` changes only on "Significant update") | `src/collections/Articles.ts` hook |
 | Alt text + credit required on every image | `src/collections/Media.ts` |
 | Empty author pages are `noindex` | `src/app/(frontend)/author/[slug]/page.tsx` |

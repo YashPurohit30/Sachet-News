@@ -30,11 +30,13 @@ export default function SeoChecklist() {
   const live = f.type === 'live'
   const bodyText = text(f.body)
   const words = bodyText.split(/\s+/).filter(Boolean).length
-  const effTitle = f.metaTitle || f.title
   const effDesc = f.metaDescription || f.summary
+  const metaLen = f.metaTitle.length
 
+  // Each check measures exactly the number its label shows (the old Heading check used the Meta Title for the upper limit).
   const checks: Check[] = [
-    { ok: f.title.length >= 25 && effTitle.length <= 110, label: `Heading length (${f.title.length})`, tip: '25–110 characters.' },
+    { ok: f.title.length >= 25 && f.title.length <= 110, label: `Heading length (${f.title.length})`, tip: '25–110 characters.' },
+    { ok: metaLen >= 1 && metaLen <= 60, label: `Meta Title (${metaLen})`, tip: metaLen ? 'Up to 60 characters: shorten it.' : 'Write a Meta Title (up to 60 characters).' },
     { ok: effDesc.length >= 70 && effDesc.length <= 160, label: `Description 70–160 (${effDesc.length})`, tip: 'Summary or Meta Description.' },
     { ok: !!f.hero, label: 'Image added', tip: 'Required to publish.' },
     live
