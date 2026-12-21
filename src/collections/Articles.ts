@@ -166,20 +166,10 @@ export const Articles: CollectionConfig = {
       },
     ],
     afterChange: [
-      // Opening "Create" leaves an empty draft behind if nothing is typed: remove this person's old empty drafts (older than 10 min).
-      async ({ doc, req, operation }) => {
-        if (operation !== 'create' || !req.user || req.context?.skipLog) return
-        try {
-          await req.payload.delete({
-            collection: 'articles',
-            where: { and: [{ createdBy: { equals: req.user.id } }, { title: { exists: false } }, { id: { not_equals: doc.id } }, { createdAt: { less_than: new Date(Date.now() - 10 * 60_000).toISOString() } }] },
-            overrideAccess: true,
-            context: { skipLog: true, skipRevalidate: true },
-          })
-        } catch (e) {
-          req.payload.logger.error(`empty-draft cleanup failed: ${String(e)}`)
-        }
-      },
+      // NOTE (2026-12-22): there used to be a hook here that deleted "empty" drafts (no title) when the same person opened
+      // Create again. It looked at the main table, but Payload writes draft saves only to the versions table, so a fully
+      // written, never-published draft still has no title there and was deleted for good. Removed: nothing deletes drafts
+      // automatically any more. Empty drafts stay hidden from the list (baseListFilter) and harm nothing.
       // Activity log: who did what.
       async ({ doc, previousDoc, req, operation }) => {
         if (req.context?.skipRevalidate || req.context?.skipLog) return
