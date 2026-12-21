@@ -27,3 +27,23 @@ Copy `.env.example` → `.env`. Never commit real secrets.
 - Without `ALLOW_INDEXING=true` the whole site is `noindex, follow` (meta + header) while robots.txt still allows crawling – safe for staging and testable by SEO tools.
 - The first user created at `/admin` (or by `npm run seed`) becomes admin.
 - Schema changes are applied automatically by Payload in dev (push mode). TODO: switch to migrations (`payload migrate`) before production.
+
+## Tests
+Never run the integration or browser tests against the live site: they create users and stories. Use a throw-away local database.
+
+| Command | What it checks | Needs a server? |
+|---|---|---|
+| `npm run test:unit` | Pure functions: slugify, URL rule, keywords, YouTube links, SEO meta, schema.org JSON-LD, cards (`tests/unit/`) | No |
+| `npm run test:int` | Real API calls: roles and access, draft → publish rules, redirects, Trash, approval, Display Order, banners, sign-up, uploads, draft leaks, SEO files, page status codes (`tests/int/`) | Yes |
+| `npm run test:e2e` | Browser tests at phone (375 px) and desktop width: public pages and the admin (`tests/e2e/`) | Yes |
+
+Local test server (Docker Postgres on port 5440):
+```bash
+docker start sachet-pg
+docker exec sachet-pg psql -U postgres -c "drop database if exists sachet_test" -c "create database sachet_test"
+DATABASE_URL=postgres://postgres:<password>@localhost:5440/sachet_test npm run migrate
+DATABASE_URL=postgres://postgres:<password>@localhost:5440/sachet_test npx next dev -p 3411
+SEED_URL=http://localhost:3411 node scripts/seed.mjs   # seed admin: admin@sachet.local
+```
+`TEST_URL` (default `http://localhost:3411`), `TEST_ADMIN_EMAIL` and `TEST_ADMIN_PASSWORD` override the defaults. `scripts/vitest.mjs` runs Vitest from the folder spelled `C:\…`; on Windows a terminal opened at `c:\…` otherwise finds no tests.
+Run all three before every release; add a test for every bug fixed (see the `REGRESSION` tests).

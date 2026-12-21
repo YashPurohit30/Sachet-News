@@ -1,0 +1,393 @@
+/**
+ * Integration / regression tests against a RUNNING local server with a seeded test database.
+ * Never point TEST_URL at the live site: these tests create users and stories.
+ *   TEST_URL=http://localhost:3411 npm run test:int   (see docs/15-environment-setup.md → Tests)
+ */
+import { beforeAll, describe, expect, it } from 'vitest'
+
+const BASE = (process.env.TEST_URL || 'http://localhost:3411').replace(/\/$/, '')
+if (/vercel\.app|sachet(news|today)\.(com|in)/.test(BASE)) throw new Error('TEST_URL must be a local test server, never the live site')
+
+const ADMIN = { email: process.env.TEST_ADMIN_EMAIL || 'admin@sachet.local', password: process.env.TEST_ADMIN_PASSWORD || 'Sachet#Dev2026' }
+const RUN = Date.now().toString(36)
+const PW = 'Test#Pass2026'
+
+type Json = Record<string, any>
+async function call(path: string, opts: { method?: string; token?: string; body?: unknown; redirect?: RequestRedirect } = {}) {
+  const res = await fetch(BASE + path, {
+    method: opts.method || 'GET',
+    redirect: opts.redirect || 'follow',
+    headers: { ...(opts.body !== undefined ? { 'content-type': 'application/json' } : {}), ...(opts.token ? { Authorization: `JWT ${opts.token}` } : {}) },
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+  })
+  const text = await res.text()
+  let json: Json = {}
+  try { json = JSON.parse(text) } catch { /* not JSON */ }
+  return { status: res.status, json, text, headers: res.headers }
+}
+const login = async (email: string, password: string) => (await call('/api/users/login', { method: 'POST', body: { email, password } })).json.token as string
+const lexical = (text: string) => ({ root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, textFormat: 0, children: [{ type: 'text', version: 1, text, format: 0, detail: 0, mode: 'normal', style: '' }] }] } })
+
+let admin = '', editor = '', reporter = '', reporter2 = ''
+let reporterId = 0
+let cat: Json, cat2: Json, tag: Json, media: Json, author: Json
+
+/** Everything needed to publish a story from the form. */
+const full = (over: Json = {}) => ({
+  title: `परीक्षण ख़बर ${RUN} ${Math.random().toString(36).slice(2, 6)}`,
+  slug: `test-${RUN}-${Math.random().toString(36).slice(2, 8)}`,
+  summary: 'यह एक परीक्षण ख़बर का सार है जो सत्तर अक्षरों से अधिक लंबा होना चाहिए ताकि जाँच पूरी हो सके।',
+  body: lexical('परीक्षण ख़बर की बॉडी।'),
+  category: cat.id,
+  author: author.id,
+  tags: [tag.id],
+  heroImage: media.id,
+  metaTitle: 'परीक्षण मेटा टाइटल',
+  metaDescription: 'परीक्षण मेटा विवरण जो काफ़ी लंबा है ताकि सत्तर अक्षर की सीमा पार हो जाए और जाँच पास हो।',
+  type: 'article',
+  ...over,
+})
+const publish = (token: string, over: Json = {}) => call('/api/articles', { method: 'POST', token, body: { ...full(over), _status: 'published' } })
+
+beforeAll(async () => {
+  const up = await fetch(BASE + '/api/users/me').catch(() => null)
+  if (!up) throw new Error(`No server at ${BASE}. Start the local test server first (docs/15-environment-setup.md → Tests).`)
+  admin = await login(ADMIN.email, ADMIN.password)
+  expect(admin, 'admin login (seed admin)').toBeTruthy()
+  for (const [role, email] of [['editor', `editor-${RUN}@test.local`], ['reporter', `reporter-${RUN}@test.local`], ['reporter', `reporter2-${RUN}@test.local`]] as const) {
+    const r = await call('/api/users', { method: 'POST', token: admin, body: { email, password: PW, name: `${role} ${RUN}`, role } })
+    expect(r.status, `create ${role}: ${r.text.slice(0, 200)}`).toBe(201)
+    if (email.startsWith('reporter-')) reporterId = r.json.doc.id
+  }
+  editor = await login(`editor-${RUN}@test.local`, PW)
+  reporter = await login(`reporter-${RUN}@test.local`, PW)
+  reporter2 = await login(`reporter2-${RUN}@test.local`, PW)
+  const cats = (await call('/api/categories?limit=50&depth=0', { token: admin })).json.docs as Json[]
+  cat = cats.find((c) => c.slug === 'india') ?? cats[0]
+  cat2 = cats.find((c) => c.id !== cat.id)!
+  tag = (await call('/api/tags?limit=1&depth=0', { token: admin })).json.docs[0]
+  media = (await call('/api/media?limit=1&depth=0', { token: admin })).json.docs[0]
+  author = (await call('/api/authors?limit=1&depth=0', { token: admin })).json.docs[0]
+  expect([cat, cat2, tag, media, author].every(Boolean), 'seed data (category, tag, media, author)').toBe(true)
+})
+
+describe('access control', () => {
+  it('the public sees only published stories, never drafts', async () => {
+    const d = await call('/api/articles?draft=true', { method: 'POST', token: editor, body: { title: `गुप्त ड्राफ़्ट ${RUN}`, _status: 'draft' } })
+    expect(d.status).toBe(201)
+    const pub = await call(`/api/articles/${d.json.doc.id}`)
+    expect(pub.status).toBe(404)
+    const list = await call('/api/articles?limit=100&depth=0&draft=true&where[_status][equals]=draft')
+    expect(list.json.docs ?? []).toHaveLength(0)
+  })
+  it('the public cannot create stories or read users, subscribers, activity log, tags or banners', async () => {
+    expect((await call('/api/articles', { method: 'POST', body: { title: 'x' } })).status).toBe(403)
+    for (const c of ['users', 'subscribers', 'activity-log', 'banners', 'push-notifications']) {
+      const r = await call(`/api/${c}?limit=1`)
+      expect([401, 403], `${c} → ${r.status}`).toContain(r.status)
+    }
+  })
+  it('a reporter cannot publish: the story stays a draft and goes for approval', async () => {
+    const r = await publish(reporter)
+    expect(r.status, r.text.slice(0, 300)).toBe(201)
+    const doc = (await call(`/api/articles/${r.json.doc.id}?draft=true&depth=0`, { token: admin })).json
+    expect(doc._status).toBe('draft')
+    expect(doc.needsApproval).toBe(true)
+  })
+  it("a reporter cannot see or edit another reporter's draft", async () => {
+    const r = await call('/api/articles?draft=true', { method: 'POST', token: reporter, body: { title: `रिपोर्टर का ड्राफ़्ट ${RUN}` } })
+    const id = r.json.doc.id
+    expect((await call(`/api/articles/${id}?draft=true`, { token: reporter2 })).status).toBe(404)
+    const edit = await call(`/api/articles/${id}?draft=true`, { method: 'PATCH', token: reporter2, body: { title: 'hijack' } })
+    expect([403, 404]).toContain(edit.status)
+  })
+  it('a reporter cannot make themselves admin or create users', async () => {
+    const r = await call(`/api/users/${reporterId}`, { method: 'PATCH', token: reporter, body: { role: 'admin' } })
+    const me = (await call('/api/users/me', { token: reporter })).json.user
+    expect(me.role, `PATCH status ${r.status}`).toBe('reporter')
+    expect((await call('/api/users', { method: 'POST', token: reporter, body: { email: `x-${RUN}@t.local`, password: PW, role: 'admin' } })).status).toBe(403)
+  })
+  it('an editor cannot create users or change roles', async () => {
+    expect((await call('/api/users', { method: 'POST', token: editor, body: { email: `y-${RUN}@t.local`, password: PW, role: 'admin' } })).status).toBe(403)
+    await call(`/api/users/${reporterId}`, { method: 'PATCH', token: editor, body: { role: 'admin' } })
+    expect((await call('/api/users/me', { token: reporter })).json.user.role).toBe('reporter')
+  })
+  it('only editor/admin may use the Breaking endpoint', async () => {
+    expect((await call('/api/breaking', { method: 'POST', token: reporter, body: { ticker: true } })).status).toBe(403)
+    expect((await call('/api/breaking', { method: 'POST', body: { ticker: true } })).status).toBe(403)
+  })
+})
+
+describe('story lifecycle', () => {
+  it('a draft saves with only a title (no SEO, tags or image needed)', async () => {
+    const r = await call('/api/articles?draft=true', { method: 'POST', token: editor, body: { title: `सिर्फ़ टाइटल ${RUN}` } })
+    expect(r.status, r.text.slice(0, 300)).toBe(201)
+    const auto = await call(`/api/articles/${r.json.doc.id}?draft=true&autosave=true`, { method: 'PATCH', token: editor, body: { title: `सिर्फ़ टाइटल ${RUN} (autosave)`, metaTitle: 'क'.repeat(90) } })
+    expect(auto.status, 'autosave with a too-long Meta Title must still save a draft').toBe(200)
+  })
+  it('publishing without Meta, tags, body or image is refused with clear messages', async () => {
+    const r = await call('/api/articles', { method: 'POST', token: editor, body: { title: `अधूरी ${RUN}`, slug: `incomplete-${RUN}`, summary: 's', category: cat.id, author: author.id, _status: 'published' } })
+    expect(r.status).toBe(400)
+    const msg = JSON.stringify(r.json)
+    for (const m of ['Required (SEO)', 'Add at least one tag', 'Body is required', 'Main image is required']) expect(msg).toContain(m)
+  })
+  it('a complete story publishes, gets publishedAt, and its page opens', async () => {
+    const r = await publish(editor)
+    expect(r.status, r.text.slice(0, 400)).toBe(201)
+    const d = r.json.doc
+    expect(d._status).toBe('published')
+    expect(d.publishedAt).toBeTruthy()
+    const page = await call(`/${cat.slug}/${d.slug}`)
+    expect(page.status).toBe(200)
+    expect(page.text).toContain(d.title)
+    expect(page.text).toContain(`<link rel="canonical" href="`)
+  })
+  it('the URL must be clean English; a trailing hyphen is dropped', async () => {
+    expect((await publish(editor, { slug: 'Gold Price Today' })).status).toBe(400)
+    const ok = await publish(editor, { slug: `gold-price-${RUN}-` })
+    expect(ok.status, ok.text.slice(0, 200)).toBe(201)
+    expect(ok.json.doc.slug).toBe(`gold-price-${RUN}`)
+  })
+  it('two stories cannot share a URL, not even with a story in Trash', async () => {
+    const a = await publish(editor)
+    expect((await publish(editor, { slug: a.json.doc.slug })).status).toBe(400)
+    await call(`/api/articles/${a.json.doc.id}`, { method: 'PATCH', token: editor, body: { deletedAt: new Date().toISOString() } })
+    expect((await publish(editor, { slug: a.json.doc.slug })).status, 'slug of a trashed story is still taken').toBe(400)
+  })
+  it('a story under the wrong category URL redirects to the right one', async () => {
+    const a = (await publish(editor)).json.doc
+    const r = await call(`/${cat2.slug}/${a.slug}`, { redirect: 'manual' })
+    expect([301, 307, 308]).toContain(r.status)
+    expect(r.headers.get('location') ?? '').toContain(`/${cat.slug}/${a.slug}`)
+  })
+  it('changing the URL of a live story makes a permanent redirect from the old URL', async () => {
+    const a = (await publish(editor)).json.doc
+    const newSlug = `${a.slug}-new`
+    const u = await call(`/api/articles/${a.id}`, { method: 'PATCH', token: editor, body: { slug: newSlug, _status: 'published' } })
+    expect(u.status, u.text.slice(0, 300)).toBe(200)
+    const old = await call(`/${cat.slug}/${a.slug}`, { redirect: 'manual' })
+    expect([301, 308]).toContain(old.status)
+    expect(old.headers.get('location') ?? '').toContain(newSlug)
+  })
+  it('a story moved to Trash disappears from the site', async () => {
+    const a = (await publish(editor)).json.doc
+    await call(`/api/articles/${a.id}`, { method: 'PATCH', token: editor, body: { deletedAt: new Date().toISOString() } })
+    expect((await call(`/${cat.slug}/${a.slug}`)).status).toBe(404)
+    expect((await call(`/api/articles/${a.id}`)).status).toBe(404)
+  })
+  it('unpublished edits to a live story do not show on the site until published', async () => {
+    const a = (await publish(editor)).json.doc
+    await call(`/api/articles/${a.id}?draft=true`, { method: 'PATCH', token: editor, body: { title: `${a.title} — बदला हुआ ड्राफ़्ट`, _status: 'draft' } })
+    const page = await call(`/${cat.slug}/${a.slug}`)
+    expect(page.status).toBe(200)
+    expect(page.text).not.toContain('बदला हुआ ड्राफ़्ट')
+  })
+  it('Meta Keywords: a pasted comma list is saved as separate keywords', async () => {
+    const a = (await publish(editor, { newsKeywords: ['Aadhaar Card, Update, आधार अपडेट, aadhaar card'] })).json.doc
+    expect(a.newsKeywords).toEqual(['Aadhaar Card', 'Update', 'आधार अपडेट'])
+  })
+  it('REGRESSION 2026-12-22: a written draft survives when the same person opens Create again', async () => {
+    const d = (await call('/api/articles?draft=true&autosave=true', { method: 'POST', token: editor, body: { _status: 'draft' } })).json.doc
+    await call(`/api/articles/${d.id}?draft=true&autosave=true`, { method: 'PATCH', token: editor, body: { title: `बचनी चाहिए ${RUN}` } })
+    for (let i = 0; i < 2; i++) await call('/api/articles?draft=true&autosave=true', { method: 'POST', token: editor, body: { _status: 'draft' } })
+    const got = await call(`/api/articles/${d.id}?draft=true&depth=0`, { token: editor })
+    expect(got.status).toBe(200)
+    expect(got.json.title).toBe(`बचनी चाहिए ${RUN}`)
+  })
+  it('Breaking: editor can trash a story through the Breaking list', async () => {
+    const a = (await publish(editor, { breaking: true })).json.doc
+    const r = await call('/api/breaking', { method: 'POST', token: editor, body: { id: a.id, trash: true } })
+    expect(r.status).toBe(200)
+    expect((await call(`/api/articles/${a.id}`)).status).toBe(404)
+  })
+})
+
+describe('SEO files and headers', () => {
+  let live: Json
+  beforeAll(async () => { live = (await publish(editor)).json.doc })
+  it('robots.txt allows the site, blocks admin/api, lists both sitemaps', async () => {
+    const r = await call('/robots.txt')
+    expect(r.status).toBe(200)
+    expect(r.text).toMatch(/Disallow: \/admin/)
+    expect(r.text).toMatch(/Sitemap: .*\/sitemap\.xml/)
+    expect(r.text).toMatch(/Sitemap: .*\/news-sitemap\.xml/)
+    expect(r.text).not.toMatch(/Disallow: \/\s*$/m)
+  })
+  it('sitemap.xml lists a new published story and no drafts', async () => {
+    const r = await call('/sitemap.xml')
+    expect(r.status).toBe(200)
+    expect(r.text.startsWith('<?xml')).toBe(true)
+    expect(r.text).toContain(`/${cat.slug}/${live.slug}`)
+    expect(r.text).not.toContain('incomplete-')
+  })
+  it('news-sitemap.xml has the story with a news:publication_date', async () => {
+    const r = await call('/news-sitemap.xml')
+    expect(r.status).toBe(200)
+    expect(r.text).toContain(`/${cat.slug}/${live.slug}`)
+    expect(r.text).toContain('<news:publication_date>')
+  })
+  it('rss.xml is valid RSS with items', async () => {
+    const r = await call('/rss.xml')
+    expect(r.status).toBe(200)
+    expect(r.text).toContain('<rss')
+    expect(r.text).toContain('<item>')
+  })
+  it('before launch every page says noindex (meta + X-Robots-Tag)', async () => {
+    if (process.env.ALLOW_INDEXING === 'true') return
+    const r = await call(`/${cat.slug}/${live.slug}`)
+    expect(r.headers.get('x-robots-tag') ?? '').toContain('noindex')
+    expect(r.text).toMatch(/<meta name="robots" content="noindex/)
+  })
+  it('an unknown page returns a real 404', async () => {
+    expect((await call(`/${cat.slug}/no-such-story-${RUN}`)).status).toBe(404)
+    expect((await call(`/no-such-section-${RUN}`)).status).toBe(404)
+  })
+  it('search escapes what people type (no script injection)', async () => {
+    const r = await call(`/search?q=${encodeURIComponent('<script>alert(1)</script>')}`)
+    expect(r.status).toBe(200)
+    expect(r.text).not.toContain('<script>alert(1)</script>')
+  })
+})
+
+describe('newsroom workflows', () => {
+  it('approve: a reporter story with a photo is published with its own text', async () => {
+    const r = await publish(reporter, { title: `रिपोर्टर की पूरी ख़बर ${RUN}` })
+    const id = r.json.doc.id
+    const a = await call('/api/pending-approval', { method: 'POST', token: editor, body: { ids: [id], action: 'approve' } })
+    expect(a.status, a.text.slice(0, 300)).toBe(200)
+    const pub = await call(`/api/articles/${id}?depth=0`)
+    expect(pub.status).toBe(200)
+    expect(pub.json.title).toBe(`रिपोर्टर की पूरी ख़बर ${RUN}`)
+    expect(pub.json.needsApproval).toBe(false)
+  })
+  it('approve without a photo is refused and the story keeps waiting', async () => {
+    const r = await publish(reporter, { heroImage: null, title: `बिना फ़ोटो ${RUN}` })
+    const id = r.json.doc.id
+    const a = await call('/api/pending-approval', { method: 'POST', token: editor, body: { ids: [id], action: 'approve' } })
+    expect(JSON.stringify(a.json)).toMatch(/image|फ़ोटो|photo|fail/i)
+    expect((await call(`/api/articles/${id}`)).status).toBe(404)
+    const d = (await call(`/api/articles/${id}?draft=true&depth=0`, { token: editor })).json
+    expect(d.needsApproval).toBe(true)
+  })
+  it('send back: the story returns to the writer with the note', async () => {
+    const id = (await publish(reporter)).json.doc.id
+    const a = await call('/api/pending-approval', { method: 'POST', token: editor, body: { ids: [id], action: 'send-back', note: 'फ़ोटो बदलें' } })
+    expect(a.status).toBe(200)
+    const d = (await call(`/api/articles/${id}?draft=true&depth=0`, { token: reporter })).json
+    expect(d).toMatchObject({ needsApproval: false, reviewStatus: 'revision', reviewNote: 'फ़ोटो बदलें', _status: 'draft' })
+  })
+  it('reporters cannot approve, review or change Display Order', async () => {
+    expect((await call('/api/pending-approval', { method: 'POST', token: reporter, body: { ids: [1], action: 'approve' } })).status).toBe(403)
+    expect((await call('/api/article-review', { method: 'POST', token: reporter, body: { id: 1, action: 'reject' } })).status).toBe(403)
+    expect((await call('/api/display-order', { method: 'POST', token: reporter, body: { ids: [1] } })).status).toBe(403)
+  })
+  it('Display Order: the chosen stories become the leads in that order; limits are enforced', async () => {
+    const a = (await publish(editor)).json.doc
+    const b = (await publish(editor)).json.doc
+    const r = await call('/api/display-order', { method: 'POST', token: editor, body: { ids: [b.id, a.id] } })
+    expect(r.status, r.text).toBe(200)
+    const rank = async (id: number) => (await call(`/api/articles/${id}?depth=0`)).json.featuredRank
+    expect([await rank(b.id), await rank(a.id)]).toEqual([1, 2])
+    const home = await call('/')
+    expect(home.text.indexOf(b.title)).toBeGreaterThan(-1)
+    expect(home.text.indexOf(b.title)).toBeLessThan(home.text.indexOf(a.title))
+    expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: [a.id, a.id] } })).status).toBe(400)
+    expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: Array.from({ length: 21 }, (_, i) => i + 1) } })).status).toBe(400)
+  })
+  // Scheduling itself is set from the admin form (a server function, not REST): covered in tests/e2e/admin.spec.ts.
+  it('the jobs runner is closed to the public', async () => {
+    expect([401, 403]).toContain((await call('/api/payload-jobs/run?allQueues=true')).status)
+  })
+  it('a banner shows on the site while active and disappears after expiry', async () => {
+    const link = `https://example.com/ad-${RUN}`
+    const b = await call('/api/banners', { method: 'POST', token: editor, body: { name: `Test ${RUN}`, placement: 'mobile_center_300x50', image: media.id, url: link, active: true } })
+    expect(b.status, b.text.slice(0, 200)).toBe(201)
+    expect((await call('/')).text).toContain(link)
+    await call(`/api/banners/${b.json.doc.id}`, { method: 'PATCH', token: editor, body: { expiresAt: new Date(Date.now() - 86_400_000).toISOString() } })
+    expect((await call('/')).text).not.toContain(link)
+    await call(`/api/banners/${b.json.doc.id}`, { method: 'DELETE', token: editor })
+  })
+  it('newsletter sign-up: validates, ignores bots, does not reveal existing emails, rate-limits', async () => {
+    const sub = (body: Json) => call('/subscribe', { method: 'POST', body })
+    expect((await sub({ email: 'not-an-email' })).status).toBe(400)
+    expect((await sub({ email: `bot-${RUN}@t.local`, website: 'http://spam' })).status).toBe(200)
+    expect((await sub({ email: `Reader-${RUN}@T.local` })).status).toBe(200)
+    expect((await sub({ email: `reader-${RUN}@t.local` })).status).toBe(200)
+    const list = (await call(`/api/subscribers?limit=10&where[email][contains]=${RUN}`, { token: admin })).json.docs as Json[]
+    expect(list.map((d) => d.email)).toEqual([`reader-${RUN}@t.local`])
+    let last = 0
+    for (let i = 0; i < 3; i++) last = (await sub({ email: `x${i}-${RUN}@t.local` })).status
+    expect(last).toBe(429)
+  })
+})
+
+describe('uploads and private data', () => {
+  const upload = async (token: string, name: string, type: string, bytes: Uint8Array | string) => {
+    const fd = new FormData()
+    fd.append('file', new Blob([bytes], { type }), name)
+    fd.append('_payload', JSON.stringify({ alt: 'test', credit: 'test' }))
+    const r = await fetch(BASE + '/api/media', { method: 'POST', headers: { Authorization: `JWT ${token}` }, body: fd })
+    return { status: r.status, text: await r.text() }
+  }
+  it('an SVG (can carry a script) cannot be uploaded', async () => {
+    const r = await upload(editor, `x-${RUN}.svg`, 'image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+    expect(r.status, r.text.slice(0, 200)).toBe(400)
+  })
+  it('an HTML file pretending to be a photo cannot be uploaded', async () => {
+    const r = await upload(editor, `x-${RUN}.png`, 'image/png', '<html><script>alert(1)</script></html>')
+    expect(r.status, r.text.slice(0, 200)).toBe(400)
+  })
+  it("other people's phone numbers are hidden from editors and reporters; admin sees them", async () => {
+    await call(`/api/users/${reporterId}`, { method: 'PATCH', token: admin, body: { phone: '9999999999' } })
+    for (const t of [reporter2, editor]) expect((await call('/api/users?limit=100', { token: t })).text).not.toContain('9999999999')
+    expect((await call('/api/users?limit=100', { token: admin })).text).toContain('9999999999')
+    expect((await call('/api/users/me', { token: reporter })).text).toContain('9999999999')
+  })
+})
+
+describe('no draft leaks to the public', () => {
+  let a: Json
+  beforeAll(async () => {
+    a = (await publish(editor)).json.doc
+    await call(`/api/articles/${a.id}?draft=true`, { method: 'PATCH', token: editor, body: { title: `गुप्त बदलाव ${RUN}`, _status: 'draft' } })
+  })
+  it('REST ?draft=true shows the public only the published text', async () => {
+    const r = await call(`/api/articles/${a.id}?draft=true`)
+    expect(r.text).not.toContain(`गुप्त बदलाव ${RUN}`)
+    const l = await call(`/api/articles?draft=true&limit=100&where[id][equals]=${a.id}`)
+    expect(l.text).not.toContain(`गुप्त बदलाव ${RUN}`)
+  })
+  it('version history is not public', async () => {
+    const r = await call(`/api/articles/versions?limit=5`)
+    expect([401, 403]).toContain(r.status)
+  })
+  it('GraphQL does not leak drafts', async () => {
+    const r = await call('/api/graphql', { method: 'POST', body: { query: `{ Articles(draft: true, limit: 100) { docs { id title } } }` } })
+    expect(r.text).not.toContain(`गुप्त बदलाव ${RUN}`)
+    expect(r.text).not.toContain('गुप्त ड्राफ़्ट')
+  })
+  it('the preview page asks a visitor to log in instead of showing the draft', async () => {
+    const r = await call(`/preview/${a.id}`)
+    expect(r.text).not.toContain(`गुप्त बदलाव ${RUN}`)
+    expect(r.text).toContain('log in')
+  })
+})
+
+describe('public pages open', () => {
+  it.each([
+    ['/', 200], ['/latest', 200], ['/live', 200], ['/web-stories', 200], ['/rashifal', 200], ['/search?q=test', 200],
+    ['/author/news-desk', 200], ['/author/no-such-person', 404], ['/india', 200], ['/india?page=2', 200], ['/india?page=abc', 200],
+    ['/manifest.webmanifest', 200], ['/ads.txt', 200], ['/og-default.png', 200],
+  ])('%s → %i', async (path, code) => {
+    const r = await call(path as string)
+    expect(r.status, r.text.slice(0, 120)).toBe(code)
+  })
+  it('the site icon linked from the page loads', async () => {
+    const href = (await call('/')).text.match(/<link rel="icon" href="([^"]+)"/)?.[1]
+    expect(href).toBeTruthy()
+    expect((await call(href!.replace(/&amp;/g, '&'))).status).toBe(200)
+  })
+  it('a far page number of a section is a 404, not an empty page', async () => {
+    expect((await call('/india?page=9999')).status).toBe(404)
+  })
+})
