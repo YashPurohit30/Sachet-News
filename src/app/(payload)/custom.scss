@@ -178,3 +178,21 @@ html[data-sn-breaking] .doc-controls__popup, .collection-edit--articles .doc-con
   }
 }
 html[data-theme='dark'] .sn-bn { --sn-bn-blue: #5b9bff; }
+
+// Body editor: "Text · H2 · H3 · H4" bar above the line being edited (BlockTypePicker)
+.sn-btp {
+  position: absolute; right: 0; z-index: 5; display: flex; gap: 4px; padding: 4px;
+  background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-250); border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.sn-btp__b {
+  min-width: 44px; height: 34px; padding: 0 10px; border: 0; border-radius: 7px; cursor: pointer;
+  background: transparent; color: var(--theme-elevation-800); font-family: var(--font-body, system-ui, sans-serif); font-weight: 800; line-height: 1; touch-action: manipulation;
+  &:hover { background: var(--theme-elevation-100); }
+  &:focus-visible { outline: 2px solid var(--sn-red); outline-offset: 1px; }
+  &.is-on { background: var(--sn-navy); color: #fff; }
+}
+.sn-btp__b--p { font-size: 13px; font-weight: 600; }
+.sn-btp__b--h2 { font-size: 17px; }
+.sn-btp__b--h3 { font-size: 15px; }
+.sn-btp__b--h4 { font-size: 13px; }
