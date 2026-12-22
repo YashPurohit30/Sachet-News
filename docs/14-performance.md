@@ -47,3 +47,4 @@ Search page `/search` (noindex, disallowed in robots) is built in `src/app/(fron
 ## Known Hot Paths
 > [!TODO]
 > None measured yet. The root layout queries categories and `site-settings` on every render; revisit with caching if it shows up in profiling.
+- No layout shift from the A−/A+ text size: `src/app/(frontend)/layout.tsx` applies the saved size (`localStorage sn-fs2` → `--fs`) in `<head>` before the first paint.

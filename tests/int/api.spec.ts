@@ -361,10 +361,10 @@ describe('no draft leaks to the public', () => {
     const r = await call(`/api/articles/versions?limit=5`)
     expect([401, 403]).toContain(r.status)
   })
-  it('GraphQL does not leak drafts', async () => {
+  it('GraphQL is switched off (unused; one less public endpoint)', async () => {
     const r = await call('/api/graphql', { method: 'POST', body: { query: `{ Articles(draft: true, limit: 100) { docs { id title } } }` } })
+    expect(r.status).not.toBe(200)
     expect(r.text).not.toContain(`गुप्त बदलाव ${RUN}`)
-    expect(r.text).not.toContain('गुप्त ड्राफ़्ट')
   })
   it('the preview page asks a visitor to log in instead of showing the draft', async () => {
     const r = await call(`/preview/${a.id}`)

@@ -20,7 +20,8 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "backup": "node scripts/backup-db.mjs",
-    "test:unit": "node scripts/vitest.mjs tests/unit"
+    "test:unit": "node scripts/vitest.mjs tests/unit",
+    "postinstall": "node scripts/patch-payload.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

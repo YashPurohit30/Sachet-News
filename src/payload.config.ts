@@ -78,6 +78,9 @@ export default buildConfig({
     },
   },
   globals: [SiteSettings],
+  // GraphQL is not used (site and admin use the REST API / Local API) and could not even build its schema
+  // (the fact-check rating option "true" is not a valid GraphQL enum name). Off = one less public endpoint.
+  graphQL: { disable: true },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

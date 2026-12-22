@@ -33,11 +33,13 @@ export default function PostApprovalList({ initial, total }: { initial: Row[]; t
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.error || `Error ${r.status}`)
       const failed: string[] = j.failed ?? []
+      const reasons: Record<string, string> = j.reasons ?? {}
       const gone = sel.filter((id) => !failed.includes(String(id)))
       setRows(rows.filter((x) => !gone.includes(x.id)))
       setCount(Math.max(0, count - gone.length))
       setSel(sel.filter((id) => failed.includes(String(id))))
-      setMsg(failed.length ? `${gone.length} done, ${failed.length} failed – open those stories and try there.` : 'Done.')
+      const why = failed.map((id) => `${rows.find((x) => String(x.id) === id)?.title ?? id}: ${reasons[id] ?? 'open the story and try there'}`).join(' • ')
+      setMsg(failed.length ? `${gone.length} done, ${failed.length} not done. ${why}` : 'Done.')
     } catch (e) {
       setMsg((e as Error).message)
     }

@@ -35,7 +35,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const logo = mediaUrl(settings.organization?.logo)
   const ann = settings.announcement
   return (
-    <html lang="hi" className={`${deva.variable} ${inter.variable}`}>
+    // suppressHydrationWarning: the inline script below may set --fs on <html> before React loads
+    <html lang="hi" className={`${deva.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Reader's A−/A+ text size applied before the first paint, so the story text never jumps (no layout shift / CLS) */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var v=parseFloat(localStorage.getItem('sn-fs2'));if(v>=0.85&&v<=1.4)document.documentElement.style.setProperty('--fs',String(v))}catch(e){}" }} />
+      </head>
       <body>
         <JsonLd data={organizationLd(logo, Object.values(settings.social ?? {}).filter((v): v is string => typeof v === 'string'))} />
         <JsonLd data={websiteLd()} />
