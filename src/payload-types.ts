@@ -373,7 +373,7 @@ export interface Category {
   createdAt: string;
 }
 /**
- * Create tags here, then pick them on each story (Tags field). Tags are keywords only – they have no public page.
+ * Create tags here, then pick them on each story (Tags field). Readers see them under the story; a tap shows all stories with that tag (search).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags".

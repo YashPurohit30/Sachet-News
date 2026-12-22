@@ -5,8 +5,8 @@ const MAX_WORDS = 100
 const words = (s?: string | null) => (s ?? '').trim().split(/\s+/).filter(Boolean).length
 const maxWords: NonNullable<TextareaField['validate']> = (value) => (words(value) > MAX_WORDS ? `Maximum ${MAX_WORDS} words (now ${words(value)}).` : true)
 
-// Managed list of tags. Tags are internal keywords (article metadata) – there are NO public tag pages,
-// so they cannot create thin pages for Google (docs/14, CLAUDE.md §14).
+// Managed list of tags. Tags show as chips under each story and link to /search?q=<tag> (noindex, blocked in robots.txt).
+// There are NO public tag pages, so they cannot create thin pages for Google (docs/14, CLAUDE.md §14).
 export const Tags: CollectionConfig = {
   slug: 'tags',
   labels: { singular: 'Tag', plural: 'Tags' },
@@ -16,7 +16,7 @@ export const Tags: CollectionConfig = {
     defaultColumns: ['name', 'description', 'createdAt', 'updatedAt'],
     hidden: editorNav,
     hideAPIURL: true, // no API tab / API URL
-    description: 'Create tags here, then pick them on each story (Tags field). Tags are keywords only – they have no public page.',
+    description: 'Create tags here, then pick them on each story (Tags field). Readers see them under the story; a tap shows all stories with that tag (search).',
   },
   access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin, readVersions: isEditorOrAdmin },
   versions: { maxPerDoc: 50 }, // History tab: every change to a tag with its date and who/what changed

@@ -36,6 +36,8 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
   const author = a.author as Author
   const editor = typeof a.editedBy === 'object' ? (a.editedBy as Author | null) : null
   const yt = youtubeId(a.videoUrl)
+  // Tags show under the story; each opens a search for that tag (/search is noindex and blocked in robots.txt, so no thin tag pages).
+  const tags = [...new Set((a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name ? [t.name] : [])))]
   const claimLd = claimReviewLd(a, articleUrl(cat.slug, a.slug))
   // Wrong category in URL → one-to-one permanent redirect to the canonical URL.
   if (!preview && category && cat.slug !== category) permanentRedirect(`/${cat.slug}/${a.slug}`)
@@ -151,7 +153,15 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
       {a.corrections && a.corrections.length > 0 && (
         <section className="mt-5 rounded-xl border border-line bg-card p-4"><h2 className="mb-2 font-extrabold">सुधार</h2>{a.corrections.map((c) => <p key={c.id}><b>{fmt(c.date)}:</b> {c.note}</p>)}</section>
       )}
-      <p className="mt-1 text-[13px] text-ink3">ख़बर में कोई ग़लती दिखी? <Link className="font-bold text-red" href="/page/correction-policy">हमें बताएँ</Link></p>
+      {tags.length > 0 && (
+        <nav aria-label="टैग" className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-[14px] font-extrabold text-ink2">टैग:</span>
+          {tags.map((t) => (
+            <Link key={t} href={`/search?q=${encodeURIComponent(t)}`} className="inline-flex min-h-10 items-center rounded-full border border-line bg-card px-3.5 text-[14px] font-semibold text-ink2 hover:border-red hover:text-red">{`#${t}`}</Link>
+          ))}
+        </nav>
+      )}
+      <p className="mt-3 text-[13px] text-ink3">ख़बर में कोई ग़लती दिखी? <Link className="font-bold text-red" href="/page/correction-policy">हमें बताएँ</Link></p>
 
       {related.length > 0 && (
         <Section title="ये भी पढ़ें"><div className="rounded-[14px] border border-line bg-card px-3.5">{related.map((c) => <RowN key={c.id} c={c} />)}</div></Section>

@@ -247,6 +247,17 @@ describe('SEO files and headers', () => {
     expect(r.status).toBe(200)
     expect(r.text).not.toContain('<script>alert(1)</script>')
   })
+  it('tags show under the story and each opens a search that finds stories with that tag', async () => {
+    const t = await call('/api/tags', { method: 'POST', token: admin, body: { name: `टैगजाँच${RUN}` } })
+    expect(t.status, t.text.slice(0, 200)).toBe(201)
+    const p = await publish(editor, { tags: [t.json.doc.id], title: `टैग वाली ख़बर ${RUN}` })
+    expect(p.status, p.text.slice(0, 300)).toBe(201)
+    const page = await call(`/${cat.slug}/${p.json.doc.slug}`)
+    expect(page.text).toContain(`#${t.json.doc.name}`)
+    expect(page.text).toContain(`/search?q=${encodeURIComponent(t.json.doc.name)}`)
+    const s = await call(`/search?q=${encodeURIComponent(t.json.doc.name)}`)
+    expect(s.text).toContain(`/${cat.slug}/${p.json.doc.slug}`)
+  })
 })
 
 describe('newsroom workflows', () => {
