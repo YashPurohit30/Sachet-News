@@ -129,10 +129,19 @@ html[data-sn-breaking] .doc-controls__popup, .collection-edit--articles .doc-con
 /* Schedule: only date + time (no Publish/Unpublish type choice) */
 .schedule-publish__scheduler > .field-label:first-child,
 .schedule-publish__type { display: none; }
-/* Body sub heads look different in the editor too */
-.collection-edit--articles .rich-text-lexical h2 { font-size: 24px; font-weight: 800; }
-.collection-edit--articles .rich-text-lexical h3 { font-size: 20px; font-weight: 800; }
-.collection-edit--articles .rich-text-lexical h4 { font-size: 18px; font-weight: 800; }
+/* Story body in the editor = the published story (same sizes and the same gaps as .prose-hi on the site):
+   a clear gap after every paragraph, more space above a sub head than below it. Payload's own theme gives paragraphs
+   only ~0.55em and sub heads ~0.4em, so text and sub heads ran together (Raghav, 2026-12-24). */
+.collection-edit--articles .rich-text-lexical {
+  .LexicalEditorTheme__paragraph { font-size: 18px; line-height: 1.85; margin: 0 0 18px; }
+  .LexicalEditorTheme__h2 { font-size: 24px; line-height: 1.5; font-weight: 800; margin: 28px 0 14px; }
+  .LexicalEditorTheme__h3 { font-size: 20px; line-height: 1.55; font-weight: 800; margin: 24px 0 12px; }
+  .LexicalEditorTheme__h4 { font-size: 18px; line-height: 1.6; font-weight: 800; margin: 20px 0 10px; }
+  .LexicalEditorTheme__ul, .LexicalEditorTheme__ol1 { margin: 0 0 18px; }
+  .LexicalEditorTheme__listItem { font-size: 18px; line-height: 1.85; }
+  .LexicalEditorTheme__quote { font-size: 18px; line-height: 1.85; margin: 0 0 18px; }
+  .ContentEditable__root > :first-child { margin-top: 0; }
+}
 
 // Banners screen (Publive style): image on the left, URL + expiry on the right, size pictures below; everything stacks on a phone
 .sn-bn {
