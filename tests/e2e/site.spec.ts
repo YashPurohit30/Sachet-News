@@ -53,7 +53,7 @@ test.beforeAll(async ({ request }) => {
   storyPath = `/${d.category.slug}/${d.slug}`
 })
 
-const PAGES = ['/', '/latest', '/india', '/live', '/search?q=%E0%A4%A8%E0%A4%AE%E0%A5%82%E0%A4%A8%E0%A4%BE', '/web-stories', '/rashifal', '/author/news-desk']
+const PAGES = ['/', '/latest', '/india', '/live', '/search?q=%E0%A4%A8%E0%A4%AE%E0%A5%82%E0%A4%A8%E0%A4%BE', '/web-stories', '/rashifal', '/author/news-desk', '/topic/namuna']
 
 for (const path of PAGES) {
   test(`page ${decodeURIComponent(path)} opens cleanly`, async ({ page }) => {

@@ -50,7 +50,7 @@ Never assume an ID is universally available. Pass the specific ID type each data
 ## 6. SEO rules (from the client's SEO & Google guidelines)
 - Every indexable page: one H1, self-referencing canonical, accurate dates (`publishedAt` never edited; `modifiedAt` only via "Significant update").
 - Schema only for content visible on the page; no fake authors, ratings or dates. Author pages need real bios.
-- No thin pages: no empty tag/author/category pages in the sitemap; no keyword doorway pages.
+- No thin pages: no empty tag/author/category pages in the sitemap; topic pages (`/topic/<tag>`) are noindex and out of the sitemap below `TOPIC_MIN_STORIES` (3) stories and 404 with none; no keyword doorway pages.
 - Links must be real `<a href>`; pagination must be crawlable. Never block CSS/JS/images in robots.txt.
 - Full list and what is built: [14-performance.md](14-performance.md).
 

@@ -373,7 +373,7 @@ export interface Category {
   createdAt: string;
 }
 /**
- * Create tags here, then pick them on each story (Tags field). Readers see them under the story; a tap shows all stories with that tag (search).
+ * Create tags here, then pick them on each story (Tags field). Readers see them under the story; a tap opens the topic page with every story that has the tag. Add a short description: it shows at the top of the topic page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags".
@@ -382,7 +382,11 @@ export interface Tag {
   id: number;
   name: string;
   /**
-   * A short note on what this tag is for. Max 100 words.
+   * Topic page address: /topic/<URL>. Left empty, it is made from the name. Changing it later adds a 301 from the old address.
+   */
+  slug?: string | null;
+  /**
+   * Shown at the top of the topic page and used as its Google description. Max 100 words.
    */
   description?: string | null;
   updatedAt: string;
@@ -1050,6 +1054,7 @@ export interface AuthorsSelect<T extends boolean = true> {
  */
 export interface TagsSelect<T extends boolean = true> {
   name?: T;
+  slug?: T;
   description?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -4,7 +4,7 @@
 sachet-news-web/
 ├── src/
 │   ├── app/
-│   │   ├── (frontend)/        # public site: layout, home, [category], [category]/[slug], author/[slug], page/[slug]
+│   │   ├── (frontend)/        # public site: layout, home, [category], [category]/[slug], author/[slug], topic/[slug], page/[slug]
 │   │   ├── (payload)/         # Payload admin + REST/GraphQL routes (generated, don't hand-edit)
 │   │   ├── robots.ts, sitemap.ts
 │   │   ├── news-sitemap.xml/  # Google News sitemap route

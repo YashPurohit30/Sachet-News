@@ -24,7 +24,7 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 | `sources[]`, `corrections[]` | arrays | shown on the page |
 | `editedBy` | rel → authors | optional "Edited by" in byline + `editor` in JSON-LD |
 | `titleEn` | text | English headline → `alternativeHeadline` (SEO) |
-| `tags[]` | text[] | internal keywords → JSON-LD `keywords`; NO public tag pages |
+| `tags[]` | relationship → `tags` | chips under the story linking to `/topic/<tag slug>`; also OpenGraph `article:tag` |
 | `factCheck{claim,claimant,rating}` | group | box on page + `ClaimReview` JSON-LD, only when claim + verdict are filled |
 | `videoUrl` | text | YouTube link → lazy `youtube-nocookie` embed |
 | `contentLabel` | select | staff / agency / opinion / sponsored / ugc |
@@ -45,6 +45,9 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 
 ## Collection: `authors`
 `name`, `slug`, `role`, `photo`, `bio` (required, real), `social[]`, `isDesk` (desk byline → Organization author, no profile page in sitemap).
+
+## Collection: `tags` (`src/collections/Tags.ts`)
+`name` (unique), `slug` (topic URL, unique; filled from the name by the `tagSlug` hook when empty, Hindi transliterated, a clash gets `-2`; changing it adds a 301 from `/topic/<old>`; migration `20261223_075427_tag_topic_slug` filled it for existing tags), `description` (shown on the topic page and used as its meta description). Staff-only via the API; public pages read it server-side.
 
 ## Collection: `pages`
 `title`, `slug`, `content` (Lexical); drafts enabled. Public URL `/page/{slug}`.
