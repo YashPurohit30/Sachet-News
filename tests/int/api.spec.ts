@@ -348,6 +348,16 @@ describe('SEO audit 2026-12-23', () => {
     expect(html).toMatch(/<a class="relative z-\[1\][^"]*" href="\/author\/[a-z0-9-]+">/)
     expect(ldTypes(html)).toEqual(expect.arrayContaining(['CollectionPage', 'ItemList', 'BreadcrumbList']))
   })
+  it('Meta Keywords go into <meta name="keywords"> (before the tags) and news_keywords', async () => {
+    const p = await publish(editor, { newsKeywords: ['UIDAI News', 'Aadhaar Update, आधार'] })
+    expect(p.status, p.text.slice(0, 200)).toBe(201)
+    expect(p.json.doc.newsKeywords, 'comma text split on save').toEqual(['UIDAI News', 'Aadhaar Update', 'आधार'])
+    const html = (await call(`/${cat.slug}/${p.json.doc.slug}`)).text
+    const kw = meta(html, 'name', 'keywords') ?? ''
+    expect(kw.startsWith('UIDAI News,Aadhaar Update,आधार')).toBe(true)
+    expect(kw).toContain(tag.name.trim())
+    expect(meta(html, 'name', 'news_keywords')).toBe('UIDAI News, Aadhaar Update, आधार')
+  })
   it('tag names are trimmed on save ("Us tarrif " → "Us tarrif")', async () => {
     const t = await call('/api/tags', { method: 'POST', token: admin, body: { name: `  Spaced   Tag ${RUN}  ` } })
     expect(t.status, t.text.slice(0, 200)).toBe(201)

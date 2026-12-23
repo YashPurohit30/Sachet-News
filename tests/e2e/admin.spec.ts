@@ -186,6 +186,21 @@ test('Meta Keywords: a pasted comma list becomes separate chips', async ({ page 
   expect(await chips.evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') || e.textContent || '').replace(/(\s*Remove)+$/, '').trim()))).toEqual(['Aadhaar Card', 'Update', 'आधार अपडेट'])
 })
 
+test('Meta Keywords typed WITHOUT Enter are kept when leaving the box, saved, and still there after reload (regression 2026-12-24)', async ({ page }) => {
+  test.setTimeout(3 * 60_000)
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  await page.fill('#field-title', `कीवर्ड जाँच ${RUN} ${test.info().project.name}`)
+  const box = page.locator('.field-type.text.has-many').filter({ has: page.locator('label[for=field-newsKeywords]') })
+  await box.locator('input').first().pressSequentially('UIDAI News, आधार अपडेट')
+  await page.locator('#field-title').click() // leave the box without Enter
+  const chips = box.getByRole('button', { name: / Remove$/ })
+  await expect(chips).toHaveCount(2)
+  await page.waitForTimeout(4500) // autosave (every 3 s)
+  await page.reload()
+  await expect(page.locator('.field-type.text.has-many').filter({ has: page.locator('label[for=field-newsKeywords]') }).getByRole('button', { name: / Remove$/ })).toHaveCount(2)
+})
+
 test('Breaking News: the short form publishes and the story shows in the list and the ticker', async ({ page }) => {
   test.setTimeout(5 * 60_000)
   await uiLogin(page, editorEmail, PW)

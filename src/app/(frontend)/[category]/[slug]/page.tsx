@@ -4,6 +4,7 @@ import { ArticleView } from '@/components/ArticleView'
 import { SITE_NAME_HI, articleUrl, authorUrl, getPayloadClient, iso } from '@/lib/site'
 import { followRedirect } from '@/lib/redirects'
 import { pageMeta, robotsMeta, authorXHandle } from '@/lib/seo'
+import { splitKeywords } from '@/lib/keywords'
 import { mediaUrl } from '@/lib/schema'
 import type { Author, Category, Media } from '@/payload-types'
 
@@ -28,7 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = ((a.ogImage as Media) || (a.heroImage as Media)) ?? null
   const image = mediaUrl(m)
   const url = articleUrl(cat.slug, a.slug)
-  const keywords = [...new Set((a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name?.trim() ? [t.name.trim()] : [])))]
+  const tagNames = (a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name?.trim() ? [t.name.trim()] : []))
+  // <meta name="keywords">: the editor's Meta Keywords first, then the tags (no duplicates, any letter case).
+  const keywords = splitKeywords([...(a.newsKeywords ?? []), ...tagNames]).slice(0, 20)
   const creator = !a.hideAuthor && typeof a.author === 'object' ? authorXHandle((a.author as Author).social) : undefined
   const base = pageMeta({
     title: a.metaTitle || a.title,
@@ -48,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(keywords.length ? { keywords } : {}),
     authors: a.hideAuthor || typeof a.author !== 'object' ? [{ name: SITE_NAME_HI }] : [{ name: (a.author as Author).name, url: authorUrl((a.author as Author).slug) }],
     ...(creator ? { twitter: { ...base.twitter, creator } } : {}),
-    openGraph: { ...base.openGraph, type: 'article', publishedTime: iso(a.publishedAt), modifiedTime: iso(a.modifiedAt) ?? iso(a.publishedAt), section: cat.name, tags: keywords.length ? keywords : undefined },
+    openGraph: { ...base.openGraph, type: 'article', publishedTime: iso(a.publishedAt), modifiedTime: iso(a.modifiedAt) ?? iso(a.publishedAt), section: cat.name, tags: tagNames.length ? [...new Set(tagNames)] : undefined },
     ...(a.newsKeywords?.length ? { other: { news_keywords: a.newsKeywords.slice(0, 10).join(', ') } } : {}),
   }
 }

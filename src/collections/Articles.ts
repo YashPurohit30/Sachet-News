@@ -338,7 +338,7 @@ export const Articles: CollectionConfig = {
                   label: 'Meta Keywords',
                   // a comma-separated line pasted as one entry is split into separate keywords (also on save)
                   hooks: { beforeValidate: [({ value }) => (Array.isArray(value) ? splitKeywords(value) : value)] },
-                  admin: { description: 'Paste a comma-separated list and each phrase becomes its own keyword. The first 10 go on the page.', components: { Field: '@/components/admin/KeywordsField' } },
+                  admin: { description: 'Type or paste keywords separated by commas. No need to press Enter: they are kept when you click anywhere else. They go into the page keywords tag (with the tags) and the first 10 into news_keywords.', components: { Field: '@/components/admin/KeywordsField' } },
                 },
                 { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Exclude from search engines (hide from Google, e.g. PR copy)' },
               ],
