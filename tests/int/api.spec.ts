@@ -401,6 +401,19 @@ describe('uploads and private data', () => {
     const r = await upload(editor, `x-${RUN}.svg`, 'image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
     expect(r.status, r.text.slice(0, 200)).toBe(400)
   })
+  it('a camera-size photo is shrunk on upload to at most 1600 px (smaller files, longer free storage)', async () => {
+    const sharp = (await import('sharp')).default
+    const big = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: { r: 30, g: 80, b: 160 } } }).jpeg({ quality: 95 }).toBuffer()
+    const r = await upload(editor, `big-${RUN}.jpg`, 'image/jpeg', new Uint8Array(big))
+    expect(r.status, r.text.slice(0, 200)).toBe(201)
+    const doc = JSON.parse(r.text).doc
+    expect(Math.max(doc.width, doc.height)).toBe(1600)
+    expect(doc.width / doc.height).toBeCloseTo(4 / 3, 2)
+    expect(doc.sizes.hero.width, 'story size still made').toBe(1280)
+    const small = await sharp({ create: { width: 900, height: 600, channels: 3, background: { r: 200, g: 40, b: 40 } } }).png().toBuffer()
+    const s = await upload(editor, `small-${RUN}.png`, 'image/png', new Uint8Array(small))
+    expect(JSON.parse(s.text).doc.width, 'small photos are not enlarged').toBe(900)
+  })
   it('an HTML file pretending to be a photo cannot be uploaded', async () => {
     const r = await upload(editor, `x-${RUN}.png`, 'image/png', '<html><script>alert(1)</script></html>')
     expect(r.status, r.text.slice(0, 200)).toBe(400)

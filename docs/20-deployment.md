@@ -46,3 +46,23 @@ Staging sends `noindex` on every response but is **not** password-protected and 
 
 ## Roles
 admin = everything incl. Banners + Team; editor = newsroom, can publish; reporter = writer/intern, drafts + send for approval. Redirects (301/302) are managed in Admin → Redirects.
+
+## Hostinger VPS (moving off Vercel, set up 2026-12-23, not live yet)
+Hostinger KVM 1 (1 vCPU, 4 GB RAM + 2 GB swap, Ubuntu 26.04 LTS, Mumbai). It runs as a test copy on Hostinger's own `srvXXXXXXX.hstgr.cloud` address, `noindex` (site setting `ALLOW_INDEXING=false` plus a Caddy `X-Robots-Tag` header). The real domain is not pointed at it until the client approves launch. Server address and secrets are not written in this public repo.
+
+| Piece | Where |
+|---|---|
+| Security | `ufw` (only 22, 80, 443 in), `fail2ban` (5 failed SSH logins in 10 min → 1 h ban), unattended security upgrades, admin SSH by key |
+| Site user | `sachet` (no password, no sudo); code in `/srv/sachet/app` (clone of `web-app`) |
+| Settings | `/srv/sachet/sachet.env` (root:sachet, 640). `DATABASE_URL` is the server's own PostgreSQL; `NEXT_PUBLIC_SITE_URL` is the test address; `CLOUDINARY_FOLDER` is the live folder + `-staging` |
+| Run a command with the settings | `sudo -u sachet /usr/local/bin/sachet-env <cmd>` (loads the settings literally, works in `/srv/sachet/app`) |
+| Website | systemd `sachet.service` → `next start` on `127.0.0.1:3000`, `Restart=always` |
+| HTTPS | Caddy (`/etc/caddy/Caddyfile`): test address → `reverse_proxy 127.0.0.1:3000`, automatic certificate; anything else → 404 |
+| Database | PostgreSQL 18, listens on localhost only; database and role `sachet` |
+| Copies of Neon | `/srv/backups/neon-<date>.dump` (root only) |
+
+**Update the server to the latest `web-app`** (as root): run `sachet-deploy` (`/usr/local/bin/sachet-deploy`: pull, `npm ci`, migrate, build, restart; stops at the first failure). The build replaces `.next` in place, so the test site can show errors for a few minutes while it builds; build into a separate folder before launch. By hand it is: `cd /srv/sachet/app && sudo -u sachet git pull && sudo -u sachet npm ci && sudo -u sachet /usr/local/bin/sachet-env npx payload migrate < /dev/null && sudo -u sachet /usr/local/bin/sachet-env env NODE_OPTIONS="--no-deprecation --max-old-space-size=3000" npx next build && systemctl restart sachet`. The build uses a 3 GB memory limit instead of the 8 GB in `npm run build`.
+
+**Photos while two copies run:** the test copy uses its own Cloudinary folder (`<live folder>-staging`), filled once by copying the files the database uses, so a photo deleted or uploaded on the test copy never touches the live site. At switch-over: copy the data from Neon again, set `CLOUDINARY_FOLDER` back to the live folder, rebuild, restart.
+
+**Before launch:** final data copy from Neon, scheduled-post runner (`/api/payload-jobs/run` with `CRON_SECRET`, every minute), daily database backup kept off the server, then DNS → server, `NEXT_PUBLIC_SITE_URL` = real domain, `ALLOW_INDEXING=true`, rebuild, sitemap in Search Console.

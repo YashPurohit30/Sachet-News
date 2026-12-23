@@ -53,7 +53,7 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 `title`, `slug`, `content` (Lexical); drafts enabled. Public URL `/page/{slug}`.
 
 ## Collection: `media`
-Upload (images only) with sizes `thumb` 400×225, `card` 800×450, `hero` 1200×675; `alt` and `credit` required.
+Upload (JPEG, PNG, WebP, GIF, AVIF; no SVG) with sizes `thumb` 400×225, `card` 800×450, `hero` 1280×720; `alt` and `credit` required. The original is shrunk on upload to at most 1600 px on the longer side (`resizeOptions`, never enlarged), about a third of the storage of a camera-size photo.
 
 ## Collection: `users`
 Payload auth; `role` = admin / editor / reporter (writer/intern, cannot publish).

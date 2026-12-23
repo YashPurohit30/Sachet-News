@@ -17,6 +17,9 @@ export const Media: CollectionConfig = {
       { name: 'hero', width: 1280, height: 720, position: 'centre' }, // standard story photo 1280×720 (16:9, same as News Nation); also satisfies Google News / Discover (>=1200px wide)
     ],
     adminThumbnail: 'thumb',
+    // Camera-size photos (4000 px, 3–8 MB) are shrunk on upload to at most 1600 px on the longer side: still sharp on
+    // any screen and above the 1280 px story size, but about a third of the space (Cloudinary free plan lasts longer).
+    resizeOptions: { width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true },
   },
   fields: [
     { name: 'alt', type: 'text', required: true, label: 'Alt text (describe the image)' },

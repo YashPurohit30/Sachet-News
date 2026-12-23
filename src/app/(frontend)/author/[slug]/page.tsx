@@ -13,9 +13,8 @@ import type { Media } from '@/payload-types'
 
 export const revalidate = 300
 const PER_PAGE = 20
-export async function generateStaticParams() {
-  return []
-}
+// No generateStaticParams: the page reads ?page=, so it renders per request (like category and topic pages).
+// With generateStaticParams it would be pre-rendered as static and fail in production (DYNAMIC_SERVER_USAGE).
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }
 
 async function load(slug: string, page: number) {
