@@ -175,7 +175,7 @@ test.describe('phone only', () => {
     expect(await page.locator('.slide').count()).toBeLessThanOrEqual(2)
     const left = await page.evaluate(() => {
       const row = document.querySelector('.slides')!.closest('section')!.querySelector('article:not(.slide)')
-      const t = row?.querySelector('.thumb')?.getBoundingClientRect(), h = row?.querySelector('h2')?.getBoundingClientRect()
+      const t = row?.querySelector('.thumb')?.getBoundingClientRect(), h = row?.querySelector('h3')?.getBoundingClientRect()
       return !!t && !!h && t.left < h.left
     })
     expect(left).toBe(true)

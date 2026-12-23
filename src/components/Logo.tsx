@@ -11,9 +11,11 @@ export function AFill({ className = 'wa' }: { className?: string }) {
   )
 }
 
+/** The wordmark is text + SVG, not an image file: role="img" with the brand name, so screen readers and SEO audit
+ *  tools find a logo called "Sachet News" (the organisation schema points to /logo.png as the logo file). */
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <span className={`wm ${className}`} lang="en" aria-hidden="true">
+    <span className={`wm ${className}`} lang="en" role="img" aria-label="Sachet News (सचेत न्यूज़)">
       <span className="wm1">
         SA
         <AFill />

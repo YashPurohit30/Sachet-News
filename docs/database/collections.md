@@ -44,7 +44,7 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 `name` (Hindi), `slug`, `order`, `group` (state / national / other), `intro`, `metaTitle`, `metaDescription`, `showOnHome`.
 
 ## Collection: `authors`
-`name`, `slug`, `role`, `photo`, `bio` (required, real), `social[]`, `isDesk` (desk byline → Organization author, no profile page in sitemap).
+`name`, `slug`, `role`, `photo`, `bio` (required, real), `social[]` (an X profile link gives `twitter:creator`), `isDesk` (desk byline; its page exists and bylines link to it, but it is not in the sitemap).
 
 ## Collection: `tags` (`src/collections/Tags.ts`)
 `name` (unique), `slug` (topic URL, unique; filled from the name by the `tagSlug` hook when empty, Hindi transliterated, a clash gets `-2`; changing it adds a 301 from `/topic/<old>`; migration `20261223_075427_tag_topic_slug` filled it for existing tags), `description` (shown on the topic page and used as its meta description). Staff-only via the API; public pages read it server-side.
@@ -59,7 +59,7 @@ Upload (JPEG, PNG, WebP, GIF, AVIF; no SVG) with sizes `thumb` 400×225, `card` 
 Payload auth; `role` = admin / editor / reporter (writer/intern, cannot publish).
 
 ## Global: `site-settings`
-`siteName`, `tagline`, `homeSections.*` toggles, `rates[]`, `social.*`, `organization.*` (publisher identity, logo).
+`siteName`, `tagline`, `homeSections.*` toggles, `rates[]`, `social.*` (links; `social.x` also gives the `twitter:site` handle), `facebookAppId` (numbers only, optional → `fb:app_id`; kept out of `social` so it never lands in the organisation's `sameAs`), `organization.*` (publisher identity, logo).
 
 ---
 

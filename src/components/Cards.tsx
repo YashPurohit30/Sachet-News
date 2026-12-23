@@ -32,16 +32,21 @@ export function RowN({ c }: { c: Card }) {
  * looks like a lead story. Tablet/desktop: small card with the photo on top.
  */
 export function NewsCard({ c }: { c: Card }) {
+  // The headline link covers the whole card (after:inset-0); the category label is its own link on top of it.
   return (
-    <article className="border-b border-line last:border-0 sm:overflow-hidden sm:rounded-[14px] sm:border sm:bg-card sm:last:border">
-      <Link href={c.href} className="flex items-center gap-3 py-3 sm:block sm:py-0">
+    <article className="relative border-b border-line last:border-0 sm:overflow-hidden sm:rounded-[14px] sm:border sm:bg-card sm:last:border">
+      <div className="flex items-center gap-3 py-3 sm:block sm:py-0">
         <Thumb c={c} className="!w-28 flex-none !rounded-[10px] sm:!w-full sm:!rounded-none" sizes="(max-width: 640px) 112px, 300px" />
         <div className="min-w-0 flex-1 sm:px-3.5 sm:pt-3 sm:pb-3.5">
-          <span className={`text-xs font-bold ${c.breaking || c.live ? 'text-red' : 'text-navy'}`}>{c.live ? '● LIVE' : c.breaking ? 'BREAKING' : c.cat}</span>
-          <h2 className="mt-0.5 text-[15px] leading-[1.45] font-semibold sm:text-base sm:font-bold"><Title c={c} /></h2>
+          {c.breaking || c.live ? (
+            <span className="text-xs font-bold text-red">{c.live ? '● LIVE' : 'BREAKING'}</span>
+          ) : (
+            <Link href={`/${c.catSlug}`} className="relative z-[1] -my-1 inline-block py-1 text-xs font-bold text-navy hover:underline">{c.cat}</Link>
+          )}
+          <h3 className="mt-0.5 text-[15px] leading-[1.45] font-semibold sm:text-base sm:font-bold"><Link href={c.href} className="after:absolute after:inset-0"><Title c={c} /></Link></h3>
           <div className="mt-1 text-[13px] text-ink3"><Ago at={c.at} /></div>
         </div>
-      </Link>
+      </div>
     </article>
   )
 }
@@ -49,15 +54,16 @@ export function NewsCard({ c }: { c: Card }) {
 /** Card with category tag over the photo (category / latest / search pages). */
 export function StoryCard({ c, heading = 'h3', priority = false }: { c: Card; heading?: 'h2' | 'h3'; priority?: boolean }) {
   const H = heading
+  // The headline link covers the whole card; the category label and the author are their own links on top of it.
   return (
-    <article className="overflow-hidden rounded-[14px] border border-line bg-card">
-      <Link href={c.href} className="block">
-        <Thumb c={c} tag className="!rounded-none" priority={priority} />
-        <div className="px-3.5 pt-3 pb-3.5">
-          <H className="text-base leading-[1.35] font-bold"><Title c={c} /></H>
-          <div className="mt-1.5 text-[13px] text-ink3">{c.author} · <Ago at={c.at} /></div>
+    <article className="relative overflow-hidden rounded-[14px] border border-line bg-card">
+      <Thumb c={c} tag tagLink className="!rounded-none" priority={priority} />
+      <div className="px-3.5 pt-3 pb-3.5">
+        <H className="text-base leading-[1.35] font-bold"><Link href={c.href} className="after:absolute after:inset-0"><Title c={c} /></Link></H>
+        <div className="mt-1.5 text-[13px] text-ink3">
+          {c.authorHref ? <Link href={c.authorHref} className="relative z-[1] hover:text-red hover:underline">{c.author}</Link> : c.author} · <Ago at={c.at} />
         </div>
-      </Link>
+      </div>
     </article>
   )
 }
@@ -80,7 +86,7 @@ export function CatBlock({ name, slug, items }: { name: string; slug: string; it
   if (!items.length) return null
   const [big, ...rest] = items
   return (
-    <Section title={name}>
+    <Section title={<Link href={`/${slug}`}>{name}</Link>}>
       <div className="rounded-[14px] border border-line bg-card px-3.5 pt-3 pb-[18px]">
         <Link href={big.href} className="block pb-3">
           <Thumb c={big} className="!aspect-[16/10]" sizes="(max-width: 900px) 100vw, 560px" />

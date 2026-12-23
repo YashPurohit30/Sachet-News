@@ -6,7 +6,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { AdSlot } from '@/components/AdSlot'
 import { SITE_NAME_HI, SITE_URL, authorUrl, getPayloadClient } from '@/lib/site'
 import { authorLd, breadcrumbLd, mediaUrl } from '@/lib/schema'
-import { pageMeta, pageSuffix, robotsMeta } from '@/lib/seo'
+import { authorXHandle, pageMeta, pageSuffix, robotsMeta } from '@/lib/seo'
 import { Empty, Section, RowN } from '@/components/Cards'
 import { toCard, type Card } from '@/lib/content'
 import type { Media } from '@/payload-types'
@@ -33,7 +33,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const d = await load((await params).slug, page)
   if (!d) return { robots: robotsMeta(true) }
   const photo = typeof d.au.photo === 'object' ? mediaUrl(d.au.photo) : undefined
-  return pageMeta({
+  const creator = authorXHandle(d.au.social)
+  const meta = pageMeta({
     title: `${d.au.name}${d.au.role ? `, ${d.au.role}` : ''} – लेखक / Author` + pageSuffix(page),
     description: d.au.bio + pageSuffix(page),
     canonical: page > 1 ? `/author/${d.au.slug}?page=${page}` : `/author/${d.au.slug}`,
@@ -42,6 +43,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     type: 'profile',
     images: photo ? [{ url: photo }] : undefined,
   })
+  return creator ? { ...meta, twitter: { ...meta.twitter, creator } } : meta
 }
 
 export default async function AuthorPage({ params, searchParams }: Props) {
@@ -70,7 +72,7 @@ export default async function AuthorPage({ params, searchParams }: Props) {
             <h1 className="text-[28px] leading-tight font-extrabold">{au.name}</h1>
             {au.role && <p className="mt-0.5 font-bold text-red">{au.role}</p>}
             <p className="mt-1 text-[13px] text-ink3">{`${SITE_NAME_HI} · ${list.totalDocs} ख़बरें`}</p>
-            <p className="mt-2 leading-[1.7] text-ink2">{au.bio}</p>
+            <h2 className="mt-2 text-base leading-[1.7] font-normal text-ink2">{au.bio}</h2>
             {(au.social ?? []).length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2" aria-label="प्रोफ़ाइल लिंक">
                 {(au.social ?? []).map((s) => (

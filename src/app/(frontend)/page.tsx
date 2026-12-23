@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { pageMeta } from '@/lib/seo'
-import { SITE_NAME_HI } from '@/lib/site'
+import { SITE_NAME_HI, SITE_URL } from '@/lib/site'
+import { JsonLd } from '@/components/JsonLd'
+import { itemListLd, webPageLd } from '@/lib/schema'
 import { CatBlock, Empty, NewsCard, Section } from '@/components/Cards'
 import { AdSlot } from '@/components/AdSlot'
 import { Slider } from '@/components/home/Slider'
@@ -13,12 +15,9 @@ import type { Media } from '@/payload-types'
 import { HOME_BLOCKS, STATE_SLUGS, getCategories, getLatest, getSettings } from '@/lib/content'
 
 export const revalidate = 60
-export const metadata: Metadata = pageMeta({
-  title: `${SITE_NAME_HI} – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़`,
-  absoluteTitle: true,
-  description: 'सचेत न्यूज़ पर पढ़ें देश, दुनिया, उत्तर प्रदेश, मध्य प्रदेश, बिहार, दिल्ली-एनसीआर, हरियाणा, खेल, बिजनेस और मनोरंजन की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। आपका जागरुकता, देश की ताकत।',
-  canonical: '/',
-})
+const HOME_TITLE = `${SITE_NAME_HI} – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़`
+const HOME_DESCRIPTION = 'सचेत न्यूज़ पर पढ़ें देश, दुनिया, उत्तर प्रदेश, मध्य प्रदेश, बिहार, दिल्ली-एनसीआर, हरियाणा, खेल, बिजनेस और मनोरंजन की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। आपका जागरुकता, देश की ताकत।'
+export const metadata: Metadata = pageMeta({ title: HOME_TITLE, absoluteTitle: true, description: HOME_DESCRIPTION, canonical: '/' })
 
 export default async function HomePage() {
   const [all, cats, settings] = await Promise.all([getLatest(80), getCategories(), getSettings()])
@@ -42,8 +41,13 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={webPageLd(HOME_TITLE, SITE_URL, HOME_DESCRIPTION)} />
+      <JsonLd data={itemListLd([...slides, ...rest], 'बड़ी ख़बरें')} />
+      {/* Page heading for search engines and screen readers; the design starts straight with the lead stories. */}
+      <h1 className="sr-only">{`${SITE_NAME_HI}: ताज़ा हिंदी ख़बरें`}</h1>
       <AdSlot kind="top" page="home" />
-      <section className="mt-[22px]">
+      <section className="mt-[22px]" aria-labelledby="home-top">
+        <h2 id="home-top" className="sr-only">बड़ी ख़बरें</h2>
         <Slider items={slides} />
         {rest.length > 0 && <div className="mt-4 rounded-[14px] border border-line bg-card px-3.5 sm:grid sm:gap-3.5 sm:border-0 sm:bg-transparent sm:px-0 sm:grid-cols-2 lg:grid-cols-5">{rest.map((c) => <NewsCard key={c.id} c={c} />)}</div>}
       </section>

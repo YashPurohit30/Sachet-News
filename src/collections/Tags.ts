@@ -58,7 +58,7 @@ export const Tags: CollectionConfig = {
   access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin, readVersions: isEditorOrAdmin },
   versions: { maxPerDoc: 50 }, // History tab: every change to a tag with its date and who/what changed
   fields: [
-    { name: 'name', type: 'text', required: true, unique: true, index: true, label: 'Tag name (e.g. Gold Price Today)' },
+    { name: 'name', type: 'text', required: true, unique: true, index: true, label: 'Tag name (e.g. Gold Price Today)', hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : value)] } }, // "Us tarrif " → "Us tarrif"
     {
       name: 'slug',
       type: 'text',

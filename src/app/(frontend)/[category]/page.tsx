@@ -6,7 +6,7 @@ import { StoryList } from '@/components/StoryList'
 import { toCard, type Card } from '@/lib/content'
 import { SITE_NAME_HI, SITE_URL, categoryUrl, getPayloadClient } from '@/lib/site'
 import { followRedirect } from '@/lib/redirects'
-import { breadcrumbLd, categoryPageLd } from '@/lib/schema'
+import { breadcrumbLd, categoryPageLd, itemListLd } from '@/lib/schema'
 import { pageMeta, pageSuffix, robotsMeta } from '@/lib/seo'
 
 export const revalidate = 60
@@ -53,6 +53,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <>
       <JsonLd data={breadcrumbLd([{ name: 'होम', url: SITE_URL }, { name: cat.name, url: categoryUrl(cat.slug) }])} />
       <JsonLd data={categoryPageLd(cat)} />
+      <JsonLd data={itemListLd(items, `${cat.name} की ख़बरें`)} />
       <nav className="mt-4 flex gap-1.5 text-[13px] text-ink3" aria-label="ब्रेडक्रम्ब"><Link className="font-semibold text-red" href="/">होम</Link> › {cat.name}</nav>
       <StoryList h1 title={`${cat.name} की ख़बरें`} items={items} base={`/${cat.slug}`} page={page} hasNext={list.hasNextPage} hasPrev={list.hasPrevPage} intro={cat.intro} adPage="category" categoryIds={[cat.id]} />
     </>

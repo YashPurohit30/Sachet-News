@@ -38,6 +38,7 @@
 | Real published/updated dates (`modifiedAt` changes only on "Significant update") | `src/collections/Articles.ts` hook |
 | Alt text + credit required on every image | `src/collections/Media.ts` |
 | Empty author pages are `noindex`; author page shows photo, role, bio, profile links (`rel=me`), story count, ProfilePage schema, paginated (404 past the last page) | `src/app/(frontend)/author/[slug]/page.tsx` |
+| SEO audit 2026-12-23: dates `YYYY-MM-DDTHH:mm:ss+05:30` everywhere (`iso()`), share bar, `twitter:site` / `fb:app_id` (layout head, from Site settings) and `twitter:creator` (author's X link), heading order (one H1 per page, story headlines H3, lists: first story H2), category/author links on cards via stretched links, logo `role="img"` with the brand name, ItemList (home, category, topic) + WebPage (home) schema | `src/lib/site.ts`, `src/components/ShareBar.tsx`, `src/app/(frontend)/layout.tsx`, `src/components/Cards.tsx`, `src/components/home/Slider.tsx`, `src/lib/schema.ts` |
 | Topic pages `/topic/<tag slug>`: self-canonical, paginated, CollectionPage + breadcrumb schema; `noindex` and not in the sitemap under 3 stories, 404 with none; refreshed on publish | `src/app/(frontend)/topic/[slug]/page.tsx`, `src/app/sitemap.ts`, `src/lib/revalidate.ts` |
 
 Search page `/search` (noindex, disallowed in robots) is built in `src/app/(frontend)/search/page.tsx`; `/latest` and `/live` list pages exist.

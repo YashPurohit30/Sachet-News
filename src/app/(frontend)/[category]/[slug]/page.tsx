@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { ArticleView } from '@/components/ArticleView'
 import { SITE_NAME_HI, articleUrl, authorUrl, getPayloadClient, iso } from '@/lib/site'
 import { followRedirect } from '@/lib/redirects'
-import { pageMeta, robotsMeta } from '@/lib/seo'
+import { pageMeta, robotsMeta, authorXHandle } from '@/lib/seo'
 import { mediaUrl } from '@/lib/schema'
 import type { Author, Category, Media } from '@/payload-types'
 
@@ -28,7 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = ((a.ogImage as Media) || (a.heroImage as Media)) ?? null
   const image = mediaUrl(m)
   const url = articleUrl(cat.slug, a.slug)
-  const keywords = [...new Set((a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name ? [t.name] : [])))]
+  const keywords = [...new Set((a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name?.trim() ? [t.name.trim()] : [])))]
+  const creator = !a.hideAuthor && typeof a.author === 'object' ? authorXHandle((a.author as Author).social) : undefined
   const base = pageMeta({
     title: a.metaTitle || a.title,
     description: a.metaDescription || a.summary || a.title,
@@ -45,7 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     ...base,
     ...(keywords.length ? { keywords } : {}),
-    authors: a.hideAuthor || typeof a.author !== 'object' ? [{ name: SITE_NAME_HI }] : [{ name: (a.author as Author).name, url: (a.author as Author).isDesk ? undefined : authorUrl((a.author as Author).slug) }],
+    authors: a.hideAuthor || typeof a.author !== 'object' ? [{ name: SITE_NAME_HI }] : [{ name: (a.author as Author).name, url: authorUrl((a.author as Author).slug) }],
+    ...(creator ? { twitter: { ...base.twitter, creator } } : {}),
     openGraph: { ...base.openGraph, type: 'article', publishedTime: iso(a.publishedAt), modifiedTime: iso(a.modifiedAt) ?? iso(a.publishedAt), section: cat.name, tags: keywords.length ? keywords : undefined },
     ...(a.newsKeywords?.length ? { other: { news_keywords: a.newsKeywords.slice(0, 10).join(', ') } } : {}),
   }

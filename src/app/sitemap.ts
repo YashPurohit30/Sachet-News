@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import type { Article, Media } from '@/payload-types'
-import { SITE_URL, TOPIC_MIN_STORIES, articleUrl, authorUrl, categoryUrl, getPayloadClient, topicUrl } from '@/lib/site'
+import { SITE_URL, TOPIC_MIN_STORIES, articleUrl, authorUrl, categoryUrl, getPayloadClient, iso, topicUrl } from '@/lib/site'
 import { mediaUrl } from '@/lib/schema'
 
 export const revalidate = 600
@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     payload.find({ collection: 'web-stories', limit: 500, depth: 1, pagination: false, where: { _status: { equals: 'published' } } }),
   ])
   const list = arts.docs.filter(indexable)
-  const date = (a: Article) => a.modifiedAt ?? a.publishedAt ?? a.updatedAt
+  const date = (a: Article) => iso(a.modifiedAt ?? a.publishedAt ?? a.updatedAt)
   const newestFor = (test: (a: Article) => boolean) => list.find(test)
   const catId = (c: unknown) => (c && typeof c === 'object' ? (c as { id: number }).id : c)
 
@@ -49,10 +49,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     else topics.set(slug, { n: 1, newest: a })
   }
   for (const [slug, { n, newest }] of topics) if (n >= TOPIC_MIN_STORIES) out.push({ url: topicUrl(slug), lastModified: date(newest), changeFrequency: 'daily', priority: 0.5 })
-  for (const p of pages.docs) out.push({ url: `${SITE_URL}/page/${p.slug}`, lastModified: p.updatedAt, changeFrequency: 'yearly', priority: 0.3 })
+  for (const p of pages.docs) out.push({ url: `${SITE_URL}/page/${p.slug}`, lastModified: iso(p.updatedAt), changeFrequency: 'yearly', priority: 0.3 })
   for (const st of stories.docs) {
     const img = mediaUrl(st.cover as Media | null)
-    out.push({ url: `${SITE_URL}/web-stories/${st.slug}`, lastModified: st.updatedAt, priority: 0.4, ...(img ? { images: [img] } : {}) })
+    out.push({ url: `${SITE_URL}/web-stories/${st.slug}`, lastModified: iso(st.updatedAt), priority: 0.4, ...(img ? { images: [img] } : {}) })
   }
   return out
 }

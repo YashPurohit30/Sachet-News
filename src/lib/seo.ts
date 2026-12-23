@@ -62,3 +62,15 @@ export function clip(s: string | null | undefined, max: number) {
 
 /** " – पेज 2" suffix so paginated pages never share a title/description with page 1. */
 export const pageSuffix = (page: number) => (page > 1 ? ` – पेज ${page}` : '')
+
+/** "@handle" from an X/Twitter profile link ("https://x.com/SachetNews", "twitter.com/SachetNews") or "@SachetNews"; else undefined. */
+export function xHandle(v?: string | null): string | undefined {
+  const s = (v ?? '').trim()
+  if (/^@[A-Za-z0-9_]{1,15}$/.test(s)) return s
+  const m = s.match(/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/@?([A-Za-z0-9_]{1,15})(?:[/?#]|$)/i)
+  return m && !['intent', 'share', 'home', 'i', 'search'].includes(m[1].toLowerCase()) ? `@${m[1]}` : undefined
+}
+
+/** The author's X handle from their profile links (Admin → Authors → Profile links), for twitter:creator. */
+export const authorXHandle = (social?: { url?: string | null }[] | null) => (social ?? []).map((s) => xHandle(s.url)).find(Boolean)
+

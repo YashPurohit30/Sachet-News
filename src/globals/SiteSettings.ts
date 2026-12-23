@@ -58,6 +58,13 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
+      name: 'facebookAppId',
+      type: 'text',
+      label: 'Facebook App ID (optional)',
+      admin: { description: 'Only if you have a Facebook app for this site (developers.facebook.com). Adds the fb:app_id tag to every page; leave empty otherwise.' },
+      validate: (v: unknown) => (v == null || v === '' || /^\d{5,20}$/.test(String(v)) ? true : 'Numbers only, e.g. 123456789012345'),
+    },
+    {
       name: 'adsTxt',
       type: 'textarea',
       label: 'ads.txt (served at /ads.txt)',

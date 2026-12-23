@@ -67,6 +67,8 @@
   /* red slash touches the blue label (no gap): flush left edge, slanted right edge */
   .sh h2::after, .sh h1::after { content: ''; position: absolute; right: -14px; top: 0; bottom: 0; width: 14px; background: var(--red); clip-path: polygon(0 0, 55% 0, 100% 100%, 0 100%); }
   .sh a { @apply text-sm font-bold text-red; }
+  .sh h2 a, .sh h1 a { color: inherit; font-size: inherit; font-weight: inherit; }
+  .sh h2 a:hover, .sh h1 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   /* image placeholder (gradient) + real image */
   .thumb { @apply relative overflow-hidden rounded-[14px]; aspect-ratio: 16/9; background: linear-gradient(135deg, var(--a, #334), var(--b, #889)); }

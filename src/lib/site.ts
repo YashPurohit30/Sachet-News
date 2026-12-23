@@ -25,4 +25,11 @@ export function lexicalToText(node: unknown): string {
   return (root.children ?? []).map((c) => lexicalToText(c)).join(' ').replace(/\s+/g, ' ').trim()
 }
 
-export const iso = (d?: string | null) => (d ? new Date(d).toISOString() : undefined)
+/** ISO 8601 in India time with whole seconds, e.g. 2026-12-17T19:33:06+05:30 (same instant as the UTC value; the
+ *  format SEO tools and Google News expect – no milliseconds, no "Z"). Used for meta tags, schema and <time>. */
+export const iso = (d?: string | null) => {
+  if (!d) return undefined
+  const t = new Date(d).getTime()
+  if (Number.isNaN(t)) return undefined
+  return new Date(t + 330 * 60_000).toISOString().slice(0, 19) + '+05:30'
+}

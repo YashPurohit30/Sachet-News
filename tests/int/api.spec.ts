@@ -289,6 +289,72 @@ describe('SEO files and headers', () => {
   })
 })
 
+describe('SEO audit 2026-12-23', () => {
+  const ldTypes = (html: string) =>
+    [...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].flatMap((m) => {
+      const d = JSON.parse(m[1])
+      return (Array.isArray(d) ? d : d['@graph'] ?? [d]).map((x: Json) => x['@type'])
+    })
+  const meta = (html: string, attr: 'name' | 'property', key: string) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`))?.[1]
+  const IST = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+05:30$/
+
+  it('story page: dates in India time with seconds, summary is H2, share links, author link, ItemList-free', async () => {
+    const p = await publish(editor, { title: `ऑडिट ख़बर ${RUN}` })
+    expect(p.status, p.text.slice(0, 200)).toBe(201)
+    const html = (await call(`/${cat.slug}/${p.json.doc.slug}`)).text
+    expect(meta(html, 'property', 'article:published_time')).toMatch(IST)
+    expect(meta(html, 'property', 'article:modified_time')).toMatch(IST)
+    expect(html).toMatch(/"datePublished":"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+05:30"/)
+    expect(html).toMatch(/<h2 class="summary-hi[^"]*">/)
+    for (const share of ['https://wa.me/?text=', 'https://www.facebook.com/sharer/sharer.php?u=', 'https://x.com/intent/post?', 'https://t.me/share/url?', 'https://www.reddit.com/submit?']) expect(html).toContain(share)
+    expect(html, 'byline links to the author page (desk too)').toContain(`href="/author/${author.slug}"`)
+    expect(ldTypes(html)).toContain('NewsArticle')
+  })
+  it('twitter:site and fb:app_id come from Site settings; twitter:creator from the author', async () => {
+    const bad = await call('/api/globals/site-settings', { method: 'POST', token: admin, body: { facebookAppId: 'abc' } })
+    expect(bad.status, 'App ID must be numbers').toBe(400)
+    const ok = await call('/api/globals/site-settings', { method: 'POST', token: admin, body: { facebookAppId: '123456789012345', social: { x: 'https://x.com/SachetTest' } } })
+    expect(ok.status, ok.text.slice(0, 200)).toBe(200)
+    const writer = await call('/api/authors', { method: 'POST', token: admin, body: { name: `X लेखक ${RUN}`, slug: `x-writer-${RUN}`, bio: 'परीक्षण', social: [{ label: 'X', url: 'https://x.com/WriterTest' }] } })
+    expect(writer.status, writer.text.slice(0, 200)).toBe(201)
+    const p = await publish(editor, { author: writer.json.doc.id })
+    const html = (await call(`/${cat.slug}/${p.json.doc.slug}`)).text
+    expect(meta(html, 'name', 'twitter:site')).toBe('@SachetTest')
+    expect(meta(html, 'property', 'fb:app_id')).toBe('123456789012345')
+    expect(meta(html, 'name', 'twitter:creator')).toBe('@WriterTest')
+    expect(meta((await call('/')).text, 'name', 'twitter:site')).toBe('@SachetTest')
+    expect(meta((await call(`/author/x-writer-${RUN}`)).text, 'name', 'twitter:creator')).toBe('@WriterTest')
+    const ld = ldTypes((await call('/')).text)
+    expect(ld).toContain('NewsMediaOrganization')
+    const org = (await call('/')).text.match(/"@type":"NewsMediaOrganization".*?"sameAs":\[([^\]]*)\]/)?.[1] ?? ''
+    expect(org, 'App ID is not a profile link').not.toContain('123456789012345')
+    await call('/api/globals/site-settings', { method: 'POST', token: admin, body: { facebookAppId: '', social: { x: '' } } })
+  })
+  it('home: one H1 for the page, story headlines H3, category headings link, WebPage + ItemList schema, logo named', async () => {
+    const html = (await call('/')).text
+    const h1 = [...html.matchAll(/<h1[^>]*>(.*?)<\/h1>/g)].map((m) => m[1])
+    expect(h1).toHaveLength(1)
+    expect(h1[0]).toContain('ताज़ा हिंदी ख़बरें')
+    expect(html).toMatch(/<h2><a href="\/[a-z-]+">/) // category block heading is a link to its page
+    expect(html).toMatch(/<h3[^>]*><a [^>]*href="\/[a-z-]+\/[^"]+"/) // story headline H3 with its link
+    expect(ldTypes(html)).toEqual(expect.arrayContaining(['WebPage', 'ItemList']))
+    expect(html).toContain('role="img" aria-label="Sachet News')
+  })
+  it('category page: first story H2, the rest H3; category label and author are links; ItemList schema', async () => {
+    const html = (await call(`/${cat.slug}`)).text
+    expect((html.match(/<h2 class="text-base/g) ?? []).length).toBe(1)
+    expect((html.match(/<h3 class="text-base/g) ?? []).length).toBeGreaterThan(0)
+    expect(html).toMatch(/<a class="tagpill[^"]*" href="\/[a-z-]+">/)
+    expect(html).toMatch(/<a class="relative z-\[1\][^"]*" href="\/author\/[a-z0-9-]+">/)
+    expect(ldTypes(html)).toEqual(expect.arrayContaining(['CollectionPage', 'ItemList', 'BreadcrumbList']))
+  })
+  it('tag names are trimmed on save ("Us tarrif " → "Us tarrif")', async () => {
+    const t = await call('/api/tags', { method: 'POST', token: admin, body: { name: `  Spaced   Tag ${RUN}  ` } })
+    expect(t.status, t.text.slice(0, 200)).toBe(201)
+    expect(t.json.doc.name).toBe(`Spaced Tag ${RUN}`)
+  })
+})
+
 describe('newsroom workflows', () => {
   it('publish all drafts: editor/admin only; publishes complete drafts, keeps incomplete ones with a reason, never touches live stories', async () => {
     expect((await call('/api/publish-all')).status, 'anonymous').toBe(403)

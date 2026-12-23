@@ -1,4 +1,4 @@
-const ICONS: Record<string, React.ReactNode> = {
+export const ICONS: Record<string, React.ReactNode> = {
   facebook: <path d="M14.5 3H12a4 4 0 0 0-4 4v3H5.5v4H8v7h4v-7h3l.5-4H12V7.5c0-.6.4-1 1-1h1.5z" fill="currentColor" />,
   youtube: (
     <>

@@ -1343,6 +1343,10 @@ export interface SiteSetting {
     whatsapp?: string | null;
   };
   /**
+   * Only if you have a Facebook app for this site (developers.facebook.com). Adds the fb:app_id tag to every page; leave empty otherwise.
+   */
+  facebookAppId?: string | null;
+  /**
    * Paste the line(s) Google AdSense / Ad Manager gives you, e.g. google.com, pub-XXXX, DIRECT, f08c47fec0942fa0
    */
   adsTxt?: string | null;
@@ -1398,6 +1402,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         instagram?: T;
         whatsapp?: T;
       };
+  facebookAppId?: T;
   adsTxt?: T;
   organization?:
     | T

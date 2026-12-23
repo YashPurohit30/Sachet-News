@@ -8,7 +8,7 @@ import { Footer } from '@/components/Footer'
 import { Header } from '@/components/header/Header'
 import { BottomNav } from '@/components/header/BottomNav'
 import { SITE_NAME, SITE_NAME_HI, SITE_URL } from '@/lib/site'
-import { DEFAULT_OG_IMAGE, robotsMeta } from '@/lib/seo'
+import { DEFAULT_OG_IMAGE, robotsMeta, xHandle } from '@/lib/seo'
 import { getSettings } from '@/lib/content'
 import { organizationLd, websiteLd, mediaUrl } from '@/lib/schema'
 
@@ -34,15 +34,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = await getSettings()
   const logo = mediaUrl(settings.organization?.logo)
   const ann = settings.announcement
+  const siteX = xHandle(settings.social?.x)
   return (
     // suppressHydrationWarning: the inline script below may set --fs on <html> before React loads
     <html lang="hi" className={`${deva.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         {/* Reader's A−/A+ text size applied before the first paint, so the story text never jumps (no layout shift / CLS) */}
         <script dangerouslySetInnerHTML={{ __html: "try{var v=parseFloat(localStorage.getItem('sn-fs2'));if(v>=0.85&&v<=1.4)document.documentElement.style.setProperty('--fs',String(v))}catch(e){}" }} />
+        {/* Site-wide social tags from Site settings (a page's own twitter metadata would replace a layout-level twitter.site). */}
+        {siteX && <meta name="twitter:site" content={siteX} />}
+        {settings.facebookAppId && <meta property="fb:app_id" content={settings.facebookAppId} />}
       </head>
       <body>
-        <JsonLd data={organizationLd(logo, Object.values(settings.social ?? {}).filter((v): v is string => typeof v === 'string'))} />
+        <JsonLd data={organizationLd(logo, Object.values(settings.social ?? {}).filter((v): v is string => typeof v === 'string' && /^https?:\/\//.test(v)))} />
         <JsonLd data={websiteLd()} />
         <Header />
         {ann?.enabled && ann.text && (!ann.expiresAt || new Date(ann.expiresAt) > new Date()) && (

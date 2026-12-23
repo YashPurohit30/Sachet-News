@@ -6,7 +6,7 @@ vi.mock('@/payload.config', () => ({ default: {} }))
 import { slugify } from '@/lib/slugify'
 import { splitKeywords } from '@/lib/keywords'
 import { youtubeId } from '@/lib/youtube'
-import { clip, pageMeta, pageSuffix, robotsMeta } from '@/lib/seo'
+import { authorXHandle, clip, pageMeta, pageSuffix, robotsMeta, xHandle } from '@/lib/seo'
 import { iso, lexicalToText } from '@/lib/site'
 import { articleLd, breadcrumbLd, claimReviewLd, organizationLd } from '@/lib/schema'
 import { toCard } from '@/lib/content'
@@ -111,9 +111,23 @@ describe('site helpers', () => {
     expect(lexicalToText(tree)).toBe('पहला दूसरा वाक्य')
     expect(lexicalToText(null)).toBe('')
   })
-  it('iso returns ISO or undefined', () => {
-    expect(iso('2026-12-20T10:00:00+05:30')).toBe('2026-12-20T04:30:00.000Z')
+  it('iso gives India time with whole seconds and +05:30 (SEO audit: no milliseconds, no "Z")', () => {
+    expect(iso('2026-12-17T14:03:06.903Z')).toBe('2026-12-17T19:33:06+05:30')
+    expect(iso('2026-12-20T10:00:00+05:30')).toBe('2026-12-20T10:00:00+05:30')
+    expect(iso('2026-12-31T20:00:00.000Z')).toBe('2027-01-01T01:30:00+05:30') // crosses midnight and the year in India
+    expect(new Date(iso('2026-12-17T14:03:06.903Z')!).getTime()).toBe(new Date('2026-12-17T14:03:06.000Z').getTime()) // same instant
     expect(iso(null)).toBeUndefined()
+    expect(iso('not a date')).toBeUndefined()
+  })
+  it('xHandle reads an X/Twitter handle from a profile link or @name', () => {
+    expect(xHandle('https://x.com/SachetNews')).toBe('@SachetNews')
+    expect(xHandle('https://twitter.com/sachet_today?lang=hi')).toBe('@sachet_today')
+    expect(xHandle('x.com/@Raghav_T')).toBe('@Raghav_T')
+    expect(xHandle('@SachetNews')).toBe('@SachetNews')
+    expect(xHandle('https://x.com/intent/post?text=hi')).toBeUndefined()
+    expect(xHandle('https://facebook.com/sachet')).toBeUndefined()
+    expect(xHandle('')).toBeUndefined()
+    expect(authorXHandle([{ url: 'https://linkedin.com/in/a' }, { url: 'https://x.com/RaghavT' }])).toBe('@RaghavT')
   })
 })
 
@@ -129,8 +143,8 @@ describe('schema.org JSON-LD', () => {
     const ld = articleLd(art({ title: 'क'.repeat(150) }), cat, author) as Record<string, unknown>
     expect(ld['@type']).toBe('NewsArticle')
     expect(String(ld.headline).length).toBeLessThanOrEqual(110)
-    expect(ld.datePublished).toBe('2026-12-20T04:30:00.000Z')
-    expect(ld.dateModified).toBe('2026-12-20T04:30:00.000Z')
+    expect(ld.datePublished).toBe('2026-12-20T10:00:00+05:30')
+    expect(ld.dateModified).toBe('2026-12-20T10:00:00+05:30')
     expect((ld.mainEntityOfPage as { '@id': string })['@id']).toMatch(/\/india\/story-one$/)
     expect((ld.publisher as { logo: { url: string } }).logo.url).toMatch(/logo\.png$/)
     expect((ld.author as { '@type': string }[])[0]['@type']).toBe('Person')
@@ -161,7 +175,8 @@ describe('schema.org JSON-LD', () => {
 
 describe('toCard (story → card)', () => {
   it('builds the public URL from category + slug', () => {
-    expect(toCard(art())).toMatchObject({ href: '/india/story-one', cat: 'देश', live: false, breaking: false, rank: 99 })
+    expect(toCard(art())).toMatchObject({ href: '/india/story-one', cat: 'देश', live: false, breaking: false, rank: 99, author: 'Raghav Tiwari', authorHref: '/author/raghav-tiwari' })
+    expect(toCard(art({ hideAuthor: true })), 'hidden writer: desk name, no author link').toMatchObject({ author: 'सचेत न्यूज़ डेस्क', authorHref: null })
   })
   it('skips a story whose category is not loaded', () => {
     expect(toCard(art({ category: 5 }))).toBeNull()

@@ -91,6 +91,28 @@ export const authorLd = (au: Author) => ({
   mainEntity: { '@type': 'Person', name: au.name, url: authorUrl(au.slug), jobTitle: au.role ?? undefined, description: au.bio, ...(img(au.photo) ? { image: img(au.photo) } : {}), sameAs: (au.social ?? []).map((s) => s.url), worksFor: { '@id': `${SITE_URL}/#org` } },
 })
 
+/** The stories listed on a page, in order (home, category, topic). */
+export const itemListLd = (items: { href: string; title: string }[], name?: string) => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  ...(name ? { name } : {}),
+  numberOfItems: items.length,
+  itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}${c.href}`, name: c.title })),
+})
+
+/** Plain WebPage block for pages without a more specific type (home). */
+export const webPageLd = (name: string, url: string, description: string) => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${url}#webpage`,
+  name,
+  url,
+  description,
+  inLanguage: 'hi-IN',
+  isPartOf: { '@id': `${SITE_URL}/#website` },
+  publisher: { '@id': `${SITE_URL}/#org` },
+})
+
 export const topicPageLd = (name: string, url: string, description?: string | null) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name, url, inLanguage: 'hi-IN', ...(description ? { description } : {}) })
 
 export const categoryPageLd = (c: Category) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.name, url: categoryUrl(c.slug), inLanguage: 'hi-IN' })

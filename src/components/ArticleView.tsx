@@ -6,6 +6,7 @@ import { youtubeId } from '@/lib/youtube'
 import { Section, RowN } from '@/components/Cards'
 import { AdRail, AdSlot, railBanners } from '@/components/AdSlot'
 import { ArticleTools } from '@/components/ArticleTools'
+import { ShareBar } from '@/components/ShareBar'
 import { Ago } from '@/components/Ago'
 import { JsonLd } from '@/components/JsonLd'
 import { ReadProgress } from '@/components/ReadProgress'
@@ -38,12 +39,14 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
   const editor = typeof a.editedBy === 'object' ? (a.editedBy as Author | null) : null
   const yt = youtubeId(a.videoUrl)
   // Tags show under the story; each opens its topic page (/topic/<slug>). Tags without a URL yet fall back to search.
-  const tags = (a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name ? [{ name: t.name, href: t.slug ? `/topic/${t.slug}` : `/search?q=${encodeURIComponent(t.name)}` }] : []))
+  const tags = (a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name?.trim() ? [{ name: t.name.trim(), href: t.slug ? `/topic/${t.slug}` : `/search?q=${encodeURIComponent(t.name.trim())}` }] : []))
   const claimLd = claimReviewLd(a, articleUrl(cat.slug, a.slug))
   // Wrong category in URL → one-to-one permanent redirect to the canonical URL.
   if (!preview && category && cat.slug !== category) permanentRedirect(`/${cat.slug}/${a.slug}`)
 
   const payload = await getPayloadClient()
+  // Every byline links to an author page – also "News Desk" and stories with the writer's name hidden (they show the desk).
+  const desk = a.hideAuthor ? (await payload.find({ collection: 'authors', where: { isDesk: { equals: true } }, limit: 1, depth: 0 })).docs[0] : null
   const { docs: relDocs } = await payload.find({ collection: 'articles', depth: 2, limit: 3, sort: '-publishedAt', where: { _status: { equals: 'published' }, category: { equals: cat.id }, id: { not_equals: a.id } } })
   const related = relDocs.map(toCard).filter((x): x is Card => !!x)
 
@@ -75,7 +78,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
       <h1 className="my-2.5 text-[clamp(27px,5vw,41px)] leading-[1.25] font-extrabold tracking-[-0.4px] text-balance">
         {liveNow && <span className="mr-1 font-latin text-red">LIVE:</span>}{a.title}
       </h1>
-      <p className="summary-hi text-ink2">{a.summary}</p>
+      <h2 className="summary-hi font-normal text-ink2">{a.summary}</h2>
 
       <div className="my-4 flex flex-wrap items-center gap-2.5 border-y border-line py-3">
         {!a.hideAuthor && authorPhoto?.url ? (
@@ -84,14 +87,15 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
           <span className="grid size-10 place-items-center rounded-full bg-red font-extrabold text-white" aria-hidden="true">{a.hideAuthor ? 'स' : author.name[0]}</span>
         )}
         <div className="min-w-[140px] flex-1 text-sm">
-          <b className="block">{a.hideAuthor ? `${SITE_NAME_HI} डेस्क` : author.isDesk ? author.name : <Link href={`/author/${author.slug}`}>{author.name}</Link>}</b>
+          <b className="block">{a.hideAuthor ? (desk ? <Link href={`/author/${desk.slug}`}>{`${SITE_NAME_HI} डेस्क`}</Link> : `${SITE_NAME_HI} डेस्क`) : <Link href={`/author/${author.slug}`}>{author.name}</Link>}</b>
           <time dateTime={iso(a.publishedAt)}>प्रकाशित: {fmt(a.publishedAt)}</time>
           {showModified && <> · <time dateTime={iso(a.modifiedAt)}>अपडेट: {fmt(a.modifiedAt)}</time></>}
-          {editor && <> · संपादन: {editor.isDesk ? editor.name : <Link href={`/author/${editor.slug}`}>{editor.name}</Link>}</>}
+          {editor && <> · संपादन: <Link href={`/author/${editor.slug}`}>{editor.name}</Link></>}
           {!isLive && <> · {mins} मिनट में पढ़ें</>}
         </div>
         <ArticleTools title={a.title} />
       </div>
+      <ShareBar url={articleUrl(cat.slug, a.slug)} title={a.title} />
 
       {hero?.url && (
         <figure className="my-1.5">
@@ -166,6 +170,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
           ))}
         </nav>
       )}
+      <ShareBar url={articleUrl(cat.slug, a.slug)} title={a.title} />
       <p className="mt-3 text-[13px] text-ink3">ख़बर में कोई ग़लती दिखी? <Link className="font-bold text-red" href="/page/correction-policy">हमें बताएँ</Link></p>
 
       {related.length > 0 && (
