@@ -17,6 +17,12 @@
 - After changing a collection: `npm run migrate:create -- <name>`, commit the files.
 - On deploy run `npm run migrate` against the production DB (first deploy creates all tables).
 
+## Install step patches Payload (keep it)
+`npm install` / `npm ci` runs `postinstall` → `scripts/patch-payload.mjs`, which fixes a Payload admin autosave bug in `node_modules` (edits made while a slow autosave was running were overwritten). Every build host must run the normal install (Vercel does; on a VPS use `npm ci`, never copy `node_modules` from Windows). The log shows `[patch-payload] patched` or `already patched`; a `WARNING: code not found` after a Payload upgrade means: check whether upstream fixed it (issues #19368/#17676), then update or remove the patch.
+
+## Scheduled posts need CRON_SECRET
+The cron (`vercel.json`, once a day on Vercel Hobby; every 5 min on a VPS) calls `/api/payload-jobs/run`, which only runs with `Authorization: Bearer $CRON_SECRET` (or a logged-in editor/admin). Set `CRON_SECRET` in the host's environment, otherwise scheduled stories never publish by themselves.
+
 ## Backup
 - `npm run backup` → `backups/*.dump` (needs `pg_dump`). Neon also has point-in-time restore.
 - Do this before every migration and on a schedule (weekly minimum). Restore: `pg_restore --clean --no-owner -d <DATABASE_URL> <file>`.

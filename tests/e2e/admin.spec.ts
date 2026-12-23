@@ -1,0 +1,319 @@
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+
+/** The CMS at phone and desktop width: every screen opens cleanly, and the real newsroom flows work by tapping. */
+
+const ADMIN = { email: process.env.TEST_ADMIN_EMAIL || 'admin@sachet.local', password: process.env.TEST_ADMIN_PASSWORD || 'Sachet#Dev2026' }
+const RUN = Date.now().toString(36)
+const PW = 'Test#Pass2026'
+
+async function apiLogin(request: APIRequestContext, email: string, password: string) {
+  return (await (await request.post('/api/users/login', { data: { email, password } })).json()).token as string
+}
+async function uiLogin(page: Page, email: string, password: string) {
+  await page.goto('/admin/login')
+  await page.fill('#field-email', email)
+  await page.fill('#field-password', password)
+  await page.click('button[type=submit]')
+  await page.waitForURL(/\/admin(?!\/login)/, { timeout: 90_000 })
+}
+function watch(page: Page) {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push('page: ' + e.message.slice(0, 200)))
+  page.on('console', (m) => m.type() === 'error' && !/Download the React DevTools|webpack-hmr|\[HMR\]|Failed to load resource: the server responded with a status of 404 \(Not Found\)/i.test(m.text()) && errors.push('console: ' + m.text().slice(0, 200)))
+  return errors
+}
+const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+
+/** Opens Create, waits for the new draft's own URL. */
+async function createStory(page: Page) {
+  await page.goto('/admin/collections/articles/create')
+  await page.waitForURL(/articles\/\d+/, { timeout: 90_000 })
+  await expect(page.locator('#field-title')).toBeVisible()
+}
+async function pick(page: Page, fieldId: string, text?: string) {
+  await page.locator(`#${fieldId} .rs__control`).click()
+  const opt = text ? page.locator('.rs__option', { hasText: text }).first() : page.locator('.rs__option').first()
+  await opt.click()
+  await page.keyboard.press('Escape')
+}
+async function typeBody(page: Page, text: string) {
+  const ed = page.locator('.rich-text-lexical [contenteditable=true]').first()
+  await ed.click()
+  await page.keyboard.type(text)
+}
+async function chooseExistingImage(page: Page) {
+  await page.locator('#field-heroImage .upload__listToggler').click()
+  const drawer = page.getByRole('dialog', { name: /list-drawer/ })
+  await expect(drawer).toBeVisible()
+  await drawer.getByRole('row').nth(1).getByRole('button').first().click()
+  await expect(drawer).toBeHidden()
+  await expect(page.locator('#field-heroImage').getByText(/\.(png|jpe?g|webp)/i).first()).toBeVisible()
+}
+
+let editorEmail = '', reporterEmail = ''
+test.beforeAll(async ({ request }) => {
+  const admin = await apiLogin(request, ADMIN.email, ADMIN.password)
+  expect(admin, 'seed admin login').toBeTruthy()
+  editorEmail = `e2e-editor-${RUN}-${test.info().project.name}@test.local`
+  reporterEmail = `e2e-reporter-${RUN}-${test.info().project.name}@test.local`
+  for (const [email, role] of [[editorEmail, 'editor'], [reporterEmail, 'reporter']]) {
+    const r = await request.post('/api/users', { headers: { Authorization: `JWT ${admin}` }, data: { email, password: PW, name: `${role} e2e`, role } })
+    expect(r.status(), await r.text()).toBe(201)
+  }
+})
+
+test('login page fits the screen and rejects a wrong password', async ({ page }) => {
+  await page.goto('/admin/login')
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  await page.fill('#field-email', ADMIN.email)
+  await page.fill('#field-password', 'wrong-password')
+  await page.click('button[type=submit]')
+  await expect(page.getByText(/incorrect|invalid|गलत/i).first()).toBeVisible()
+  await expect(page).toHaveURL(/\/admin\/login/)
+})
+
+const SCREENS = [
+  '/admin', '/admin/collections/articles', '/admin/collections/articles?status=draft', '/admin/collections/articles?trash=true',
+  '/admin/breaking-news', '/admin/display-order', '/admin/post-approval', '/admin/banners', '/admin/unused-media',
+  '/admin/collections/categories', '/admin/collections/tags', '/admin/collections/authors', '/admin/collections/media', '/admin/collections/users',
+  '/admin/collections/pages', '/admin/collections/web-stories', '/admin/collections/horoscopes', '/admin/collections/push-notifications',
+  '/admin/collections/subscribers', '/admin/collections/activity-log', '/admin/collections/redirects', '/admin/globals/site-settings',
+  '/admin/collections/articles/create', '/admin/collections/tags/create', '/admin/collections/authors/create',
+]
+test('every admin screen opens without errors and fits the screen', async ({ page }) => {
+  test.setTimeout(15 * 60_000)
+  await uiLogin(page, ADMIN.email, ADMIN.password)
+  const problems: string[] = []
+  for (const path of SCREENS) {
+    const errors = watch(page)
+    const res = await page.goto(path, { waitUntil: 'load', timeout: 120_000 })
+    await page.waitForTimeout(1500)
+    const status = res?.status() ?? 0
+    const o = await overflow(page)
+    if (status >= 400) problems.push(`${path}: HTTP ${status}`)
+    if (o > 0) problems.push(`${path}: ${o}px wider than the screen`)
+    if (await page.getByText(/something went wrong|Application error|Unhandled Runtime Error/i).count()) problems.push(`${path}: error message on screen`)
+    for (const e of errors) problems.push(`${path}: ${e}`)
+    page.removeAllListeners('console'); page.removeAllListeners('pageerror')
+  }
+  expect(problems).toEqual([])
+})
+
+test('a typed draft is saved by itself and survives opening Create again (regression 2026-12-22)', async ({ page, request }) => {
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  const id = page.url().match(/articles\/(\d+)/)![1]
+  await page.fill('#field-title', `ड्राफ़्ट बचना चाहिए ${RUN}`)
+  await typeBody(page, 'यह ड्राफ़्ट अपने आप सेव होना चाहिए।')
+  await page.waitForTimeout(6000) // autosave runs every 3 s
+  await page.reload()
+  await expect(page.locator('#field-title')).toHaveValue(`ड्राफ़्ट बचना चाहिए ${RUN}`)
+  await expect(page.locator('.rich-text-lexical [contenteditable=true]').first()).toContainText('अपने आप सेव')
+  await createStory(page)
+  await createStory(page)
+  const token = await apiLogin(request, editorEmail, PW)
+  const r = await request.get(`/api/articles/${id}?draft=true&depth=0`, { headers: { Authorization: `JWT ${token}` } })
+  expect((await r.json()).title).toBe(`ड्राफ़्ट बचना चाहिए ${RUN}`)
+  await page.goto('/admin/collections/articles?status=draft')
+  await expect(page.getByText(`ड्राफ़्ट बचना चाहिए ${RUN}`)).toBeVisible()
+})
+
+test('REGRESSION autosave race: a photo picked and text typed during a slow autosave are both kept', async ({ page, request }) => {
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  const id = page.url().match(/articles\/(\d+)/)![1]
+  let sent = 0
+  // make every autosave answer arrive 4 s late, like a slow phone connection
+  await page.route('**/api/articles/*?autosave=true*', async (route) => { sent++; await new Promise((r) => setTimeout(r, 4000)); await route.continue().catch(() => {}) })
+  await page.fill('#field-title', `धीमा ऑटोसेव ${RUN}`)
+  await expect.poll(() => sent, { timeout: 20_000 }).toBeGreaterThan(0) // an autosave is now on its way
+  await chooseExistingImage(page)
+  await page.locator('#field-summary').fill('ऑटोसेव के बीच लिखा गया सार')
+  await page.waitForTimeout(9000)
+  await expect(page.locator('#field-summary')).toHaveValue('ऑटोसेव के बीच लिखा गया सार')
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+  await page.waitForTimeout(6000)
+  const token = await apiLogin(request, editorEmail, PW)
+  const d = await (await request.get(`/api/articles/${id}?draft=true&depth=0`, { headers: { Authorization: `JWT ${token}` } })).json()
+  expect(d.summary).toBe('ऑटोसेव के बीच लिखा गया सार')
+  expect(d.heroImage).toBeTruthy()
+})
+
+test('an editor publishes a full story from the form and it opens on the site', async ({ page, request }) => {
+  test.setTimeout(5 * 60_000)
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  const title = `पूरी ख़बर फ़ॉर्म से ${RUN} ${test.info().project.name}`
+  const slug = `form-story-${RUN}-${test.info().project.name}`
+  await page.fill('#field-title', title)
+  await page.locator('#field-slug').pressSequentially(`Form Story ${RUN} ${test.info().project.name}`)
+  await expect(page.locator('#field-slug')).toHaveValue(slug.toLowerCase())
+  await page.fill('#field-summary', 'फ़ॉर्म से भरी गई परीक्षण ख़बर का सार, जो पूरी जाँच के लिए काफ़ी लंबा है।')
+  await typeBody(page, 'फ़ॉर्म से लिखी गई बॉडी।')
+  await chooseExistingImage(page)
+  await pick(page, 'field-category', 'देश')
+  await pick(page, 'field-tags')
+  await page.fill('#field-metaTitle', 'फ़ॉर्म मेटा टाइटल')
+  await page.fill('#field-metaDescription', 'फ़ॉर्म से भरा गया मेटा विवरण जो काफ़ी लंबा है ताकि सत्तर अक्षर की सीमा पार हो।')
+  await page.getByRole('button', { name: /^Publish( changes)?$/ }).first().click()
+  await expect(page.getByText(/published|प्रकाशित/i).first()).toBeVisible({ timeout: 60_000 })
+  const token = await apiLogin(request, editorEmail, PW)
+  const doc = (await (await request.get(`/api/articles?where[slug][equals]=${slug.toLowerCase()}&depth=1`, { headers: { Authorization: `JWT ${token}` } })).json()).docs[0]
+  expect(doc?._status).toBe('published')
+  const res = await page.goto(`/${doc.category.slug}/${doc.slug}`)
+  expect(res?.status()).toBe(200)
+  await expect(page.locator('h1')).toContainText(title)
+})
+
+test('body editor: tapping a line shows Text/H2/H3/H4 and one tap makes it a heading', async ({ page }) => {
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  await typeBody(page, 'यह लाइन हेडिंग बनेगी')
+  await expect(page.locator('.sn-btp')).toBeVisible()
+  await page.locator('.sn-btp__b--h2').click()
+  await expect(page.locator('.rich-text-lexical [contenteditable=true] h2').first()).toContainText('यह लाइन हेडिंग बनेगी')
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+})
+
+test('Meta Keywords: a pasted comma list becomes separate chips', async ({ page }) => {
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  const input = page.locator('.field-type.text.has-many').filter({ has: page.locator('label[for=field-newsKeywords]') }).locator('input').first()
+  await input.fill('Aadhaar Card, Update, आधार अपडेट')
+  await input.press('Enter')
+  const chips = page.locator('.field-type.text.has-many').filter({ has: page.locator('label[for=field-newsKeywords]') }).getByRole('button', { name: / Remove$/ })
+  await expect(chips).toHaveCount(3)
+  expect(await chips.evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') || e.textContent || '').replace(/(\s*Remove)+$/, '').trim()))).toEqual(['Aadhaar Card', 'Update', 'आधार अपडेट'])
+})
+
+test('Breaking News: the short form publishes and the story shows in the list and the ticker', async ({ page }) => {
+  test.setTimeout(5 * 60_000)
+  await uiLogin(page, editorEmail, PW)
+  await page.goto('/admin/breaking-news')
+  await page.getByRole('link', { name: /Add new/i }).click()
+  await page.waitForURL(/articles\/\d+/, { timeout: 90_000 })
+  const title = `ब्रेकिंग परीक्षण ${RUN} ${test.info().project.name}`
+  await page.fill('#field-title', title)
+  await page.locator('#field-slug').pressSequentially(`breaking test ${RUN} ${test.info().project.name}`)
+  await typeBody(page, 'ब्रेकिंग ख़बर की बॉडी।')
+  await pick(page, 'field-category', 'देश')
+  await expect(page.locator('#field-metaTitle')).toHaveCount(0) // short form: no SEO box
+  await page.getByRole('button', { name: /^Publish( changes)?$/ }).first().click()
+  await expect(page.getByText(/published|प्रकाशित/i).first()).toBeVisible({ timeout: 60_000 })
+  await page.goto('/admin/breaking-news')
+  await expect(page.getByText(title)).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  await page.goto('/')
+  await expect(page.locator('[aria-label="Breaking News"]')).toContainText(title.slice(0, 20))
+})
+
+test('a reporter sends a story for approval and the editor approves it', async ({ page, request }) => {
+  test.setTimeout(6 * 60_000)
+  await uiLogin(page, reporterEmail, PW)
+  await createStory(page)
+  const title = `रिपोर्टर की ख़बर ${RUN} ${test.info().project.name}`
+  await page.fill('#field-title', title)
+  await page.locator('#field-slug').pressSequentially(`reporter story ${RUN} ${test.info().project.name}`)
+  await page.fill('#field-summary', 'रिपोर्टर की परीक्षण ख़बर का सार जो काफ़ी लंबा है।')
+  await typeBody(page, 'रिपोर्टर की बॉडी।')
+  await chooseExistingImage(page)
+  await pick(page, 'field-category', 'देश')
+  await expect(page.getByRole('button', { name: /^Publish$/ })).toHaveCount(0)
+  await page.getByRole('button', { name: /approval/i }).first().click()
+  await expect(page.getByText(/approval|sent/i).first()).toBeVisible({ timeout: 60_000 })
+  await page.context().clearCookies()
+  await uiLogin(page, editorEmail, PW)
+  await page.goto('/admin/post-approval')
+  const row = page.locator('li').filter({ hasText: title }).first()
+  await expect(row).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  await row.getByRole('checkbox').check()
+  await page.getByRole('button', { name: /^Approve/ }).click()
+  await expect(page.getByText('Done.')).toBeVisible({ timeout: 60_000 })
+  const token = await apiLogin(request, editorEmail, PW)
+  await expect.poll(async () => (await (await request.get(`/api/articles?where[title][equals]=${encodeURIComponent(title)}&depth=0`, { headers: { Authorization: `JWT ${token}` } })).json()).docs[0]?._status, { timeout: 60_000 }).toBe('published')
+})
+
+test('Publish all drafts: editor ticks drafts, confirms twice; complete one goes live, incomplete one stays with a reason; reporter has no button', async ({ page, request }) => {
+  test.setTimeout(4 * 60_000)
+  const token = await apiLogin(request, editorEmail, PW)
+  const H = { Authorization: `JWT ${token}` }
+  const first = async (path: string) => (await (await request.get(path, { headers: H })).json()).docs[0]
+  const [cat, author, tag, media] = await Promise.all([first('/api/categories?limit=1&depth=0'), first('/api/authors?limit=1&depth=0'), first('/api/tags?limit=1&depth=0'), first('/api/media?limit=1&depth=0')])
+  const tag2 = `${RUN}-${test.info().project.name}`
+  const lex = { root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, textFormat: 0, children: [{ type: 'text', version: 1, text: 'पूरी ख़बर की बॉडी।', format: 0, detail: 0, mode: 'normal', style: '' }] }] } }
+  const complete = `सब पब्लिश: पूरी ख़बर ${tag2}`
+  const incomplete = `सब पब्लिश: अधूरी ख़बर ${tag2}`
+  const c = await request.post('/api/articles?draft=true', { headers: H, data: { _status: 'draft', title: complete, slug: `publish-all-full-${tag2}`, summary: 'यह पूरी ख़बर का सार है जो सत्तर अक्षरों से ज़्यादा लंबा है ताकि सारी जाँच पास हो जाए।', body: lex, category: cat.id, author: author.id, tags: [tag.id], heroImage: media.id, metaTitle: 'पूरी ख़बर', metaDescription: 'पूरी ख़बर का मेटा विवरण जो काफ़ी लंबा है ताकि सत्तर अक्षर की सीमा पार हो जाए और जाँच पास हो।', type: 'article' } })
+  expect(c.status(), await c.text()).toBe(201)
+  expect((await request.post('/api/articles?draft=true', { headers: H, data: { _status: 'draft', title: incomplete } })).status()).toBe(201)
+
+  await uiLogin(page, editorEmail, PW)
+  await page.goto('/admin/collections/articles?status=draft')
+  await page.getByRole('button', { name: 'Publish all drafts' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Publish all drafts?')).toBeVisible()
+  await expect(dialog.getByText(complete)).toBeVisible()
+  await expect(dialog.getByText(incomplete)).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  // Only our two (other tests' drafts stay as they are): untick All, tick ours.
+  await dialog.getByRole('checkbox', { name: /^All/ }).uncheck()
+  await dialog.getByRole('checkbox', { name: complete }).check()
+  await dialog.getByRole('checkbox', { name: incomplete }).check()
+  await dialog.getByRole('button', { name: 'Next (2)' }).click()
+  await expect(dialog.getByText('Are you sure?')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Yes, publish 2' }).click()
+  await expect(dialog.getByText('Done.')).toBeVisible({ timeout: 90_000 })
+  await expect(dialog).toContainText('1 published')
+  await expect(dialog).toContainText(incomplete)
+  await expect(dialog).toContainText('Main image')
+  await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect((await first(`/api/articles?where[title][equals]=${encodeURIComponent(complete)}&depth=0`))._status).toBe('published')
+  expect((await first(`/api/articles?draft=true&where[title][equals]=${encodeURIComponent(incomplete)}&depth=0`))._status).toBe('draft')
+
+  await page.context().clearCookies()
+  await uiLogin(page, reporterEmail, PW)
+  await page.goto('/admin/collections/articles?status=draft')
+  await expect(page.getByRole('link', { name: 'Drafts' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Publish all drafts' })).toHaveCount(0)
+})
+
+test.describe('desktop only', () => {
+  test.skip(({ isMobile }) => !!isMobile, 'runs once')
+  test('Schedule: a draft set for a time publishes itself when the time comes', async ({ page, request }) => {
+    test.setTimeout(12 * 60_000)
+    await uiLogin(page, editorEmail, PW)
+    await createStory(page)
+    const title = `शेड्यूल ख़बर ${RUN}`
+    await page.fill('#field-title', title)
+    await page.locator('#field-slug').pressSequentially(`schedule story ${RUN}`)
+    await page.fill('#field-summary', 'शेड्यूल की गई परीक्षण ख़बर का सार, जो काफ़ी लंबा है।')
+    await typeBody(page, 'शेड्यूल ख़बर की बॉडी।')
+    await chooseExistingImage(page)
+    await pick(page, 'field-category', 'देश')
+    await pick(page, 'field-tags')
+    await page.fill('#field-metaTitle', 'शेड्यूल मेटा')
+    await page.fill('#field-metaDescription', 'शेड्यूल की गई ख़बर का मेटा विवरण जो सत्तर अक्षरों से ज़्यादा लंबा होना चाहिए।')
+    await page.getByRole('button', { name: 'Save Draft' }).click()
+    await page.waitForTimeout(3000)
+    // Publish ▾ → Schedule Publish
+    await page.locator('#action-save-popup .popup-button').click()
+    await page.getByText('Schedule Publish').click()
+    const drawer = page.locator('dialog.schedule-publish')
+    await expect(drawer).toBeVisible()
+    // pick today and the first future time slot (5-minute steps, earlier times are disabled), e.g. "Dec 22, 2026 7:05 AM"
+    const input = drawer.locator('.react-datepicker__input-container input')
+    await input.click()
+    await page.locator('.react-datepicker__day--today').first().click()
+    await page.locator('.react-datepicker__time-list-item:not(.react-datepicker__time-list-item--disabled)').first().click()
+    await expect(input).toHaveValue(/\d{4} \d{1,2}:\d{2} [AP]M$/)
+    await drawer.getByRole('button', { name: /^Save$/ }).click()
+    await expect(page.getByText(/scheduled|success/i).first()).toBeVisible({ timeout: 30_000 })
+    const token = await apiLogin(request, editorEmail, PW)
+    await expect.poll(async () => {
+      await request.get('/api/payload-jobs/run?allQueues=true', { headers: { Authorization: `JWT ${token}` } })
+      return (await (await request.get(`/api/articles?where[title][equals]=${encodeURIComponent(title)}&depth=0`)).json()).docs[0]?._status
+    }, { timeout: 7 * 60_000, intervals: [20_000] }).toBe('published')
+  })
+})

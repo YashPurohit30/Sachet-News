@@ -12,6 +12,9 @@ export const getPayloadClient = async () => getPayload({ config: await config })
 export const articleUrl = (categorySlug: string, slug: string) => `${SITE_URL}/${categorySlug}/${slug}`
 export const categoryUrl = (slug: string) => `${SITE_URL}/${slug}`
 export const authorUrl = (slug: string) => `${SITE_URL}/author/${slug}`
+export const topicUrl = (slug: string) => `${SITE_URL}/topic/${slug}`
+/** A topic page with fewer published stories than this is noindex and not in the sitemap (thin page). */
+export const TOPIC_MIN_STORIES = 3
 
 /** Plain text from a Lexical rich-text tree (for descriptions / articleBody). */
 export function lexicalToText(node: unknown): string {

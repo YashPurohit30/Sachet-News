@@ -34,8 +34,11 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
   const cat = a.category as Category
   const rail = await railBanners('article', [cat.id, ...(a.additionalCategories ?? []).map((c) => (typeof c === 'object' ? c.id : c))])
   const author = a.author as Author
+  const authorPhoto = author && typeof author.photo === 'object' ? (author.photo as Media | null) : null
   const editor = typeof a.editedBy === 'object' ? (a.editedBy as Author | null) : null
   const yt = youtubeId(a.videoUrl)
+  // Tags show under the story; each opens its topic page (/topic/<slug>). Tags without a URL yet fall back to search.
+  const tags = (a.tags ?? []).flatMap((t) => (typeof t === 'object' && t?.name ? [{ name: t.name, href: t.slug ? `/topic/${t.slug}` : `/search?q=${encodeURIComponent(t.name)}` }] : []))
   const claimLd = claimReviewLd(a, articleUrl(cat.slug, a.slug))
   // Wrong category in URL → one-to-one permanent redirect to the canonical URL.
   if (!preview && category && cat.slug !== category) permanentRedirect(`/${cat.slug}/${a.slug}`)
@@ -75,7 +78,11 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
       <p className="summary-hi text-ink2">{a.summary}</p>
 
       <div className="my-4 flex flex-wrap items-center gap-2.5 border-y border-line py-3">
-        <span className="grid size-10 place-items-center rounded-full bg-red font-extrabold text-white" aria-hidden="true">{a.hideAuthor ? 'स' : author.name[0]}</span>
+        {!a.hideAuthor && authorPhoto?.url ? (
+          <Image src={authorPhoto.sizes?.thumb?.url || authorPhoto.url} alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
+        ) : (
+          <span className="grid size-10 place-items-center rounded-full bg-red font-extrabold text-white" aria-hidden="true">{a.hideAuthor ? 'स' : author.name[0]}</span>
+        )}
         <div className="min-w-[140px] flex-1 text-sm">
           <b className="block">{a.hideAuthor ? `${SITE_NAME_HI} डेस्क` : author.isDesk ? author.name : <Link href={`/author/${author.slug}`}>{author.name}</Link>}</b>
           <time dateTime={iso(a.publishedAt)}>प्रकाशित: {fmt(a.publishedAt)}</time>
@@ -151,7 +158,15 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
       {a.corrections && a.corrections.length > 0 && (
         <section className="mt-5 rounded-xl border border-line bg-card p-4"><h2 className="mb-2 font-extrabold">सुधार</h2>{a.corrections.map((c) => <p key={c.id}><b>{fmt(c.date)}:</b> {c.note}</p>)}</section>
       )}
-      <p className="mt-1 text-[13px] text-ink3">ख़बर में कोई ग़लती दिखी? <Link className="font-bold text-red" href="/page/correction-policy">हमें बताएँ</Link></p>
+      {tags.length > 0 && (
+        <nav aria-label="टैग" className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-[14px] font-extrabold text-ink2">टैग:</span>
+          {tags.map((t) => (
+            <Link key={t.href} href={t.href} className="inline-flex min-h-10 items-center rounded-full border border-line bg-card px-3.5 text-[14px] font-semibold text-ink2 hover:border-red hover:text-red">{`#${t.name}`}</Link>
+          ))}
+        </nav>
+      )}
+      <p className="mt-3 text-[13px] text-ink3">ख़बर में कोई ग़लती दिखी? <Link className="font-bold text-red" href="/page/correction-policy">हमें बताएँ</Link></p>
 
       {related.length > 0 && (
         <Section title="ये भी पढ़ें"><div className="rounded-[14px] border border-line bg-card px-3.5">{related.map((c) => <RowN key={c.id} c={c} />)}</div></Section>

@@ -91,6 +91,8 @@ export const authorLd = (au: Author) => ({
   mainEntity: { '@type': 'Person', name: au.name, url: authorUrl(au.slug), jobTitle: au.role ?? undefined, description: au.bio, ...(img(au.photo) ? { image: img(au.photo) } : {}), sameAs: (au.social ?? []).map((s) => s.url), worksFor: { '@id': `${SITE_URL}/#org` } },
 })
 
+export const topicPageLd = (name: string, url: string, description?: string | null) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name, url, inLanguage: 'hi-IN', ...(description ? { description } : {}) })
+
 export const categoryPageLd = (c: Category) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.name, url: categoryUrl(c.slug), inLanguage: 'hi-IN' })
 
 const RATING: Record<string, [number, string]> = { true: [5, 'सही'], partly: [4, 'आंशिक रूप से सही'], unproven: [3, 'सबूत नहीं'], misleading: [2, 'भ्रामक'], false: [1, 'ग़लत'] }

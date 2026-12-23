@@ -1,0 +1,192 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/** Public website at phone and desktop width: every page opens cleanly, fits the screen and is SEO-complete. */
+
+type Issues = { console: string[]; page: string[]; failed: string[] }
+function watch(page: Page): Issues {
+  const i: Issues = { console: [], page: [], failed: [] }
+  page.on('console', (m) => m.type() === 'error' && i.console.push(m.text().slice(0, 200)))
+  page.on('pageerror', (e) => i.page.push(e.message.slice(0, 200)))
+  page.on('response', (r) => {
+    const u = r.url()
+    if (r.status() >= 400 && new URL(u).origin === new URL(page.url() || u).origin && !u.includes('/_next/webpack-hmr')) i.failed.push(`${r.status()} ${u}`)
+  })
+  return i
+}
+
+/** Checks every page must pass. */
+async function healthy(page: Page, i: Issues) {
+  const f = await page.evaluate(() => {
+    const canon = document.querySelector('link[rel=canonical]')?.getAttribute('href') ?? ''
+    const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => {
+      try { JSON.parse(s.textContent || ''); return 'ok' } catch { return 'bad' }
+    })
+    const imgs = [...document.images].filter((im) => im.getBoundingClientRect().width > 0)
+    return {
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      h1: document.querySelectorAll('h1').length,
+      canon,
+      title: document.title,
+      desc: document.querySelector('meta[name=description]')?.getAttribute('content') ?? '',
+      ldBad: ld.filter((x) => x === 'bad').length,
+      noAlt: imgs.filter((im) => !im.hasAttribute('alt')).map((im) => im.src.slice(0, 80)),
+      lang: document.documentElement.lang,
+    }
+  })
+  expect(f.overflow, 'page must not be wider than the screen').toBeLessThanOrEqual(0)
+  expect(f.h1, 'exactly one H1').toBe(1)
+  expect(f.canon, 'absolute canonical URL').toMatch(/^https?:\/\//)
+  expect(f.title.length, 'title').toBeGreaterThan(5)
+  expect(f.desc.length, 'meta description').toBeGreaterThan(20)
+  expect(f.ldBad, 'JSON-LD must be valid JSON').toBe(0)
+  expect(f.noAlt, 'every image has an alt attribute').toEqual([])
+  expect(f.lang).toMatch(/^hi/)
+  expect(i.page, 'no JavaScript errors').toEqual([])
+  expect(i.console.filter((c) => !/Download the React DevTools|\[HMR\]|webpack-hmr|favicon/i.test(c)), 'no console errors').toEqual([])
+  expect(i.failed, 'no failed requests (404/500) on the page').toEqual([])
+}
+
+let storyPath = ''
+test.beforeAll(async ({ request }) => {
+  const r = await request.get('/api/articles?limit=1&depth=1&sort=-publishedAt&where[type][equals]=article')
+  const d = (await r.json()).docs[0]
+  storyPath = `/${d.category.slug}/${d.slug}`
+})
+
+const PAGES = ['/', '/latest', '/india', '/live', '/search?q=%E0%A4%A8%E0%A4%AE%E0%A5%82%E0%A4%A8%E0%A4%BE', '/web-stories', '/rashifal', '/author/news-desk', '/topic/namuna']
+
+for (const path of PAGES) {
+  test(`page ${decodeURIComponent(path)} opens cleanly`, async ({ page }) => {
+    const i = watch(page)
+    const res = await page.goto(path, { waitUntil: 'load' })
+    expect(res?.status()).toBe(200)
+    await page.waitForTimeout(800)
+    await healthy(page, i)
+  })
+}
+
+test('story page: readable Hindi text, A−/A+ changes body and summary together, share works', async ({ page, context }) => {
+  const i = watch(page)
+  await page.goto(storyPath, { waitUntil: 'load' })
+  await healthy(page, i)
+  const size = () => page.evaluate(() => ({
+    body: parseFloat(getComputedStyle(document.querySelector('.prose-hi p')!).fontSize),
+    lh: parseFloat(getComputedStyle(document.querySelector('.prose-hi p')!).lineHeight) / parseFloat(getComputedStyle(document.querySelector('.prose-hi p')!).fontSize),
+    summary: parseFloat(getComputedStyle(document.querySelector('.summary-hi')!).fontSize),
+  }))
+  const a = await size()
+  expect(a.body).toBe(a.summary)
+  expect(a.lh, 'Hindi line height ≥ 1.65').toBeGreaterThanOrEqual(1.65)
+  await page.getByRole('button', { name: /A\+/ }).click()
+  const b = await size()
+  expect(b.body).toBeGreaterThan(a.body)
+  expect(b.body).toBe(b.summary)
+  await page.getByRole('button', { name: /A−/ }).click()
+  await page.getByRole('button', { name: /A−/ }).click()
+  expect((await size()).body).toBeLessThan(a.body)
+  // reload keeps the reader's choice
+  await page.reload()
+  // the size must already be right before scripts finish loading (no jump)
+  expect((await size()).body).toBeLessThan(a.body)
+  await page.evaluate(() => localStorage.removeItem('sn-fs2'))
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {})
+  await page.evaluate(() => { (navigator as { share?: unknown }).share = undefined })
+  await page.getByRole('button', { name: 'शेयर करें' }).click()
+  await expect(page.getByText('लिंक कॉपी हुआ')).toBeVisible()
+})
+
+test('a wrong URL shows the 404 page with a way back', async ({ page }) => {
+  const res = await page.goto('/india/no-such-story-xyz')
+  expect(res?.status()).toBe(404)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await expect(page.locator('a[href="/"]').first()).toBeVisible()
+})
+
+test('every link on the home page and a story page leads somewhere (no 404)', async ({ page, request }) => {
+  test.setTimeout(15 * 60_000) // the dev server builds each page on first visit
+  const links = new Set<string>()
+  for (const p of ['/', storyPath]) {
+    await page.goto(p, { waitUntil: 'load' })
+    for (const h of await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => (a as HTMLAnchorElement).href)))
+      if (h.startsWith(new URL(page.url()).origin) && !h.includes('#')) links.add(h.split('?')[0])
+  }
+  const bad: string[] = []
+  const queue = [...links]
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let l = queue.shift(); l; l = queue.shift()) {
+      // one retry: the dev server sometimes drops a connection while it builds a page for the first time
+      const get = () => request.get(l, { maxRedirects: 5, timeout: 120_000 })
+      const r = await get().catch(() => get())
+      if (r.status() >= 400) bad.push(`${r.status()} ${l}`)
+    }
+  }))
+  expect(bad, `${links.size} links checked`).toEqual([])
+})
+
+test('newsletter box: a reader can subscribe', async ({ page }) => {
+  await page.goto('/#subscribe')
+  const box = page.locator('#subscribe')
+  await box.getByRole('textbox', { name: 'ईमेल' }).fill(`reader-${Date.now()}@example.com`)
+  await box.getByRole('button', { name: 'Subscribe' }).click()
+  await expect(box.getByRole('status')).toContainText('धन्यवाद')
+})
+
+test('dark mode reads well and still fits the screen', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto(storyPath)
+  const c = await page.evaluate(() => {
+    const p = document.querySelector('.prose-hi p')!
+    return { color: getComputedStyle(p).color, bg: getComputedStyle(document.body).backgroundColor, overflow: document.documentElement.scrollWidth - innerWidth }
+  })
+  expect(c.overflow).toBeLessThanOrEqual(0)
+  expect(c.color).not.toBe(c.bg)
+})
+
+test.describe('phone only', () => {
+  test.skip(({ isMobile }) => !isMobile, 'phone layout')
+  test('menu drawer opens, shows sections, closes with ✕ and Esc', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'मेन्यू खोलें' }).click()
+    const drawer = page.locator('#drawer')
+    await expect(drawer).toHaveClass(/open/)
+    await expect(drawer.getByRole('link', { name: 'ताज़ा ख़बरें' })).toBeVisible()
+    await page.getByRole('button', { name: 'मेन्यू बंद करें' }).click()
+    await expect(drawer).not.toHaveClass(/open/)
+    await page.getByRole('button', { name: 'मेन्यू खोलें' }).click()
+    await page.keyboard.press('Escape')
+    await expect(drawer).not.toHaveClass(/open/)
+  })
+  test('bottom bar takes the reader to latest news and search', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('nav.fixed.bottom-0')
+    await expect(bar).toBeVisible()
+    await bar.getByRole('link').nth(1).click()
+    await expect(page).toHaveURL(/\/latest/)
+  })
+  test('header buttons are big enough to tap (≥ 44 px)', async ({ page }) => {
+    await page.goto('/')
+    for (const name of ['मेन्यू खोलें', 'खोजें']) {
+      const b = await page.getByRole(name === 'खोजें' ? 'link' : 'button', { name }).first().boundingBox()
+      expect(Math.min(b!.width, b!.height), name).toBeGreaterThanOrEqual(44)
+    }
+  })
+  test('home: 2 lead slides and compact rows with the photo on the left', async ({ page }) => {
+    await page.goto('/')
+    expect(await page.locator('.slide').count()).toBeLessThanOrEqual(2)
+    const left = await page.evaluate(() => {
+      const row = document.querySelector('.slides')!.closest('section')!.querySelector('article:not(.slide)')
+      const t = row?.querySelector('.thumb')?.getBoundingClientRect(), h = row?.querySelector('h2')?.getBoundingClientRect()
+      return !!t && !!h && t.left < h.left
+    })
+    expect(left).toBe(true)
+  })
+})
+
+test.describe('desktop only', () => {
+  test.skip(({ isMobile }) => !!isMobile, 'desktop layout')
+  test('section links are visible in the header and the bottom bar is hidden', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('nav.cats')).toBeVisible()
+    await expect(page.locator('nav.fixed.bottom-0')).toBeHidden()
+  })
+})

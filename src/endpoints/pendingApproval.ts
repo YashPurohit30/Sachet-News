@@ -22,6 +22,7 @@ export const pendingApprovalEndpoint: Endpoint = {
     const { payload } = req
     let done = 0
     const failed: string[] = []
+    const reasons: Record<string, string> = {}
     for (const id of ids) {
       try {
         const art = await payload.findByID({ collection: 'articles', id, depth: 0, draft: true, overrideAccess: true })
@@ -45,10 +46,13 @@ export const pendingApprovalEndpoint: Endpoint = {
         done++
       } catch (e) {
         payload.logger.error(`pending-approval ${action} ${id}: ${String(e)}`)
+        // Tell the editor WHY (e.g. "Main image is required before publishing."), not just "failed".
+        const errs = (e as { data?: { errors?: { message?: string }[] } }).data?.errors
+        reasons[String(id)] = errs?.map((x) => x.message).filter(Boolean).join(' ') || (e as Error).message || 'Unknown error'
         failed.push(String(id))
       }
     }
-    if (!done && failed.length) return Response.json({ error: 'Could not finish. Open the story and try there.', failed }, { status: 500 })
-    return Response.json({ ok: true, done, failed })
+    if (!done && failed.length) return Response.json({ error: `Not done: ${[...new Set(Object.values(reasons))].join(' | ')}`, failed, reasons }, { status: 400 })
+    return Response.json({ ok: true, done, failed, reasons })
   },
 }

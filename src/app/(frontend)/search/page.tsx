@@ -16,7 +16,7 @@ export default async function SearchPage({ searchParams }: Props) {
   let items: Card[] = []
   if (q) {
     const payload = await getPayloadClient()
-    const { docs } = await payload.find({ collection: 'articles', depth: 2, limit: 24, sort: '-publishedAt', where: { _status: { equals: 'published' }, or: [{ title: { like: q } }, { summary: { like: q } }, { slug: { like: q.toLowerCase().replace(/\s+/g, '-') } }] } })
+    const { docs } = await payload.find({ collection: 'articles', depth: 2, limit: 24, sort: '-publishedAt', where: { _status: { equals: 'published' }, or: [{ title: { like: q } }, { summary: { like: q } }, { 'tags.name': { like: q } }, { slug: { like: q.toLowerCase().replace(/\s+/g, '-') } }] } })
     items = docs.map(toCard).filter((x): x is Card => !!x)
   }
   return (

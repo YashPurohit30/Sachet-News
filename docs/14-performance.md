@@ -37,7 +37,8 @@
 | Live SEO score in the article editor (Heading 25–110 characters, Meta Title up to 60, Description 70–160, image, 150+ words; each check measures the number its label shows) | `src/components/admin/SeoChecklist.tsx` |
 | Real published/updated dates (`modifiedAt` changes only on "Significant update") | `src/collections/Articles.ts` hook |
 | Alt text + credit required on every image | `src/collections/Media.ts` |
-| Empty author pages are `noindex` | `src/app/(frontend)/author/[slug]/page.tsx` |
+| Empty author pages are `noindex`; author page shows photo, role, bio, profile links (`rel=me`), story count, ProfilePage schema, paginated (404 past the last page) | `src/app/(frontend)/author/[slug]/page.tsx` |
+| Topic pages `/topic/<tag slug>`: self-canonical, paginated, CollectionPage + breadcrumb schema; `noindex` and not in the sitemap under 3 stories, 404 with none; refreshed on publish | `src/app/(frontend)/topic/[slug]/page.tsx`, `src/app/sitemap.ts`, `src/lib/revalidate.ts` |
 
 Search page `/search` (noindex, disallowed in robots) is built in `src/app/(frontend)/search/page.tsx`; `/latest` and `/live` list pages exist.
 
@@ -47,3 +48,4 @@ Search page `/search` (noindex, disallowed in robots) is built in `src/app/(fron
 ## Known Hot Paths
 > [!TODO]
 > None measured yet. The root layout queries categories and `site-settings` on every render; revisit with caching if it shows up in profiling.
+- No layout shift from the A−/A+ text size: `src/app/(frontend)/layout.tsx` applies the saved size (`localStorage sn-fs2` → `--fs`) in `<head>` before the first paint.

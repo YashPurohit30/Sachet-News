@@ -9,7 +9,8 @@ export const Media: CollectionConfig = {
   admin: { group: 'Content Creation', description: 'Story photos: 1280×720 px (16:9 landscape). Other sizes are cropped from the centre to 16:9. Banners need the exact size of their placement.' },
   access: { read: () => true, create: isStaff, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   upload: {
-    mimeTypes: ['image/*'],
+    // Real photo formats only. No SVG: an SVG can carry a script that would run on our own domain once photos are served from it.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'],
     imageSizes: [
       { name: 'thumb', width: 400, height: 225, position: 'centre' },
       { name: 'card', width: 800, height: 450, position: 'centre' },

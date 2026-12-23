@@ -30,7 +30,7 @@ export const Users: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text' },
     { name: 'designation', type: 'text', label: 'Designation (e.g. Sub-Editor, Intern)', access: { update: isAdminField } },
-    { name: 'phone', type: 'text', label: 'Contact number', access: { update: isAdminField } },
+    { name: 'phone', type: 'text', label: 'Contact number', access: { update: isAdminField, read: ({ req, id, doc }) => (req.user as { role?: string } | null)?.role === 'admin' || (!!req.user && String(req.user.id) === String(id ?? (doc as { id?: unknown } | undefined)?.id)) } }, // only admin and the person see a number
     { name: 'active', type: 'checkbox', defaultValue: true, label: 'Active (untick to block login)', access: { update: isAdminField } },
     { name: 'authorProfile', type: 'relationship', relationTo: 'authors', label: 'Author profile (byline)', access: { update: isAdminField }, admin: { description: 'New stories by this person get this byline by default.' } },
     {

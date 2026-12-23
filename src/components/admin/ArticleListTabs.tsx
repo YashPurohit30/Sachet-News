@@ -2,8 +2,9 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import React from 'react'
+import PublishAllButton from './PublishAllButton'
 
-/** Articles list: Published (default) and Drafts as separate views. Trash is Payload's own "Trash" tab above. */
+/** Articles list: Published (default) and Drafts as separate views, plus "Publish all drafts" (Admin / Editor). Trash is Payload's own "Trash" tab above. */
 export default function ArticleListTabs() {
   const sp = useSearchParams()
   if (sp.get('trash') === 'true') return null
@@ -13,6 +14,7 @@ export default function ArticleListTabs() {
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px' }}>
       <Link href="/admin/collections/articles" style={tab(!drafts)}>Published</Link>
       <Link href="/admin/collections/articles?status=draft" style={tab(drafts)}>Drafts</Link>
+      <PublishAllButton />
     </div>
   )
 }

@@ -13,14 +13,17 @@ const clean = (v: string) => {
 export default function SlugField({ path }: { path: string }) {
   const { value, setValue, showError, errorMessage } = useField<string>({ path: path || 'slug' })
   const { id } = useDocumentInfo()
-  const [taken, setTaken] = useState(false)
+  // '' = free, 'live' = another story uses it, 'trash' = a story in Trash still holds it (the database blocks it on Publish)
+  const [taken, setTaken] = useState<'' | 'live' | 'trash'>('')
 
   useEffect(() => {
-    if (!value) return setTaken(false)
+    if (!value) return setTaken('')
     const t = setTimeout(async () => {
-      const r = await fetch(`/api/articles?draft=true&depth=0&limit=2&where[slug][equals]=${encodeURIComponent(value)}`, { credentials: 'include' }).catch(() => null)
+      // trash=true also finds stories in Trash: their URL stays reserved until they are deleted permanently
+      const r = await fetch(`/api/articles?draft=true&trash=true&depth=0&limit=5&where[slug][equals]=${encodeURIComponent(value)}`, { credentials: 'include' }).catch(() => null)
       const j = await r?.json().catch(() => null)
-      setTaken(Boolean(j?.docs?.some((d: { id: number | string }) => String(d.id) !== String(id ?? ''))))
+      const others = ((j?.docs ?? []) as { id: number | string; deletedAt?: string | null }[]).filter((d) => String(d.id) !== String(id ?? ''))
+      setTaken(others.some((d) => !d.deletedAt) ? 'live' : others.length ? 'trash' : '')
     }, 500)
     return () => clearTimeout(t)
   }, [value, id])
@@ -38,7 +41,11 @@ export default function SlugField({ path }: { path: string }) {
         }}
       />
       {showError && errorMessage && <p style={{ color: '#c8102e', fontSize: 13 }}>{errorMessage}</p>}
-      {taken && <p role="alert" style={{ color: '#c8102e', fontSize: 13, fontWeight: 700 }}>⚠ This URL is already used by another story. Change it.</p>}
+      {taken && (
+        <p role="alert" style={{ color: '#c8102e', fontSize: 13, fontWeight: 700 }}>
+          {taken === 'live' ? '⚠ This URL is already used by another story. Change it.' : '⚠ A story in Trash still uses this URL. Change it, or delete that story permanently from Trash first.'}
+        </p>
+      )}
       <FieldDescription path={path || 'slug'} description="Type the English URL yourself, e.g. gold price today falls. Spaces turn into hyphens by themselves. It is not made from the Title. Do not change it after publishing." />
     </div>
   )

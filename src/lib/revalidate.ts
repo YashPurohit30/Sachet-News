@@ -4,7 +4,7 @@ import type { Payload } from 'payload'
  * Refresh cached pages the moment a story is published / updated / unpublished, so readers and Googlebot
  * never wait for the 60 s ISR window. No-op outside the Next.js server (seed scripts, CLI).
  */
-export async function refreshArticlePaths(payload: Payload, docs: { slug?: string | null; category?: unknown; additionalCategories?: unknown[] | null }[]) {
+export async function refreshArticlePaths(payload: Payload, docs: { slug?: string | null; category?: unknown; additionalCategories?: unknown[] | null; tags?: unknown[] | null }[]) {
   let revalidatePath: (p: string, t?: 'page' | 'layout') => void
   try {
     revalidatePath = (await import('next/cache')).revalidatePath
@@ -24,6 +24,13 @@ export async function refreshArticlePaths(payload: Payload, docs: { slug?: strin
     if (primary && d.slug) paths.add(`/${primary}/${d.slug}`)
   }
   for (const s of slugs.values()) paths.add(`/${s}`)
+  // Topic pages of the story's tags.
+  const tagIds = new Set<number>()
+  for (const d of docs) for (const t of d.tags ?? []) if (t) tagIds.add(typeof t === 'object' ? (t as { id: number }).id : (t as number))
+  if (tagIds.size) {
+    const { docs: tags } = await payload.find({ collection: 'tags', where: { id: { in: [...tagIds] } }, depth: 0, limit: 100, pagination: false, overrideAccess: true })
+    for (const t of tags) if (t.slug) paths.add(`/topic/${t.slug}`)
+  }
   for (const p of paths) {
     try {
       revalidatePath(p)

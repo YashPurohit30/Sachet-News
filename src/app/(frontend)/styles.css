@@ -79,7 +79,7 @@
   .track { display: flex; flex: none; width: max-content; white-space: nowrap; animation: tick 40s linear infinite; }
   .track a { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 0; }
   .track a::after { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); margin: 0 22px; }
-  .ticker:hover .track { animation-play-state: paused; }
+  .ticker:hover .track, .ticker:focus-within .track, .ticker:active .track { animation-play-state: paused; } /* also pauses while a finger holds it or a link inside has keyboard focus */
   @keyframes tick { to { transform: translateX(-50%); } }
 
   /* category chips with separators */

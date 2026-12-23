@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import type { Article, Media } from '@/payload-types'
-import { SITE_URL, articleUrl, authorUrl, categoryUrl, getPayloadClient } from '@/lib/site'
+import { SITE_URL, TOPIC_MIN_STORIES, articleUrl, authorUrl, categoryUrl, getPayloadClient, topicUrl } from '@/lib/site'
 import { mediaUrl } from '@/lib/schema'
 
 export const revalidate = 600
@@ -8,7 +8,7 @@ export const revalidate = 600
 /** Indexable = published, not marked noindex, and not canonicalised to another site (syndicated copy). */
 const indexable = (a: Article) => !a.noindex && !a.canonicalUrl
 
-// Canonical, indexable, 200-status URLs only (no empty categories / authors – those pages are noindex).
+// Canonical, indexable, 200-status URLs only (no empty categories / authors, no topics under TOPIC_MIN_STORIES – those pages are noindex).
 // Article entries carry their main photo (image sitemap) and the real modified date.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const payload = await getPayloadClient()
@@ -39,6 +39,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const newest = newestFor((a) => catId(a.author) === au.id)
     if (newest) out.push({ url: authorUrl(au.slug), lastModified: date(newest), changeFrequency: 'weekly', priority: 0.3 })
   }
+  // Topic pages: only topics with enough indexable stories (the same threshold that makes the page indexable).
+  const topics = new Map<string, { n: number; newest: Article }>()
+  for (const a of list) for (const t of a.tags ?? []) {
+    const slug = typeof t === 'object' && t?.slug ? t.slug : null
+    if (!slug) continue
+    const e = topics.get(slug)
+    if (e) e.n++
+    else topics.set(slug, { n: 1, newest: a })
+  }
+  for (const [slug, { n, newest }] of topics) if (n >= TOPIC_MIN_STORIES) out.push({ url: topicUrl(slug), lastModified: date(newest), changeFrequency: 'daily', priority: 0.5 })
   for (const p of pages.docs) out.push({ url: `${SITE_URL}/page/${p.slug}`, lastModified: p.updatedAt, changeFrequency: 'yearly', priority: 0.3 })
   for (const st of stories.docs) {
     const img = mediaUrl(st.cover as Media | null)

@@ -28,6 +28,7 @@ import { editorNav, isEditorOrAdmin } from './access'
 import { displayOrderEndpoint } from './endpoints/displayOrder'
 import { breakingEndpoint } from './endpoints/breaking'
 import { pendingApprovalEndpoint } from './endpoints/pendingApproval'
+import { publishAllEndpoint, publishAllPreviewEndpoint } from './endpoints/publishAll'
 import { logoutUserEndpoint } from './endpoints/logoutUser'
 
 const filename = fileURLToPath(import.meta.url)
@@ -66,7 +67,7 @@ export default buildConfig({
     },
   },
   collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, Subscribers, Users, ActivityLog],
-  endpoints: [breakingEndpoint, pendingApprovalEndpoint, displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
+  endpoints: [breakingEndpoint, pendingApprovalEndpoint, publishAllPreviewEndpoint, publishAllEndpoint, displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
   // Scheduled publishing: a cron (GitHub Actions / Vercel cron) calls /api/payload-jobs/run with the CRON_SECRET.
   jobs: {
     access: {
@@ -78,6 +79,9 @@ export default buildConfig({
     },
   },
   globals: [SiteSettings],
+  // GraphQL is not used (site and admin use the REST API / Local API) and could not even build its schema
+  // (the fact-check rating option "true" is not a valid GraphQL enum name). Off = one less public endpoint.
+  graphQL: { disable: true },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
