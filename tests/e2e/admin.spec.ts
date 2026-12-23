@@ -234,6 +234,51 @@ test('a reporter sends a story for approval and the editor approves it', async (
   await expect.poll(async () => (await (await request.get(`/api/articles?where[title][equals]=${encodeURIComponent(title)}&depth=0`, { headers: { Authorization: `JWT ${token}` } })).json()).docs[0]?._status, { timeout: 60_000 }).toBe('published')
 })
 
+test('Publish all drafts: editor ticks drafts, confirms twice; complete one goes live, incomplete one stays with a reason; reporter has no button', async ({ page, request }) => {
+  test.setTimeout(4 * 60_000)
+  const token = await apiLogin(request, editorEmail, PW)
+  const H = { Authorization: `JWT ${token}` }
+  const first = async (path: string) => (await (await request.get(path, { headers: H })).json()).docs[0]
+  const [cat, author, tag, media] = await Promise.all([first('/api/categories?limit=1&depth=0'), first('/api/authors?limit=1&depth=0'), first('/api/tags?limit=1&depth=0'), first('/api/media?limit=1&depth=0')])
+  const tag2 = `${RUN}-${test.info().project.name}`
+  const lex = { root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, textFormat: 0, children: [{ type: 'text', version: 1, text: 'पूरी ख़बर की बॉडी।', format: 0, detail: 0, mode: 'normal', style: '' }] }] } }
+  const complete = `सब पब्लिश: पूरी ख़बर ${tag2}`
+  const incomplete = `सब पब्लिश: अधूरी ख़बर ${tag2}`
+  const c = await request.post('/api/articles?draft=true', { headers: H, data: { _status: 'draft', title: complete, slug: `publish-all-full-${tag2}`, summary: 'यह पूरी ख़बर का सार है जो सत्तर अक्षरों से ज़्यादा लंबा है ताकि सारी जाँच पास हो जाए।', body: lex, category: cat.id, author: author.id, tags: [tag.id], heroImage: media.id, metaTitle: 'पूरी ख़बर', metaDescription: 'पूरी ख़बर का मेटा विवरण जो काफ़ी लंबा है ताकि सत्तर अक्षर की सीमा पार हो जाए और जाँच पास हो।', type: 'article' } })
+  expect(c.status(), await c.text()).toBe(201)
+  expect((await request.post('/api/articles?draft=true', { headers: H, data: { _status: 'draft', title: incomplete } })).status()).toBe(201)
+
+  await uiLogin(page, editorEmail, PW)
+  await page.goto('/admin/collections/articles?status=draft')
+  await page.getByRole('button', { name: 'Publish all drafts' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Publish all drafts?')).toBeVisible()
+  await expect(dialog.getByText(complete)).toBeVisible()
+  await expect(dialog.getByText(incomplete)).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  // Only our two (other tests' drafts stay as they are): untick All, tick ours.
+  await dialog.getByRole('checkbox', { name: /^All/ }).uncheck()
+  await dialog.getByRole('checkbox', { name: complete }).check()
+  await dialog.getByRole('checkbox', { name: incomplete }).check()
+  await dialog.getByRole('button', { name: 'Next (2)' }).click()
+  await expect(dialog.getByText('Are you sure?')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Yes, publish 2' }).click()
+  await expect(dialog.getByText('Done.')).toBeVisible({ timeout: 90_000 })
+  await expect(dialog).toContainText('1 published')
+  await expect(dialog).toContainText(incomplete)
+  await expect(dialog).toContainText('Main image')
+  await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect((await first(`/api/articles?where[title][equals]=${encodeURIComponent(complete)}&depth=0`))._status).toBe('published')
+  expect((await first(`/api/articles?draft=true&where[title][equals]=${encodeURIComponent(incomplete)}&depth=0`))._status).toBe('draft')
+
+  await page.context().clearCookies()
+  await uiLogin(page, reporterEmail, PW)
+  await page.goto('/admin/collections/articles?status=draft')
+  await expect(page.getByRole('link', { name: 'Drafts' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Publish all drafts' })).toHaveCount(0)
+})
+
 test.describe('desktop only', () => {
   test.skip(({ isMobile }) => !!isMobile, 'runs once')
   test('Schedule: a draft set for a time publishes itself when the time comes', async ({ page, request }) => {
