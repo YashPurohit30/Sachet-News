@@ -2,14 +2,7 @@
 import React from 'react'
 import { useFormFields } from '@payloadcms/ui'
 
-/** Plain text from Lexical JSON (form state). */
-function text(node: unknown): string {
-  const n = node as { root?: unknown; children?: unknown[]; text?: string } | null
-  if (!n) return ''
-  const r = (n.root ?? n) as { children?: unknown[]; text?: string }
-  if (typeof r.text === 'string') return r.text
-  return (r.children ?? []).map(text).join(' ')
-}
+import { bodyStats } from '../../lib/bodyText'
 type Check = { ok: boolean; label: string; tip: string }
 
 /**
@@ -28,8 +21,7 @@ export default function SeoChecklist() {
     liveCount: Number(fields.liveUpdates?.value ?? 0),
   }))
   const live = f.type === 'live'
-  const bodyText = text(f.body)
-  const words = bodyText.split(/\s+/).filter(Boolean).length
+  const words = bodyStats(f.body).words
   const effDesc = f.metaDescription || f.summary
   const metaLen = f.metaTitle.length
 

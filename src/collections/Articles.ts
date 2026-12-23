@@ -242,6 +242,7 @@ export const Articles: CollectionConfig = {
                  HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BlockTypePickerFeature(), BlocksFeature({ blocks: [YouTubeBlock] })] }),
               admin: { condition: (_, s) => s?.type !== 'live', description: 'Put the key facts (who/what/where/when) in the first paragraph.' },
             },
+            { name: 'bodyCount', type: 'ui', admin: { condition: (_, s) => s?.type !== 'live', components: { Field: '@/components/admin/BodyCount' } } },
             {
               name: 'liveIntro',
               type: 'richText',

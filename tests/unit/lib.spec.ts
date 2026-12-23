@@ -5,6 +5,7 @@ vi.mock('@/payload.config', () => ({ default: {} }))
 
 import { slugify } from '@/lib/slugify'
 import { splitKeywords } from '@/lib/keywords'
+import { bodyBlocks, bodyStats, keyPointsOf } from '@/lib/bodyText'
 import { youtubeId } from '@/lib/youtube'
 import { authorXHandle, clip, pageMeta, pageSuffix, robotsMeta, xHandle } from '@/lib/seo'
 import { iso, lexicalToText } from '@/lib/site'
@@ -186,3 +187,38 @@ describe('toCard (story → card)', () => {
     expect(toCard(art({ type: 'live' }))?.live).toBe(true)
   })
 })
+
+describe('story body reader: key points and counts', () => {
+  const t = (text: string, format = 0) => ({ type: 'text', text, format })
+  const p = (...kids: unknown[]) => ({ type: 'paragraph', children: kids })
+  const h = (text: string) => ({ type: 'heading', tag: 'h2', children: [t(text)] })
+  const body = (...kids: unknown[]) => ({ root: { type: 'root', children: kids } })
+  // Raghav's story (2026-12-24): sentences end with "." not "।", with sub heads in between
+  const raghav = body(
+    p(t('Aadhaar Email Update: अगर आपके आधार कार्ड में अभी तक ईमेल आईडी अपडेट नहीं है या आप पुरानी ईमेल आईडी बदलना चाहते हैं, तो आपके पास अच्छा मौका है. UIDAI की ओर से आधार में ईमेल आईडी जोड़ने या अपडेट करने की सुविधा फिलहाल मुफ्त दी जा रही है. इस सुविधा का अब तक 60 लाख लोग फायदा उठा चुके हैं. हालांकि, यह ऑफर 31 दिसंबर 2026 तक ही उपलब्ध है.')),
+    p(t('आधार कार्ड आज के समय में सबसे जरूरी दस्तावेजों में से एक है. बैंकिंग, सरकारी योजनाओं में इसका इस्तेमाल होता है.')),
+    h('31 दिसंबर तक नहीं देना होगा कोई चार्ज'),
+    p(t('भारतीय विशिष्ट पहचान प्राधिकरण (UIDAI) के मुताबिक, सुविधा 31 दिसंबर 2026 तक मुफ्त है.')),
+  )
+  it('key points: 3 short bullets, split at "." and "।", never joined with a sub head', () => {
+    const k = keyPointsOf(raghav)
+    expect(k).toHaveLength(3)
+    for (const x of k) expect(x.length).toBeLessThanOrEqual(130)
+    expect(k[0].startsWith('Aadhaar Email Update')).toBe(true)
+    expect(k[1].startsWith('UIDAI की ओर से')).toBe(true)
+    expect(k.join(' ')).not.toContain('31 दिसंबर तक नहीं देना होगा')
+  })
+  it('key points: Hindi "।" works, "2.5 लाख" is not cut, short stories get no box', () => {
+    const k = keyPointsOf(body(p(t('पहली ख़बर यहाँ पूरी होती है। दूसरी ख़बर में 2.5 लाख लोग शामिल हैं। तीसरी ख़बर भी यहीं ख़त्म होती है। चौथी बात।'))))
+    expect(k).toEqual(['पहली ख़बर यहाँ पूरी होती है', 'दूसरी ख़बर में 2.5 लाख लोग शामिल हैं', 'तीसरी ख़बर भी यहीं ख़त्म होती है'])
+    expect(keyPointsOf(body(p(t('बस एक छोटी सी लाइन यहाँ है।'))))).toEqual([])
+    expect(keyPointsOf(null)).toEqual([])
+  })
+  it('counts: words, characters, characters without spaces; bold parts do not split a word', () => {
+    const b = body(p(t('आधार '), t('कार्ड', 1), t(' अपडेट')), h('नमस्ते दुनिया'))
+    expect(bodyBlocks(b).map((x) => x.kind)).toEqual(['p', 'h'])
+    expect(bodyStats(b)).toEqual({ words: 5, chars: Array.from('आधार कार्ड अपडेट नमस्ते दुनिया').length, charsNoSpaces: Array.from('आधारकार्डअपडेटनमस्तेदुनिया').length })
+    expect(bodyStats(null)).toEqual({ words: 0, chars: 0, charsNoSpaces: 0 })
+  })
+})
+

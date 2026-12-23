@@ -216,7 +216,7 @@ export interface Article {
    */
   metaDescription: string;
   /**
-   * Paste a comma-separated list and each phrase becomes its own keyword. The first 10 go on the page.
+   * Type or paste keywords separated by commas. No need to press Enter: they are kept when you click anywhere else. They go into the page keywords tag (with the tags) and the first 10 into news_keywords.
    */
   newsKeywords?: string[] | null;
   noindex?: boolean | null;

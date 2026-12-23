@@ -201,6 +201,17 @@ test('Meta Keywords typed WITHOUT Enter are kept when leaving the box, saved, an
   await expect(page.locator('.field-type.text.has-many').filter({ has: page.locator('label[for=field-newsKeywords]') }).getByRole('button', { name: / Remove$/ })).toHaveCount(2)
 })
 
+test('word and character counter under the story body updates while typing', async ({ page }) => {
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  const count = page.locator('.sn-bodycount')
+  await expect(count).toContainText('Words: 0')
+  await typeBody(page, 'आधार कार्ड अपडेट करें')
+  await expect(count).toContainText('Words: 4')
+  await expect(count).toContainText(`Characters: ${Array.from('आधार कार्ड अपडेट करें').length}`)
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+})
+
 test('Breaking News: the short form publishes and the story shows in the list and the ticker', async ({ page }) => {
   test.setTimeout(5 * 60_000)
   await uiLogin(page, editorEmail, PW)

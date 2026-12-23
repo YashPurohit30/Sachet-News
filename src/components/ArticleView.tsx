@@ -11,6 +11,7 @@ import { Ago } from '@/components/Ago'
 import { JsonLd } from '@/components/JsonLd'
 import { ReadProgress } from '@/components/ReadProgress'
 import { toCard, type Card } from '@/lib/content'
+import { keyPointsOf } from '@/lib/bodyText'
 import { SITE_NAME_HI, SITE_URL, articleUrl, authorUrl, categoryUrl, getPayloadClient, iso, lexicalToText } from '@/lib/site'
 import { articleLd, breadcrumbLd, claimReviewLd } from '@/lib/schema'
 import type { Article, Author, Category, Media } from '@/payload-types'
@@ -58,7 +59,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
   const [head, tail] = splitBody(a.body)
   const words = lexicalToText(a.body).split(/\s+/).filter(Boolean).length
   const mins = Math.max(1, Math.round(words / 180))
-  const keyPoints = !isLive && a.body ? lexicalToText(a.body).split('।').map((s) => s.trim()).filter(Boolean).slice(0, 3) : []
+  const keyPoints = !isLive && a.body ? keyPointsOf(a.body) : []
 
   return (
     <div className={rail.length ? 'lg:grid lg:grid-cols-[minmax(0,760px)_300px] lg:justify-center lg:gap-7' : undefined}>

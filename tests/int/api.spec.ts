@@ -358,6 +358,18 @@ describe('SEO audit 2026-12-23', () => {
     expect(kw).toContain(tag.name.trim())
     expect(meta(html, 'name', 'news_keywords')).toBe('UIDAI News, Aadhaar Update, आधार')
   })
+  it('"मुख्य बातें": three short bullets even when sentences end with "." (regression 2026-12-24)', async () => {
+    const long = 'Aadhaar Email Update: अगर आपके आधार कार्ड में अभी तक ईमेल आईडी अपडेट नहीं है या आप पुरानी ईमेल आईडी बदलना चाहते हैं, तो आपके पास अच्छा मौका है और यह काम घर बैठे हो सकता है.'
+    const text = `${long} UIDAI की ओर से सुविधा फिलहाल मुफ्त दी जा रही है. इस सुविधा का अब तक 60 लाख लोग फायदा उठा चुके हैं. यह ऑफर 31 दिसंबर 2026 तक उपलब्ध है.`
+    const p = await publish(editor, { body: lexical(text) })
+    expect(p.status, p.text.slice(0, 200)).toBe(201)
+    const html = (await call(`/${cat.slug}/${p.json.doc.slug}`)).text
+    const box = html.match(/मुख्य बातें<\/b><ul[^>]*>(.*?)<\/ul>/s)?.[1] ?? ''
+    const items = [...box.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((m) => m[1])
+    expect(items).toHaveLength(3)
+    for (const i of items) expect(i.length).toBeLessThanOrEqual(135)
+    expect(items[1]).toContain('UIDAI की ओर से')
+  })
   it('tag names are trimmed on save ("Us tarrif " → "Us tarrif")', async () => {
     const t = await call('/api/tags', { method: 'POST', token: admin, body: { name: `  Spaced   Tag ${RUN}  ` } })
     expect(t.status, t.text.slice(0, 200)).toBe(201)
