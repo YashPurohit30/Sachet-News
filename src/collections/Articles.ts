@@ -6,6 +6,7 @@ import { logActivity } from '../lib/activity'
 import { splitKeywords } from '../lib/keywords'
 import { BlocksFeature, FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { YouTubeBlock } from '../blocks/youtube'
+import { TweetBlock } from '../blocks/tweet'
 import { BlockTypePickerFeature } from '../components/admin/lexical/blockTypePickerFeature'
 
 /** Writers (role "reporter") get a short form: this hides the extra fields from them. */
@@ -239,7 +240,7 @@ export const Articles: CollectionConfig = {
               required: true,
               validate: bodyRequired,
               editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== 'heading'), FixedToolbarFeature(), // always visible: on a phone the pop-up toolbar is hard to find
-                 HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BlockTypePickerFeature(), BlocksFeature({ blocks: [YouTubeBlock] })] }),
+                 HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BlockTypePickerFeature(), BlocksFeature({ blocks: [YouTubeBlock, TweetBlock] })] }),
               admin: { condition: (_, s) => s?.type !== 'live', description: 'Put the key facts (who/what/where/when) in the first paragraph.' },
             },
             { name: 'bodyCount', type: 'ui', admin: { condition: (_, s) => s?.type !== 'live', components: { Field: '@/components/admin/BodyCount' } } },

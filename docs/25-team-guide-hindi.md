@@ -47,7 +47,9 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - Article form mein ab **Lead, Breaking, YouTube URL** nahi hain.
 - **Breaking:** khabar Publish karo → menu → **Breaking News** → list se khabar chuno → **+ Add to Breaking**.
 - **Lead (home slider):** menu → **Display Order** → khabar chuno → **+ Add** → **Save order**.
-- **Video:** Body mein `/` dabao → **YouTube Video**.
+- **Video:** Body mein `/` dabao → **YouTube Video**. YouTube ka link akela ek line mein paste karo to bhi video ban jata hai.
+- **Tweet (X post):** Body mein `/` dabao → **Tweet (X post)**, ya X ka link akela ek line mein paste karo. Website par poora tweet dikhta hai (text, photo, video). Link vakya ke beech mein ho to wo sirf link rehta hai.
+- **Photo body ke beech:** toolbar ka Upload button → Media Library se photo chuno. Site par photo ke neeche caption aur "फोटो: credit" dikhta hai.
 
 
 ## ख़बर में सब-हेडिंग और Meta Keywords (2026-12-21)
