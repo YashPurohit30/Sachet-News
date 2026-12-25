@@ -76,7 +76,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
         {liveNow ? <><i className="ldot" />LIVE</> : a.breaking ? 'BREAKING NEWS' : cat.name}
         {a.contentLabel && a.contentLabel !== 'staff' && <span className="ml-2 rounded bg-chip px-1.5 py-0.5 text-ink2">{LABEL[a.contentLabel]}</span>}
       </span>
-      <h1 className="my-2.5 text-[clamp(27px,5vw,41px)] leading-[1.25] font-extrabold tracking-[-0.4px] text-balance">
+      <h1 className="my-2.5 text-[clamp(27px,5vw,41px)] leading-[1.25] font-extrabold tracking-[-0.4px] text-pretty">
         {liveNow && <span className="mr-1 font-latin text-red">LIVE:</span>}{a.title}
       </h1>
       <h2 className="summary-hi font-normal text-ink2">{a.summary}</h2>
@@ -89,7 +89,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
         )}
         <div className="min-w-[140px] flex-1 text-sm">
           <b className="block">{a.hideAuthor ? (desk ? <Link href={`/author/${desk.slug}`}>{`${SITE_NAME_HI} डेस्क`}</Link> : `${SITE_NAME_HI} डेस्क`) : <Link href={`/author/${author.slug}`}>{author.name}</Link>}</b>
-          <time dateTime={iso(a.publishedAt)}>प्रकाशित: {fmt(a.publishedAt)}</time>
+          {a.publishedAt ? <time dateTime={iso(a.publishedAt)}>प्रकाशित: {fmt(a.publishedAt)}</time> : <span>ड्राफ्ट (अभी प्रकाशित नहीं)</span>}
           {showModified && <> · <time dateTime={iso(a.modifiedAt)}>अपडेट: {fmt(a.modifiedAt)}</time></>}
           {editor && <> · संपादन: <Link href={`/author/${editor.slug}`}>{editor.name}</Link></>}
           {!isLive && <> · {mins} मिनट में पढ़ें</>}
