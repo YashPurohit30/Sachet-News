@@ -74,7 +74,7 @@ test('login page fits the screen and rejects a wrong password', async ({ page })
 
 const SCREENS = [
   '/admin', '/admin/collections/articles', '/admin/collections/articles?status=draft', '/admin/collections/articles?trash=true',
-  '/admin/breaking-news', '/admin/display-order', '/admin/post-approval', '/admin/banners', '/admin/unused-media',
+  '/admin/breaking-news', '/admin/news-flash', '/admin/display-order', '/admin/post-approval', '/admin/banners', '/admin/unused-media',
   '/admin/collections/categories', '/admin/collections/tags', '/admin/collections/authors', '/admin/collections/media', '/admin/collections/users',
   '/admin/collections/pages', '/admin/collections/web-stories', '/admin/collections/horoscopes', '/admin/collections/push-notifications',
   '/admin/collections/subscribers', '/admin/collections/activity-log', '/admin/collections/redirects', '/admin/globals/site-settings',
@@ -263,11 +263,13 @@ test('Breaking News: an already published story can be added to the red bar and 
   expect(after.breaking).toBe(false)
 })
 
-test('Breaking News: a headline-only News Flash publishes, shows in the red bar, can be edited and removed', async ({ page }) => {
+test('News Flash (own menu item): a headline publishes, shows in the red bar, can be edited and removed', async ({ page }) => {
   test.setTimeout(4 * 60_000)
   page.on('dialog', (d) => d.accept())
   await uiLogin(page, editorEmail, PW)
-  await page.goto('/admin/breaking-news')
+  await page.goto('/admin')
+  await expect(page.locator('.sn-shortcuts a[href="/admin/news-flash"]')).toHaveCount(1) // own menu item, below Breaking News
+  await page.goto('/admin/news-flash')
   const headline = `फ़्लैश ${RUN} ${test.info().project.name}`
   await page.getByLabel('News Flash headline').fill(headline)
   await page.getByRole('button', { name: 'Publish flash' }).click()
@@ -278,7 +280,7 @@ test('Breaking News: a headline-only News Flash publishes, shows in the red bar,
   const bar = page.locator('[aria-label="Breaking News"]')
   await expect(bar).toContainText(headline)
   await expect(bar.locator('a', { hasText: headline })).toHaveCount(0) // plain text, not a link
-  await page.goto('/admin/breaking-news')
+  await page.goto('/admin/news-flash')
   const row = list.locator('li', { hasText: headline })
   await row.getByRole('button', { name: 'Edit' }).click()
   await row.getByLabel('Edit headline').fill(`${headline} नया`)

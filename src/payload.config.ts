@@ -55,6 +55,7 @@ export default buildConfig({
       providers: ['@/components/admin/PasswordEye'],
       views: {
         breakingNews: { Component: '@/components/admin/BreakingNewsView', path: '/breaking-news' },
+        newsFlash: { Component: '@/components/admin/NewsFlashView', path: '/news-flash' },
         banners: { Component: '@/components/admin/BannersView', path: '/banners' },
         postApproval: { Component: '@/components/admin/PostApprovalView', path: '/post-approval' },
         displayOrder: { Component: '@/components/admin/DisplayOrderView', path: '/display-order' },

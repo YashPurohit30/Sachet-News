@@ -131,11 +131,11 @@ describe('News Flash (headline only, red bar)', () => {
     const bar = async () => {
       const html = (await call('/')).text
       const i = html.indexOf('aria-label="Breaking News"')
-      return i < 0 ? '' : html.slice(i, html.indexOf('</div></div></div>', i))
+      return i < 0 ? '' : html.slice(i, html.indexOf('</header>', i))
     }
     let t = await bar()
     expect(t).toContain(headline)
-    expect(t).not.toMatch(new RegExp(`<a [^>]*><span>${headline}`)) // not a link
+    expect(t).not.toMatch(new RegExp(`<a [^>]*><span[^>]*>${headline}`)) // not a link
     const edited = `${headline} (अपडेट)`
     expect((await call(`/api/news-flashes/${r.json.doc.id}`, { method: 'PATCH', token: editor, body: { headline: edited } })).status).toBe(200)
     expect(await bar()).toContain(edited)

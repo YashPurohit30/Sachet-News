@@ -78,11 +78,10 @@
   .tagpill.brk { background: var(--red); color: #fff; }
 
   /* ticker */
-  .track { display: flex; flex: none; width: max-content; white-space: nowrap; animation: tick 40s linear infinite; }
-  .track > * { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 0; }
-  .track > *::after { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); margin: 0 22px; }
-  .ticker:hover .track, .ticker:focus-within .track, .ticker:active .track { animation-play-state: paused; } /* also pauses while a finger holds it or a link inside has keyboard focus */
-  @keyframes tick { to { transform: translateX(-50%); } }
+  /* one item at a time, the rest open under the bar ("और N", <details>) */
+  .tick-more summary::-webkit-details-marker { display: none; }
+  .tick-more[open] summary { background: var(--red-d); }
+  .tick-more[open] .tick-chev { transform: rotate(180deg); }
 
   /* category chips with separators */
   .cats a { @apply relative flex-none rounded-full px-[13px] py-2 text-sm font-bold text-navy-ink whitespace-nowrap; }
@@ -139,6 +138,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track, .ldot { animation: none; }
+  .ldot { animation: none; }
   .drawer, .dpanel { transition: none; }
 }

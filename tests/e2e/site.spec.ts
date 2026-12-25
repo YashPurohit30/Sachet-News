@@ -95,6 +95,25 @@ test('story page: readable Hindi text, A−/A+ changes body and summary together
   await expect(page.getByText('लिंक कॉपी हुआ')).toBeVisible()
 })
 
+test('red Breaking bar: one headline at a time, standing still; "और N" opens the rest', async ({ page }) => {
+  await page.goto('/')
+  const bar = page.locator('[aria-label="Breaking News"]')
+  await expect(bar).toBeVisible()
+  const more = bar.locator('details.tick-more')
+  test.skip((await more.count()) === 0, 'needs at least 2 breaking items')
+  const panel = more.locator('ul')
+  await expect(panel).toBeHidden()
+  const x = await bar.locator('a, [data-flash]').first().boundingBox()
+  await page.waitForTimeout(800)
+  expect((await bar.locator('a, [data-flash]').first().boundingBox())?.x).toBe(x?.x) // not scrolling sideways
+  await more.locator('summary').click()
+  await expect(panel).toBeVisible()
+  expect(await panel.locator('li').count()).toBeGreaterThan(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await more.locator('summary').click()
+  await expect(panel).toBeHidden()
+})
+
 test('a wrong URL shows the 404 page with a way back', async ({ page }) => {
   const res = await page.goto('/india/no-such-story-xyz')
   expect(res?.status()).toBe(404)
