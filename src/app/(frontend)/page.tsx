@@ -16,7 +16,7 @@ import { HOME_BLOCKS, STATE_SLUGS, getCategories, getLatest, getSettings } from 
 
 export const revalidate = 60
 const HOME_TITLE = `${SITE_NAME_HI} – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़`
-const HOME_DESCRIPTION = 'सचेत टुडे पर पढ़ें देश, दुनिया, उत्तर प्रदेश, मध्य प्रदेश, बिहार, दिल्ली-एनसीआर, हरियाणा, खेल, बिजनेस और मनोरंजन की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। आपका जागरुकता, देश की ताकत।'
+const HOME_DESCRIPTION = 'सचेत टुडे पर पढ़ें देश, दुनिया, उत्तर प्रदेश, मध्य प्रदेश, बिहार, दिल्ली-एनसीआर, हरियाणा, खेल, बिजनेस और मनोरंजन की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। आपकी जागरूकता, देश की ताकत।'
 export const metadata: Metadata = pageMeta({ title: HOME_TITLE, absoluteTitle: true, description: HOME_DESCRIPTION, canonical: '/' })
 
 export default async function HomePage() {

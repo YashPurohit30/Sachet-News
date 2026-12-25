@@ -4,7 +4,7 @@
 Sachet News (सचेत न्यूज़) — final brand name is **not decided yet** (see TODO below).
 
 ## Summary
-A Hindi-first, mobile-first news website for a news channel ("Sachet" = alert; tagline "आपका जागरुकता, देश की ताकत"). Readers get fast, SEO-friendly article pages; editors publish from a Payload CMS admin at `/admin` without a developer. Goals: Google Search / News / Discover visibility, speed on cheap phones, and ad revenue (AdSense → Ad Manager).
+A Hindi-first, mobile-first news website for a news channel ("Sachet" = alert; tagline "आपकी जागरूकता, देश की ताकत"). Readers get fast, SEO-friendly article pages; editors publish from a Payload CMS admin at `/admin` without a developer. Goals: Google Search / News / Discover visibility, speed on cheap phones, and ad revenue (AdSense → Ad Manager).
 
 > [!TODO]
 > Name options listed by the client: Sachet Now, Sachet Wire, Sachet News, THE PULSE, THE POINT, THE Flash, BHARAT PULSE. Decide, then check trademark (IP India), social handles and domain.
