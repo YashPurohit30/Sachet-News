@@ -76,7 +76,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
         {liveNow ? <><i className="ldot" />LIVE</> : a.breaking ? 'BREAKING NEWS' : cat.name}
         {a.contentLabel && a.contentLabel !== 'staff' && <span className="ml-2 rounded bg-chip px-1.5 py-0.5 text-ink2">{LABEL[a.contentLabel]}</span>}
       </span>
-      <h1 className="my-2.5 text-[clamp(27px,5vw,41px)] leading-[1.25] font-extrabold tracking-[-0.4px] text-pretty">
+      <h1 className="my-2.5 text-[clamp(27px,5vw,41px)] leading-[1.25] font-extrabold tracking-[-0.4px]">
         {liveNow && <span className="mr-1 font-latin text-red">LIVE:</span>}{a.title}
       </h1>
       <h2 className="summary-hi font-normal text-ink2">{a.summary}</h2>

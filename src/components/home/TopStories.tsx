@@ -23,7 +23,7 @@ function Lead({ c }: { c: Card }) {
       <Thumb c={c} big priority className="!rounded-none" sizes="(max-width: 1024px) 100vw, 680px" />
       <div className="px-3.5 pt-2.5 pb-4 lg:px-5 lg:pt-3.5 lg:pb-5">
         <Label c={c} />
-        <h3 className="mt-0.5 text-[22px] leading-[1.35] font-extrabold text-pretty sm:text-[26px] lg:text-[30px]">
+        <h3 className="mt-0.5 text-[22px] leading-[1.35] font-extrabold sm:text-[26px] lg:text-[30px]">
           <Link href={c.href} className="after:absolute after:inset-0">{c.title}</Link>
         </h3>
       </div>
