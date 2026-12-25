@@ -142,7 +142,7 @@
   .prose-hi p, .prose-hi li, .prose-hi blockquote { font-size: calc(18px * var(--fs, 1)); line-height: 1.85; }
   .prose-hi p { margin-bottom: 18px; }
   /* sub heads: H2 = large, H3 = medium, H4 = small (chosen in the body editor) */
-  .prose-hi h2 { font-size: calc(24px * var(--fs, 1)); line-height: 1.5; font-weight: 800; margin: 28px 0 14px; }
+  .prose-hi h2 { font-size: calc(24px * var(--fs, 1)); line-height: 1.5; font-weight: 800; margin: 18px 0 14px; }
   .prose-hi h3 { font-size: calc(20px * var(--fs, 1)); line-height: 1.55; font-weight: 800; margin: 24px 0 12px; }
   .prose-hi h4 { font-size: calc(18px * var(--fs, 1)); line-height: 1.6; font-weight: 800; margin: 20px 0 10px; color: var(--red); }
   .prose-hi ul { list-style: disc; margin: 0 0 18px 22px; }

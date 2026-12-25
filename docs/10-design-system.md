@@ -15,7 +15,7 @@ Dark mode follows `prefers-color-scheme` automatically via `light-dark()` tokens
 - Wordmark "SACHET" (white, red triangle inside the A) with red "NEWS" between two red lines (client's logo option 3). SVG component `src/components/Logo.tsx`, used in header, drawer and footer.
 
 ## Component Primitives
-Story text (`.prose-hi` on the site and the matching `.LexicalEditorTheme__*` rules in `src/app/(payload)/custom.scss` for the admin editor) use one set of values: 18px text, line-height 1.85, 18px after each paragraph; H2 24px (28px above / 14px below), H3 20px (24 / 12), H4 18px (20 / 10). Change both together.
+Story text (`.prose-hi` on the site and the matching `.LexicalEditorTheme__*` rules in `src/app/(payload)/custom.scss` for the admin editor) use one set of values: 18px text, line-height 1.85, 18px after each paragraph; H2 24px (18px above, same as the gap between paragraphs / 14px below), H3 20px (24 / 12), H4 18px (20 / 10). Change both together.
 
 Shared components live in `src/components/` (`Cards.tsx`: RowN and NewsCard (small photo left, centred on the text), StoryCard, CatBlock, Section, Ad; `Thumb.tsx`; `Social.tsx`; `header/*`; `home/*`). Component classes (`.sh`, `.thumb`, `.tagpill`, `.ad-*`, `.tl`, `.prose-hi`, drawer, slider, ticker) are in `styles.css` under `@layer components`. Image placeholders use a gradient until an editor adds a photo.
 
