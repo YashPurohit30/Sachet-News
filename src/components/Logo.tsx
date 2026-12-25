@@ -1,4 +1,4 @@
-// Wordmark, client's logo option 3: white SACHET (red triangle in the A) + red NEWS between red lines.
+// Wordmark, client's logo option 3: white SACHET (red triangle in the A) + red TODAY between red lines.
 // The "A" is the real Inter ExtraBold glyph (same height, weight and spacing as the other letters);
 // AFill paints its triangular counter red. Shared by the site and the admin login logo.
 export function AFill({ className = 'wa' }: { className?: string }) {
@@ -12,10 +12,10 @@ export function AFill({ className = 'wa' }: { className?: string }) {
 }
 
 /** The wordmark is text + SVG, not an image file: role="img" with the brand name, so screen readers and SEO audit
- *  tools find a logo called "Sachet News" (the organisation schema points to /logo.png as the logo file). */
+ *  tools find a logo called "Sachet Today" (the organisation schema points to /logo.png as the logo file). */
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <span className={`wm ${className}`} lang="en" role="img" aria-label="Sachet News (सचेत न्यूज़)">
+    <span className={`wm ${className}`} lang="en" role="img" aria-label="Sachet Today">
       <span className="wm1">
         SA
         <AFill />
@@ -23,7 +23,7 @@ export function Logo({ className = '' }: { className?: string }) {
       </span>
       <span className="wm2">
         <i />
-        <b className="wm-news">NEWS</b>
+        <b className="wm-news">TODAY</b>
         <i />
       </span>
     </span>

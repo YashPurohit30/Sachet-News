@@ -3,7 +3,7 @@
 > Source of truth for the approved look is the demo repo's index.html (`YashPurohit30/Sachet-News`). This file records what is already applied here.
 
 ## Tokens
-- Navy `#1d4695` (lightened on client feedback 2026-12-05), red `#c8102e`, bright red for "NEWS" on navy `#ff4d5e`. Colours are CSS variables using `light-dark()` in `src/app/(frontend)/styles.css`, exposed to Tailwind via `@theme inline` (`bg-navy`, `text-red`, `bg-card`, `border-line`, `bg-page`, `text-ink2`…). Breakpoints: `sm` 720px, `md` 900px, `lg` 1024px.
+- Navy `#1d4695` (lightened on client feedback 2026-12-05), red `#c8102e`, bright red for the red word under SACHET on navy `#ff4d5e`. Colours are CSS variables using `light-dark()` in `src/app/(frontend)/styles.css`, exposed to Tailwind via `@theme inline` (`bg-navy`, `text-red`, `bg-card`, `border-line`, `bg-page`, `text-ink2`…). Breakpoints: `sm` 720px, `md` 900px, `lg` 1024px.
 
 ## Typography
 - Hindi body: Noto Sans Devanagari; Latin/numbers/logo: Inter (`src/app/(frontend)/layout.tsx`). Body line-height 1.75.
@@ -12,7 +12,7 @@
 Dark mode follows `prefers-color-scheme` automatically via `light-dark()` tokens (checked in the browser pane).
 
 ## Logo
-- Wordmark "SACHET" (white, red triangle inside the A) with red "NEWS" between two red lines (client's logo option 3). SVG component `src/components/Logo.tsx`, used in header, drawer and footer.
+- Wordmark "SACHET" (white, red triangle inside the A) with red "TODAY" between two red lines (client logo, 2026-12-25: the word under SACHET changed from NEWS to TODAY; the site name text is still Sachet News until the client confirms the rename). SVG component `src/components/Logo.tsx`, used in header, drawer and footer.
 
 ## Component Primitives
 Story text (`.prose-hi` on the site and the matching `.LexicalEditorTheme__*` rules in `src/app/(payload)/custom.scss` for the admin editor) use one set of values: 18px text, line-height 1.85, 18px after each paragraph; H2 24px (18px above, same as the gap between paragraphs / 14px below), H3 20px (24 / 12), H4 18px (20 / 10). Change both together.

@@ -343,3 +343,23 @@ test.describe('desktop only', () => {
     }, { timeout: 7 * 60_000, intervals: [20_000] }).toBe('published')
   })
 })
+
+test('the story form does not offer a category that is hidden from the menu (crime, politics), but offers the others', async ({ page, request }) => {
+  const admin = await apiLogin(request, 'admin@sachet.local', 'Sachet#Dev2026')
+  const H = { Authorization: `JWT ${admin}` }
+  const hidden = `छिपी श्रेणी ${RUN}`
+  const made = await request.post('/api/categories', { headers: H, data: { name: hidden, slug: `hidden-ui-${RUN}`, showInMenu: false, showOnHome: false } })
+  expect(made.status()).toBe(201)
+  const id = (await made.json()).doc.id
+  try {
+    await uiLogin(page, editorEmail, PW)
+    await createStory(page)
+    await page.locator('#field-category').click()
+    const options = page.locator('.rs__option')
+    await expect(options.first()).toBeVisible()
+    await expect(options.filter({ hasText: 'देश' }).first()).toBeVisible()
+    await expect(options.filter({ hasText: hidden })).toHaveCount(0)
+  } finally {
+    await request.delete(`/api/categories/${id}`, { headers: H })
+  }
+})

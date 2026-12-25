@@ -43,7 +43,7 @@ export function MenuDrawer({ cats, hasLive }: { cats: Cat[]; hasLive: boolean })
       <div id="drawer" className={`drawer text-ink ${open ? 'open' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
         <nav className="dpanel" aria-label="पूरा मेन्यू" aria-hidden={!open}>
           <div className="flex h-16 items-center justify-between bg-navy pr-2 pl-4 text-white">
-            <Link href="/" onClick={close} aria-label="Sachet News – होम"><Logo /></Link>
+            <Link href="/" onClick={close} aria-label="Sachet Today – होम"><Logo /></Link>
             <button ref={closeRef} className="grid size-11 place-items-center rounded-full hover:bg-white/15" aria-label="मेन्यू बंद करें" onClick={close}>✕</button>
           </div>
           <Link className="dl" href="/" onClick={close}>होम</Link>

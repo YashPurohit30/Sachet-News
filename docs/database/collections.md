@@ -15,7 +15,7 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 |---|---|---|
 | `title`, `summary` | text / textarea | Hindi headline + dek |
 | `slug` | text, unique | English lowercase, validated (`src/fields/slug.ts`) |
-| `category` | → `categories` | required ("Primary category"); forms the URL `/{category.slug}/{slug}` |
+| `category` | → `categories` | required ("Primary category"); forms the URL `/{category.slug}/{slug}`; the form's choice list leaves out categories with `showInMenu` off, except the one the story already has |
 | `additionalCategories[]` | → `categories` (hasMany, `articles_rels`) | story also listed on those category pages and home blocks; JSON-LD `articleSection` becomes an array; canonical stays primary |
 | `author` | → `authors` | required |
 | `body` / `liveIntro` | richText (Lexical) | `body` for articles, `liveIntro` for live |

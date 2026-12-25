@@ -26,7 +26,7 @@ export function ogImage() {
         <div style={{ fontSize: 150, fontWeight: 900, letterSpacing: 8, lineHeight: 1 }}>SACHET</div>
         <div style={{ display: 'flex', alignItems: 'center', marginTop: 18 }}>
           <div style={{ width: 170, height: 6, background: RED }} />
-          <div style={{ color: '#ff3b4f', fontSize: 64, fontWeight: 900, letterSpacing: 14, margin: '0 28px' }}>NEWS</div>
+          <div style={{ color: '#ff3b4f', fontSize: 64, fontWeight: 900, letterSpacing: 14, margin: '0 28px' }}>TODAY</div>
           <div style={{ width: 170, height: 6, background: RED }} />
         </div>
         <div style={{ marginTop: 46, fontSize: 30, opacity: 0.85, letterSpacing: 2 }}>Hindi News · Breaking News · Live Updates</div>

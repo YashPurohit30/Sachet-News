@@ -49,6 +49,7 @@
   &__top { display: block; white-space: nowrap; font-size: 40px; font-weight: 800; letter-spacing: .5px; }
   &__a { display: inline-block; width: .7695em; height: .727em; vertical-align: baseline; margin: 0 .5px 0 calc(-.7695em - .5px); fill: var(--sn-red); }
   &__news { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: #ff4d5e; font-size: 20px; font-weight: 900; letter-spacing: .34em; }
+  &__news b { font-weight: inherit; margin-right: -.34em; } // last letter's spacing would push TODAY off-centre
   &__news i { flex: 1; min-width: 8px; height: 3px; background: #ff4d5e; }
 }
 

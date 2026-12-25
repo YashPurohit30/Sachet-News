@@ -26,6 +26,14 @@ const hasContent = (n: unknown): boolean => {
   return Array.isArray(x.children) && x.children.some(hasContent)
 }
 // Body and Tags: required to publish from the form (star shown). One-click screens skip it like SEO.
+/** Categories hidden from the menu (crime, politics) are not offered in the story form's category lists.
+ *  The category a story already has stays in its own list, so old stories open and save as before. (Choice list only: no database lookup,
+ *  because an async lookup here changed how Payload reports field errors.) */
+const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id?: number | string }).id : v) as number | string | undefined | null
+const pickable = (current: unknown): Where => {
+  const keep = (Array.isArray(current) ? current : [current]).map(idOf).filter((x) => x !== undefined && x !== null && x !== '') as (number | string)[]
+  return { or: [{ showInMenu: { not_equals: false } }, ...(keep.length ? [{ id: { in: keep } }] : [])] }
+}
 const bodyRequired = ((v: unknown, { req }: Skip = {}) => (hasContent(v) || req?.context?.skipSeoRequired ? true : 'Body is required.')) as never
 const tagsRequired = ((v: unknown, { req, data }: Skip = {}) => ((Array.isArray(v) && v.length) || data?.breaking || req?.context?.skipSeoRequired ? true : 'Add at least one tag.')) as never
 const DEFAULT_BREAKING_ALT = 'Sachet News logo (default Breaking image)'
@@ -293,7 +301,8 @@ export const Articles: CollectionConfig = {
                 { name: 'rating', type: 'select', label: 'Verdict', options: [{ label: 'True', value: 'true' }, { label: 'False', value: 'false' }, { label: 'Misleading', value: 'misleading' }, { label: 'Partly true', value: 'partly' }, { label: 'Unproven', value: 'unproven' }] },
               ],
             },
-    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary Category', admin: { allowCreate: false, allowEdit: false, description: 'Decides the URL and breadcrumb.' } },
+    { name: 'category', type: 'relationship', relationTo: 'categories', required: true, index: true, label: 'Primary Category', admin: { allowCreate: false, allowEdit: false, description: 'Decides the URL and breadcrumb.' },
+      filterOptions: ({ data }) => pickable(data?.category) },
     {
       name: 'additionalCategories',
       type: 'relationship',
@@ -302,7 +311,10 @@ export const Articles: CollectionConfig = {
       index: true,
       label: 'Secondary Category',
       admin: { allowCreate: false, allowEdit: false, condition: fullForm, description: 'Story also appears on these category pages (URL stays the primary one).' },
-      filterOptions: ({ data }) => (data?.category ? { id: { not_equals: typeof data.category === 'object' ? data.category.id : data.category } } : true),
+      filterOptions: ({ data }) => {
+        const own = idOf(data?.category)
+        return { and: [pickable(data?.additionalCategories), ...(own ? [{ id: { not_equals: own } }] : [])] }
+      },
     },
             { name: 'tags', type: 'relationship', relationTo: 'tags', hasMany: true, required: true, validate: tagsRequired, label: 'Tags', admin: { allowCreate: false, allowEdit: false, condition: fullForm, description: 'Pick tags (create new ones under Tags).' } },
     {

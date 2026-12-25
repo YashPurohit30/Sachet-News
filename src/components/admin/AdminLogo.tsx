@@ -8,7 +8,7 @@ const inter = Inter({ subsets: ['latin'], weight: ['800', '900'], display: 'swap
 
 export default function AdminLogo() {
   return (
-    <span className={`sn-logo ${inter.className}`} lang="en" role="img" aria-label="Sachet News">
+    <span className={`sn-logo ${inter.className}`} lang="en" role="img" aria-label="Sachet Today">
       <span className="sn-logo__top" aria-hidden="true">
         SA
         <AFill className="sn-logo__a" />
@@ -16,7 +16,7 @@ export default function AdminLogo() {
       </span>
       <span className="sn-logo__news" aria-hidden="true">
         <i />
-        NEWS
+        <b>TODAY</b>
         <i />
       </span>
     </span>

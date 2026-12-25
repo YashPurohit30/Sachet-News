@@ -13,7 +13,7 @@ export async function Footer() {
   return (
     <footer className="mt-[30px] bg-navy py-[22px] pb-[26px] text-sm text-[#dbe3f5]">
       <div className="wrap">
-        <Link href="/" className="inline-block text-white" aria-label="Sachet News – होम"><Logo /></Link>
+        <Link href="/" className="inline-block text-white" aria-label="Sachet Today – होम"><Logo /></Link>
         <p className="mt-1.5 text-[13px] text-[#9fb0d6]">{s.tagline || 'आपका जागरुकता, देश की ताकत'}</p>
         <Social links={s.social as Record<string, string | null>} onDark />
         <nav aria-label="Information" lang="en" className="my-3 flex flex-wrap gap-x-[18px] gap-y-2.5">

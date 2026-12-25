@@ -338,7 +338,7 @@ describe('SEO audit 2026-12-23', () => {
     expect(html).toMatch(/<h2><a href="\/[a-z-]+">/) // category block heading is a link to its page
     expect(html).toMatch(/<h3[^>]*><a [^>]*href="\/[a-z-]+\/[^"]+"/) // story headline H3 with its link
     expect(ldTypes(html)).toEqual(expect.arrayContaining(['WebPage', 'ItemList']))
-    expect(html).toContain('role="img" aria-label="Sachet News')
+    expect(html).toContain('role="img" aria-label="Sachet Today')
   })
   it('category page: first story H2, the rest H3; category label and author are links; ItemList schema', async () => {
     const html = (await call(`/${cat.slug}`)).text
@@ -558,5 +558,19 @@ describe('public pages open', () => {
   })
   it('a far page number of a section is a 404, not an empty page', async () => {
     expect((await call('/india?page=9999')).status).toBe(404)
+  })
+})
+
+describe('categories hidden from the menu (crime, politics)', () => {
+  it('a story that already has a hidden category can still be edited and saved', async () => {
+    const make = await call('/api/categories', { method: 'POST', token: admin, body: { name: `छिपी ${RUN}`, slug: `hidden-${RUN}` } })
+    expect(make.status, make.text.slice(0, 200)).toBe(201)
+    const hid = make.json.doc
+    const s = await publish(admin, { category: hid.id })
+    expect(s.status, s.text.slice(0, 300)).toBe(201)
+    expect((await call(`/api/categories/${hid.id}`, { method: 'PATCH', token: admin, body: { showInMenu: false, showOnHome: false } })).status).toBe(200)
+    const edit = await call(`/api/articles/${s.json.doc.id}`, { method: 'PATCH', token: admin, body: { title: `${s.json.doc.title} (सुधार)` } })
+    expect(edit.status, edit.text.slice(0, 300)).toBe(200)
+    await call(`/api/categories/${hid.id}`, { method: 'PATCH', token: admin, body: { showInMenu: true, showOnHome: true } }) // leave the test database as found
   })
 })
