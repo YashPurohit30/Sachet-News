@@ -12,7 +12,7 @@
 Dark mode follows `prefers-color-scheme` automatically via `light-dark()` tokens (checked in the browser pane).
 
 ## Logo
-- Wordmark "SACHET" (white, red triangle inside the A) with red "TODAY" between two red lines (client logo, 2026-12-25: the word under SACHET changed from NEWS to TODAY; the site name text is still Sachet News until the client confirms the rename). SVG component `src/components/Logo.tsx`, used in header, drawer and footer.
+- Wordmark "SACHET" (white, red triangle inside the A) with red "TODAY" between two red lines (client logo, 2026-12-25: the word under SACHET changed from NEWS to TODAY; the site name is now Sachet Today / सचेत टुडे, set in `SITE_NAME` and `SITE_NAME_HI` in `src/lib/site.ts`, plus Admin → Site settings → Site name, which is stored in the database). SVG component `src/components/Logo.tsx`, used in header, drawer and footer.
 
 ## Component Primitives
 Story text (`.prose-hi` on the site and the matching `.LexicalEditorTheme__*` rules in `src/app/(payload)/custom.scss` for the admin editor) use one set of values: 18px text, line-height 1.85, 18px after each paragraph; H2 24px (18px above, same as the gap between paragraphs / 14px below), H3 20px (24 / 12), H4 18px (20 / 10). Change both together.

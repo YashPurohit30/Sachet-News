@@ -177,7 +177,7 @@ describe('schema.org JSON-LD', () => {
 describe('toCard (story → card)', () => {
   it('builds the public URL from category + slug', () => {
     expect(toCard(art())).toMatchObject({ href: '/india/story-one', cat: 'देश', live: false, breaking: false, rank: 99, author: 'Raghav Tiwari', authorHref: '/author/raghav-tiwari' })
-    expect(toCard(art({ hideAuthor: true })), 'hidden writer: desk name, no author link').toMatchObject({ author: 'सचेत न्यूज़ डेस्क', authorHref: null })
+    expect(toCard(art({ hideAuthor: true })), 'hidden writer: desk name, no author link').toMatchObject({ author: 'सचेत टुडे डेस्क', authorHref: null })
   })
   it('skips a story whose category is not loaded', () => {
     expect(toCard(art({ category: 5 }))).toBeNull()

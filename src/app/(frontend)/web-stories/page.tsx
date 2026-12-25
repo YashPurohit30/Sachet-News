@@ -10,7 +10,7 @@ export const revalidate = 120
 export async function generateMetadata(): Promise<Metadata> {
   const stories = await getStories(1)
   // No stories yet → thin page → noindex.
-  return pageMeta({ title: 'वेब स्टोरी (Web Stories)', description: 'तस्वीरों में ताज़ा ख़बरें – सचेत न्यूज़ की वेब स्टोरी: देश, दुनिया, मनोरंजन और खेल की बड़ी ख़बरें कुछ स्लाइड में।', canonical: '/web-stories', noindex: stories.length === 0 })
+  return pageMeta({ title: 'वेब स्टोरी (Web Stories)', description: 'तस्वीरों में ताज़ा ख़बरें – सचेत टुडे की वेब स्टोरी: देश, दुनिया, मनोरंजन और खेल की बड़ी ख़बरें कुछ स्लाइड में।', canonical: '/web-stories', noindex: stories.length === 0 })
 }
 
 export default async function StoriesPage() {

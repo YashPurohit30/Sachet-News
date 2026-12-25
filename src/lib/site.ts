@@ -2,8 +2,8 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
-export const SITE_NAME = 'Sachet News'
-export const SITE_NAME_HI = 'सचेत न्यूज़'
+export const SITE_NAME = 'Sachet Today'
+export const SITE_NAME_HI = 'सचेत टुडे'
 /** Stays false until launch: whole site is noindex + robots Disallow (staging safety). */
 export const INDEXING_ALLOWED = process.env.ALLOW_INDEXING === 'true'
 

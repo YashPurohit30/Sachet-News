@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Sachet News design system — ported from the approved HTML demo (navy + red, light/dark). */
+/* Sachet Today design system — ported from the approved HTML demo (navy + red, light/dark). */
 :root {
   color-scheme: light dark;
   --red: #c8102e;

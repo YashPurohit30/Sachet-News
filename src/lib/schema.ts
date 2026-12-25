@@ -19,7 +19,7 @@ export const organizationLd = (logo?: string, sameAs: string[] = []) => ({
   '@type': 'NewsMediaOrganization',
   '@id': `${SITE_URL}/#org`,
   name: SITE_NAME,
-  alternateName: 'सचेत न्यूज़',
+  alternateName: 'सचेत टुडे',
   url: SITE_URL,
   logo: { '@type': 'ImageObject', url: logo || LOGO_URL },
   publishingPrinciples: `${SITE_URL}/page/editorial-policy`,

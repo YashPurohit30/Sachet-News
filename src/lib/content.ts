@@ -43,7 +43,7 @@ export function toCard(art: Article): Card | null {
   return {
     id: art.id, title: art.title, summary: art.summary ?? art.title, href: `/${c.slug}/${art.slug}`, cat: c.name, catSlug: c.slug,
     cats: [c.slug, ...(art.additionalCategories ?? []).flatMap((x) => (typeof x === 'object' && x ? [x.slug] : []))], rank: art.featuredRank ?? 99,
-    author: art.hideAuthor ? 'सचेत न्यूज़ डेस्क' : au?.name ?? '', authorHref: !art.hideAuthor && au?.slug ? `/author/${au.slug}` : null, live: art.type === 'live' && !art.liveEnded, breaking: !!art.breaking, trending: !!art.trending, featured: !!art.featured,
+    author: art.hideAuthor ? 'सचेत टुडे डेस्क' : au?.name ?? '', authorHref: !art.hideAuthor && au?.slug ? `/author/${au.slug}` : null, live: art.type === 'live' && !art.liveEnded, breaking: !!art.breaking, trending: !!art.trending, featured: !!art.featured,
     video: !!art.videoUrl, at: art.publishedAt ?? art.createdAt, img: m?.sizes?.card?.url || m?.url || null, alt: m?.alt ?? '', a, b,
   }
 }

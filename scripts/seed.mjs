@@ -47,7 +47,7 @@ for (const [i, [slug, name, group]] of CATS.entries())
 console.log('categories', Object.keys(cat).length)
 
 // 3. desk author
-const desk = (await find('authors', 'news-desk')) ?? (await api('/authors', 'POST', { name: 'न्यूज़ डेस्क', slug: 'news-desk', isDesk: true, role: 'सचेत न्यूज़ टीम', bio: 'सचेत न्यूज़ की न्यूज़ डेस्क – डेमो प्रोफ़ाइल, असली जानकारी लॉन्च से पहले भरें।' })).doc
+const desk = (await find('authors', 'news-desk')) ?? (await api('/authors', 'POST', { name: 'न्यूज़ डेस्क', slug: 'news-desk', isDesk: true, role: 'सचेत टुडे टीम', bio: 'सचेत टुडे की न्यूज़ डेस्क – डेमो प्रोफ़ाइल, असली जानकारी लॉन्च से पहले भरें।' })).doc
 
 // 4. info pages
 for (const [slug, title] of PAGES)
@@ -59,7 +59,7 @@ if (!cover) {
   const png = await (await fetch(BASE + '/og-default.png')).blob()
   const fd = new FormData()
   fd.append('file', png, 'sample-cover.png')
-  fd.append('_payload', JSON.stringify({ alt: 'नमूना कवर इमेज', credit: 'सचेत न्यूज़ (नमूना)' }))
+  fd.append('_payload', JSON.stringify({ alt: 'नमूना कवर इमेज', credit: 'सचेत टुडे (नमूना)' }))
   const r = await fetch(BASE + '/api/media', { method: 'POST', headers: { Authorization: `JWT ${token}` }, body: fd })
   if (!r.ok) throw new Error('cover upload failed ' + r.status)
   cover = (await r.json()).doc

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 type Props = { searchParams: Promise<{ q?: string }> }
 
 // Search results are never indexed (robots.txt also disallows /search).
-export const metadata: Metadata = { title: 'खोजें', description: 'सचेत न्यूज़ पर हिंदी या English में ख़बरें खोजें।', robots: robotsMeta(true), alternates: { canonical: '/search' } }
+export const metadata: Metadata = { title: 'खोजें', description: 'सचेत टुडे पर हिंदी या English में ख़बरें खोजें।', robots: robotsMeta(true), alternates: { canonical: '/search' } }
 
 export default async function SearchPage({ searchParams }: Props) {
   const q = ((await searchParams).q ?? '').trim().slice(0, 80)

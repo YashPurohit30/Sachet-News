@@ -36,7 +36,7 @@ const pickable = (current: unknown): Where => {
 }
 const bodyRequired = ((v: unknown, { req }: Skip = {}) => (hasContent(v) || req?.context?.skipSeoRequired ? true : 'Body is required.')) as never
 const tagsRequired = ((v: unknown, { req, data }: Skip = {}) => ((Array.isArray(v) && v.length) || data?.breaking || req?.context?.skipSeoRequired ? true : 'Add at least one tag.')) as never
-const DEFAULT_BREAKING_ALT = 'Sachet News logo (default Breaking image)'
+const DEFAULT_BREAKING_ALT = 'Sachet Today logo (default Breaking image)'
 /** A NEW Breaking story uses a very short form: Title, URL, Body, Category (image and summary are filled in). Once published, it opens with all options. */
 type FormData = { breaking?: boolean; publishedAt?: string | null } | undefined
 const shortForm = (d: FormData) => !!d?.breaking && !d.publishedAt
@@ -125,7 +125,7 @@ export const Articles: CollectionConfig = {
               const buf = Buffer.from(await ogImage().arrayBuffer())
               const made = await req.payload.create({
                 collection: 'media',
-                data: { alt: DEFAULT_BREAKING_ALT, credit: 'Sachet News' },
+                data: { alt: DEFAULT_BREAKING_ALT, credit: 'Sachet Today' },
                 file: { data: buf, mimetype: 'image/png', name: 'sachet-logo-breaking.png', size: buf.length },
                 overrideAccess: true,
               })
@@ -411,7 +411,7 @@ export const Articles: CollectionConfig = {
       admin: { hidden: true, position: 'sidebar', description: 'Set automatically when a reporter clicks Publish. Cleared when an editor publishes.' },
     },
     { name: 'editedBy', type: 'relationship', relationTo: 'authors', label: 'Edited by (optional)', admin: { hidden: true, position: 'sidebar' } },
-    { name: 'hideAuthor', type: 'checkbox', defaultValue: false, label: 'Show as "Sachet News Desk" (hide reporter name)', admin: { hidden: true, position: 'sidebar', description: 'For desk/agency-based copy. Byline + schema then credit the organisation.' } },
+    { name: 'hideAuthor', type: 'checkbox', defaultValue: false, label: 'Show as "Sachet Today Desk" (hide reporter name)', admin: { hidden: true, position: 'sidebar', description: 'For desk/agency-based copy. Byline + schema then credit the organisation.' } },
     {
       name: 'contentLabel',
       type: 'select',

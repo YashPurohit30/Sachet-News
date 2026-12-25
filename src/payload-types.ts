@@ -294,7 +294,7 @@ export interface Media {
   alt: string;
   caption?: string | null;
   /**
-   * e.g. Photo: Sachet News, PIB, Unsplash/<name>. Never copy images from Google.
+   * e.g. Photo: Sachet Today, PIB, Unsplash/<name>. Never copy images from Google.
    */
   credit: string;
   _objectKey?: string | null;

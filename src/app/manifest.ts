@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Sachet News – सचेत न्यूज़',
-    short_name: 'Sachet News',
+    name: 'Sachet Today – सचेत टुडे',
+    short_name: 'Sachet Today',
     description: 'देश-दुनिया की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़।',
     lang: 'hi-IN',
     start_url: '/',

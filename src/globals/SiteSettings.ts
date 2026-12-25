@@ -9,7 +9,7 @@ export const SiteSettings: GlobalConfig = {
   access: { read: () => true, update: isEditorOrAdmin },
   hooks: { afterChange: [() => refreshAll()] },
   fields: [
-    { name: 'siteName', type: 'text', defaultValue: 'Sachet News', required: true },
+    { name: 'siteName', type: 'text', defaultValue: 'Sachet Today', required: true },
     { name: 'tagline', type: 'text', defaultValue: 'आपका जागरुकता, देश की ताकत' },
     { name: 'breakingImage', type: 'upload', relationTo: 'media', label: 'Default image for Breaking stories', admin: { description: 'Every Breaking story gets this image automatically.' } },
     {

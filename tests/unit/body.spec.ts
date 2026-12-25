@@ -45,10 +45,10 @@ describe('ArticleBody', () => {
     expect(a).toContain('क्लिप')
   })
   it('renders a body photo with caption and credit', () => {
-    const a = html({ type: 'upload', version: 3, relationTo: 'media', value: { id: 1, url: '/media/x.png', alt: 'सड़क', caption: 'बर्फ़बारी', credit: 'Sachet News', width: 800, height: 600, mimeType: 'image/png' } })
+    const a = html({ type: 'upload', version: 3, relationTo: 'media', value: { id: 1, url: '/media/x.png', alt: 'सड़क', caption: 'बर्फ़बारी', credit: 'Sachet Today', width: 800, height: 600, mimeType: 'image/png' } })
     expect(a).toContain('<img')
     expect(a).toContain('alt="सड़क"')
     expect(a).toContain('बर्फ़बारी')
-    expect(a).toContain('फोटो: Sachet News')
+    expect(a).toContain('फोटो: Sachet Today')
   })
 })

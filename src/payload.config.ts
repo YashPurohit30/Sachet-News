@@ -37,7 +37,7 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' – Sachet News CMS' },
+    meta: { titleSuffix: ' – Sachet Today CMS' },
     timezones: {
       defaultTimezone: 'Asia/Kolkata',
       supportedTimezones: [

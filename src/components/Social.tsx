@@ -32,7 +32,7 @@ export function Social({ links, onDark = false }: { links?: Record<string, strin
         const url = links?.[k]
         const svg = <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">{ICONS[k]}</svg>
         return url ? (
-          <a key={k} href={url} rel="noopener me" target="_blank" aria-label={`${NAMES[k]} पर सचेत न्यूज़`} className={base}>{svg}</a>
+          <a key={k} href={url} rel="noopener me" target="_blank" aria-label={`${NAMES[k]} पर सचेत टुडे`} className={base}>{svg}</a>
         ) : (
           <button key={k} type="button" disabled title="लिंक जल्द जुड़ेगा" aria-label={`${NAMES[k]} (जल्द)`} className={`${base} cursor-not-allowed opacity-70`}>{svg}</button>
         )

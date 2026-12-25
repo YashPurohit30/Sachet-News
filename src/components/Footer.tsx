@@ -19,7 +19,7 @@ export async function Footer() {
         <nav aria-label="Information" lang="en" className="my-3 flex flex-wrap gap-x-[18px] gap-y-2.5">
           {INFO.map(([slug, label]) => <Link key={slug} href={`/page/${slug}`} className="hover:text-white hover:underline">{label}</Link>)}
         </nav>
-        <small lang="en" className="text-[13px] text-[#9fb0d6]">© {new Date().getFullYear()} {s.siteName || 'Sachet News'}. All rights reserved.</small>
+        <small lang="en" className="text-[13px] text-[#9fb0d6]">© {new Date().getFullYear()} {s.siteName || 'Sachet Today'}. All rights reserved.</small>
       </div>
     </footer>
   )

@@ -18,7 +18,7 @@ const SUFFIX_LEN = ` – ${SITE_NAME_HI}`.length
 
 type PageMetaInput = {
   title: string
-  /** set when the title should NOT get the " – सचेत न्यूज़" suffix */
+  /** set when the title should NOT get the " – सचेत टुडे" suffix */
   absoluteTitle?: boolean
   description: string
   /** path or absolute URL of the canonical page */
@@ -40,7 +40,7 @@ export function pageMeta(p: PageMetaInput): Metadata {
   const ogTitle = p.ogTitle || p.title
   const ogDesc = p.ogDescription || desc
   return {
-    // Long titles drop the " – सचेत न्यूज़" suffix so the important words are not cut off in search results
+    // Long titles drop the " – सचेत टुडे" suffix so the important words are not cut off in search results
     // (Google shows the site name separately anyway).
     title: p.absoluteTitle || p.title.length + SUFFIX_LEN > 70 ? { absolute: p.title } : p.title,
     description: desc,
