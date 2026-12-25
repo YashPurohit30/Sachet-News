@@ -4,9 +4,9 @@ import { pageMeta } from '@/lib/seo'
 import { SITE_NAME_HI, SITE_URL } from '@/lib/site'
 import { JsonLd } from '@/components/JsonLd'
 import { itemListLd, webPageLd } from '@/lib/schema'
-import { CatBlock, Empty, NewsCard, Section } from '@/components/Cards'
+import { CatBlock, Empty, Section } from '@/components/Cards'
 import { AdSlot } from '@/components/AdSlot'
-import { Slider } from '@/components/home/Slider'
+import { TopStories } from '@/components/home/TopStories'
 import { StateCard } from '@/components/home/StateCard'
 import { SubscribeBox } from '@/components/home/SubscribeBox'
 import { getLatestHoroscope, getStories, dayLabel, signLabel } from '@/lib/extras'
@@ -28,11 +28,11 @@ export default async function HomePage() {
   const name = (slug: string) => cats.find((c) => c.slug === slug)?.name ?? slug
   const sections = settings.homeSections
 
-  // Slider: Lead stories in the editor's order (Lead position 1, 2, …) → breaking → trending (2 big cards).
-  // Below it: 10 normal cards, remaining Display Order stories first, then the newest.
+  // Top: story no. 1 big = Display Order position 1 (else the newest Breaking story, else the newest story).
+  // Then 12 small cards: the other Display Order stories in their order, then the newest. No story twice.
   const leads = all.filter((c) => c.featured).sort((x, y) => x.rank - y.rank)
-  const slides = [...new Map([...leads, ...all.filter((c) => c.breaking), ...all.filter((c) => c.trending)].filter(Boolean).map((c) => [c!.id, c!])).values()].slice(0, 2)
-  const rest = [...new Set([...leads, ...all])].filter((c) => !slides.includes(c)).slice(0, 10)
+  const lead = leads[0] ?? all.find((c) => c.breaking) ?? all[0]
+  const rest = [...new Set([...leads, ...all])].filter((c) => c !== lead).slice(0, 12)
   const states = STATE_SLUGS.filter((s) => cats.some((c) => c.slug === s && c.showInMenu !== false)).map((slug) => ({ slug, name: name(slug), items: all.filter((c) => c.cats.includes(slug)).slice(0, 5) }))
   const blocks = HOME_BLOCKS.filter((s) => cats.some((c) => c.slug === s && c.showInMenu !== false)) // categories removed in the CMS (Show in menu) leave the home page too
   const trending = all.filter((c) => c.trending).slice(0, 5)
@@ -42,14 +42,13 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={webPageLd(HOME_TITLE, SITE_URL, HOME_DESCRIPTION)} />
-      <JsonLd data={itemListLd([...slides, ...rest], 'बड़ी ख़बरें')} />
+      {lead && <JsonLd data={itemListLd([lead, ...rest], 'बड़ी ख़बरें')} />}
       {/* Page heading for search engines and screen readers; the design starts straight with the lead stories. */}
       <h1 className="sr-only">{`${SITE_NAME_HI}: ताज़ा हिंदी ख़बरें`}</h1>
       <AdSlot kind="top" page="home" />
       <section className="mt-[22px]" aria-labelledby="home-top">
         <h2 id="home-top" className="sr-only">बड़ी ख़बरें</h2>
-        <Slider items={slides} />
-        {rest.length > 0 && <div className="mt-4 rounded-[14px] border border-line bg-card px-3.5 sm:grid sm:gap-3.5 sm:border-0 sm:bg-transparent sm:px-0 sm:grid-cols-2 lg:grid-cols-5">{rest.map((c) => <NewsCard key={c.id} c={c} />)}</div>}
+        <TopStories lead={lead} rest={rest} />
       </section>
 
       {states.length > 0 && <Section title="राज्यवार ख़बरें"><StateCard tabs={states} /></Section>}

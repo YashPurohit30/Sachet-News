@@ -27,30 +27,6 @@ export function RowN({ c }: { c: Card }) {
   )
 }
 
-/**
- * Normal story under the home lead cards. Phone: compact row (small photo left, category + headline right), so it never
- * looks like a lead story. Tablet/desktop: small card with the photo on top.
- */
-export function NewsCard({ c }: { c: Card }) {
-  // The headline link covers the whole card (after:inset-0); the category label is its own link on top of it.
-  return (
-    <article className="relative border-b border-line last:border-0 sm:overflow-hidden sm:rounded-[14px] sm:border sm:bg-card sm:last:border">
-      <div className="flex items-center gap-3 py-3 sm:block sm:py-0">
-        <Thumb c={c} className="!w-28 flex-none !rounded-[10px] sm:!w-full sm:!rounded-none" sizes="(max-width: 640px) 112px, 300px" />
-        <div className="min-w-0 flex-1 sm:px-3.5 sm:pt-3 sm:pb-3.5">
-          {c.breaking || c.live ? (
-            <span className="text-xs font-bold text-red">{c.live ? '● LIVE' : 'BREAKING'}</span>
-          ) : (
-            <Link href={`/${c.catSlug}`} className="relative z-[1] -my-1 inline-block py-1 text-xs font-bold text-navy hover:underline">{c.cat}</Link>
-          )}
-          <h3 className="mt-0.5 text-[15px] leading-[1.45] font-semibold sm:text-base sm:font-bold"><Link href={c.href} className="after:absolute after:inset-0"><Title c={c} /></Link></h3>
-          <div className="mt-1 text-[13px] text-ink3"><Ago at={c.at} /></div>
-        </div>
-      </div>
-    </article>
-  )
-}
-
 /** Card with category tag over the photo (category / latest / search pages). */
 export function StoryCard({ c, heading = 'h3', priority = false }: { c: Card; heading?: 'h2' | 'h3'; priority?: boolean }) {
   const H = heading

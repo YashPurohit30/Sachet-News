@@ -46,7 +46,7 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 ## Update: Breaking, Lead aur Video
 - Article form mein ab **Lead, Breaking, YouTube URL** nahi hain.
 - **Breaking:** khabar Publish karo → menu → **Breaking News** → list se khabar chuno → **+ Add to Breaking**.
-- **Lead (home slider):** menu → **Display Order** → khabar chuno → **+ Add** → **Save order**.
+- **Home page ki badi khabar:** menu → **Display Order** → khabar chuno → **+ Add** → **Save order**. Display Order mein **number 1** wali khabar home par sabse badi dikhti hai; baaki Display Order wali khabrein usi kram mein uske bagal aur neeche chhote card mein, phir sabse nayi khabrein (kul 12 chhote card). Display Order khali ho to sabse nayi Breaking khabar, warna sabse nayi khabar badi dikhti hai.
 - **Category list:** jis category ka "Show in menu" band hai (abhi Crime aur Politics) wo story form ki category list mein nahi dikhti. Jis purani story mein wo pehle se hai, usmein dikhti rehti hai. Dubara dikhane ke liye Categories mein "Show in menu" on karo.
 - **Video:** Body mein `/` dabao → **YouTube Video**. YouTube ka link akela ek line mein paste karo to bhi video ban jata hai.
 - **Tweet (X post):** Body mein `/` dabao → **Tweet (X post)**, ya X ka link akela ek line mein paste karo. Website par poora tweet dikhta hai (text, photo, video). Link vakya ke beech mein ho to wo sirf link rehta hai.

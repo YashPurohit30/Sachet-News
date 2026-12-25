@@ -170,20 +170,38 @@ test.describe('phone only', () => {
       expect(Math.min(b!.width, b!.height), name).toBeGreaterThanOrEqual(44)
     }
   })
-  test('home: 2 lead slides and compact rows with the photo on the left', async ({ page }) => {
+  test('home: story no. 1 big, then compact rows with the photo on the left', async ({ page }) => {
     await page.goto('/')
-    expect(await page.locator('.slide').count()).toBeLessThanOrEqual(2)
-    const left = await page.evaluate(() => {
-      const row = document.querySelector('.slides')!.closest('section')!.querySelector('article:not(.slide)')
-      const t = row?.querySelector('.thumb')?.getBoundingClientRect(), h = row?.querySelector('h3')?.getBoundingClientRect()
-      return !!t && !!h && t.left < h.left
+    const box = await page.evaluate(() => {
+      const top = document.querySelector('[data-top-stories]')!
+      const [lead, ...small] = Array.from(top.querySelectorAll('article'))
+      const row = small[0], t = row.querySelector('.thumb')!.getBoundingClientRect(), h = row.querySelector('h3')!.getBoundingClientRect()
+      return { leadW: lead.getBoundingClientRect().width, vw: document.documentElement.clientWidth, small: small.length, photoLeft: t.left < h.left, thumbW: t.width }
     })
-    expect(left).toBe(true)
+    expect(box.leadW).toBeGreaterThan(box.vw * 0.85) // the big story uses the full width
+    expect(box.small).toBeGreaterThan(0)
+    expect(box.photoLeft).toBe(true)
+    expect(box.thumbW).toBeLessThan(130)
   })
 })
 
 test.describe('desktop only', () => {
   test.skip(({ isMobile }) => !!isMobile, 'desktop layout')
+  test('home: story no. 1 big on the left, 4 small stories beside it, the rest below in rows of 4', async ({ page }) => {
+    await page.goto('/')
+    const r = await page.evaluate(() => {
+      const top = document.querySelector('[data-top-stories]')!
+      const cards = Array.from(top.querySelectorAll('article')).map((a) => a.getBoundingClientRect())
+      const [lead, ...small] = cards
+      return { lead: { l: lead.left, r: lead.right, b: lead.bottom, w: lead.width }, side: small.slice(0, 4).map((c) => ({ l: c.left, t: c.top })), below: small.slice(4, 8).map((c) => ({ t: c.top, w: c.width })) }
+    })
+    expect(r.side).toHaveLength(4)
+    for (const s of r.side) expect(s.l).toBeGreaterThan(r.lead.r) // beside the big story
+    expect(r.below).toHaveLength(4)
+    for (const b of r.below) expect(b.t).toBeGreaterThanOrEqual(r.lead.b) // under it
+    expect(new Set(r.below.map((b) => Math.round(b.t))).size).toBe(1) // one row of 4
+    expect(r.lead.w).toBeGreaterThan(r.below[0].w * 2)
+  })
   test('section links are visible in the header and the bottom bar is hidden', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('nav.cats')).toBeVisible()

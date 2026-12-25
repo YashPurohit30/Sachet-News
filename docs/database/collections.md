@@ -29,7 +29,7 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 | `videoUrl` | text | YouTube link → lazy `youtube-nocookie` embed |
 | `contentLabel` | select | staff / agency / opinion / sponsored / ugc |
 | `featured`, `breaking`, `trending` | checkbox | placement flags |
-| `featuredRank` | number 1–20 | order of Lead stories in the home slider (shown only when `featured`) |
+| `featuredRank` | number 1–20 | order of the Display Order stories on the home page: 1 = the big story, the rest the first small cards (shown only when `featured`) |
 | `hideAuthor` | checkbox | byline shows "सचेत न्यूज़ डेस्क", JSON-LD author = Organization |
 | `needsApproval` | checkbox, indexed | set when a reporter clicks Publish (saved as draft); cleared when an editor publishes. Dashboard + list filter "Pending Approval" |
 | `focusKeyphrase` | text | internal SEO guide only |

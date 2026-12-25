@@ -29,6 +29,8 @@ export type Card = {
   video: boolean
   at: string
   img: string | null
+  /** bigger photo for the home lead story (1280 px), falls back to the card photo */
+  imgBig: string | null
   alt: string
   a: string
   b: string
@@ -44,7 +46,7 @@ export function toCard(art: Article): Card | null {
     id: art.id, title: art.title, summary: art.summary ?? art.title, href: `/${c.slug}/${art.slug}`, cat: c.name, catSlug: c.slug,
     cats: [c.slug, ...(art.additionalCategories ?? []).flatMap((x) => (typeof x === 'object' && x ? [x.slug] : []))], rank: art.featuredRank ?? 99,
     author: art.hideAuthor ? 'सचेत टुडे डेस्क' : au?.name ?? '', authorHref: !art.hideAuthor && au?.slug ? `/author/${au.slug}` : null, live: art.type === 'live' && !art.liveEnded, breaking: !!art.breaking, trending: !!art.trending, featured: !!art.featured,
-    video: !!art.videoUrl, at: art.publishedAt ?? art.createdAt, img: m?.sizes?.card?.url || m?.url || null, alt: m?.alt ?? '', a, b,
+    video: !!art.videoUrl, at: art.publishedAt ?? art.createdAt, img: m?.sizes?.card?.url || m?.url || null, imgBig: m?.sizes?.hero?.url || m?.url || null, alt: m?.alt ?? '', a, b,
   }
 }
 
