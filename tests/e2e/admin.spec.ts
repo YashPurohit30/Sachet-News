@@ -263,6 +263,34 @@ test('Breaking News: an already published story can be added to the red bar and 
   expect(after.breaking).toBe(false)
 })
 
+test('Breaking News: a headline-only News Flash publishes, shows in the red bar, can be edited and removed', async ({ page }) => {
+  test.setTimeout(4 * 60_000)
+  page.on('dialog', (d) => d.accept())
+  await uiLogin(page, editorEmail, PW)
+  await page.goto('/admin/breaking-news')
+  const headline = `फ़्लैश ${RUN} ${test.info().project.name}`
+  await page.getByLabel('News Flash headline').fill(headline)
+  await page.getByRole('button', { name: 'Publish flash' }).click()
+  const list = page.locator('[data-flash-list]')
+  await expect(list.getByText(headline)).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  await page.goto('/')
+  const bar = page.locator('[aria-label="Breaking News"]')
+  await expect(bar).toContainText(headline)
+  await expect(bar.locator('a', { hasText: headline })).toHaveCount(0) // plain text, not a link
+  await page.goto('/admin/breaking-news')
+  const row = list.locator('li', { hasText: headline })
+  await row.getByRole('button', { name: 'Edit' }).click()
+  await row.getByLabel('Edit headline').fill(`${headline} नया`)
+  await row.getByRole('button', { name: 'Save' }).click()
+  await expect(list.getByText(`${headline} नया`)).toBeVisible()
+  await page.reload()
+  await list.locator('li', { hasText: headline }).getByRole('button', { name: 'Remove' }).click()
+  await expect(list.getByText(headline)).toHaveCount(0)
+  await page.goto('/')
+  await expect(page.locator('[aria-label="Breaking News"]', { hasText: headline })).toHaveCount(0)
+})
+
 test('a reporter sends a story for approval and the editor approves it', async ({ page, request }) => {
   test.setTimeout(6 * 60_000)
   await uiLogin(page, reporterEmail, PW)

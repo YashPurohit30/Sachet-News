@@ -73,6 +73,9 @@ None. Cloudinary / external storage is not wired yet (see [06-tech-stack.md](../
 ## Collection: `banners` (`src/collections/Banners.ts`, added 2026-12-06)
 Direct / house ads for the fixed ad slots (`top`, `mid`, `in`). Fields: `name`, `slot`, `pages[]` (home / category / article / list; empty = all), `categories[]` (optional targeting), `mobileImage` (required), `desktopImage`, `url`, `startsAt`, `expiresAt`, `priority`, `active`. Rendered by `src/components/AdSlot.tsx`; no matching banner → reserved placeholder (same size, no layout shift). Links use `rel="sponsored noopener"`.
 
+## Collection: `news-flashes` (`src/collections/NewsFlashes.ts`, added 2026-12-26)
+Headline-only lines for the red Breaking bar (client: "News Flash", no story, photo, URL or page). One field, `headline` (text, required, max 200, spaces trimmed), plus `createdAt`. Editors/admins only for read, create, update and delete (not public; the site reads it on the server). Hidden from the admin menu: written, edited and removed on Admin → Breaking News. The header (`getFlashes()` in `src/lib/content.ts`) shows only flashes created since 12 am India time (`istDayStart()` in `src/lib/flash.ts`), merged with breaking stories, newest 8 (`mergeTicker()`); a flash is plain text, not a link. Pages refresh every 60–300 s, so a flash leaves the red bar within minutes after midnight; old rows stay in the table. Migration `20261225_185250_news_flashes`.
+
 ## Hooks on `articles` (2026-12-06)
 - `afterChange`: when a published story's slug or primary category changes, a 301 is created in `redirects` from the old path to the article (a reference, so no redirect chains).
 - Edit lock: Payload's built-in document locking (`payload_locked_documents`) is on by default; a second user sees "being edited by …".

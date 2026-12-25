@@ -30,6 +30,7 @@ export interface Config {
     pages: Page;
     media: Media;
     banners: Banner;
+    'news-flashes': NewsFlash;
     subscribers: Subscriber;
     users: User;
     'activity-log': ActivityLog;
@@ -52,6 +53,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     banners: BannersSelect<false> | BannersSelect<true>;
+    'news-flashes': NewsFlashesSelect<false> | NewsFlashesSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'activity-log': ActivityLogSelect<false> | ActivityLogSelect<true>;
@@ -615,6 +617,16 @@ export interface Banner {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news-flashes".
+ */
+export interface NewsFlash {
+  id: number;
+  headline: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
  */
 export interface Subscriber {
@@ -835,6 +847,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'banners';
         value: number | Banner;
+      } | null)
+    | ({
+        relationTo: 'news-flashes';
+        value: number | NewsFlash;
       } | null)
     | ({
         relationTo: 'subscribers';
@@ -1157,6 +1173,15 @@ export interface BannersSelect<T extends boolean = true> {
   expiresAt?: T;
   priority?: T;
   active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news-flashes_select".
+ */
+export interface NewsFlashesSelect<T extends boolean = true> {
+  headline?: T;
   updatedAt?: T;
   createdAt?: T;
 }

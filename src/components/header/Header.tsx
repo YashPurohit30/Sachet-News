@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { getBreaking, getCategories, getLiveCount, getSettings } from '@/lib/content'
+import { getBreaking, getCategories, getFlashes, getLiveCount, getSettings } from '@/lib/content'
+import { mergeTicker } from '@/lib/flash'
 import { Logo } from '../Logo'
 import { CatChips, type NavItem } from './CatChips'
 import { DateBar } from './DateBar'
@@ -9,7 +10,9 @@ import { Ticker } from './Ticker'
 export async function Header() {
   const [allCats, liveCount, settings] = await Promise.all([getCategories(), getLiveCount(), getSettings()])
   const cats = allCats.filter((c) => c.showInMenu !== false) // removed from the menu in the CMS (Show in menu)
-  const breaking = settings.homeSections?.showTicker === false ? [] : await getBreaking(8)
+  // Red bar: breaking stories + today's headline-only News Flashes, newest 8.
+  const [stories, flashes] = settings.homeSections?.showTicker === false ? [[], []] : await Promise.all([getBreaking(8), getFlashes(8)])
+  const breaking = mergeTicker(stories, flashes)
   const items: NavItem[] = [
     { href: '/', label: 'होम' },
     { href: '/latest', label: 'ताज़ा ख़बरें' },

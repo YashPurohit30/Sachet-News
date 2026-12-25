@@ -17,6 +17,7 @@ import { WebStories } from './collections/WebStories'
 import { Horoscopes } from './collections/Horoscopes'
 import { Subscribers } from './collections/Subscribers'
 import { Banners } from './collections/Banners'
+import { NewsFlashes } from './collections/NewsFlashes'
 import { Tags } from './collections/Tags'
 import { ActivityLog } from './collections/ActivityLog'
 import { articleReviewEndpoint } from './endpoints/articleReview'
@@ -66,7 +67,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, Subscribers, Users, ActivityLog],
+  collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, NewsFlashes, Subscribers, Users, ActivityLog],
   endpoints: [breakingEndpoint, pendingApprovalEndpoint, publishAllPreviewEndpoint, publishAllEndpoint, displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
   // Scheduled publishing: a cron (GitHub Actions / Vercel cron) calls /api/payload-jobs/run with the CRON_SECRET.
   jobs: {

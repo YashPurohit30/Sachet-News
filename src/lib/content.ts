@@ -1,4 +1,5 @@
 import type { Article, Author, Category, Media } from '@/payload-types'
+import { istDayStart } from './flash'
 import { getPayloadClient } from './site'
 
 export const STATE_SLUGS = ['uttar-pradesh', 'madhya-pradesh', 'delhi-ncr', 'uttarakhand', 'bihar', 'haryana']
@@ -70,6 +71,13 @@ export async function getBreaking(limit = 8): Promise<Card[]> {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({ collection: 'articles', depth: 2, limit, sort: '-publishedAt', where: { _status: { equals: 'published' }, breaking: { equals: true } } })
   return docs.map(toCard).filter((x): x is Card => !!x)
+}
+
+/** Today's News Flash headlines (India time), newest first. */
+export async function getFlashes(limit = 8) {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({ collection: 'news-flashes', depth: 0, limit, sort: '-createdAt', where: { createdAt: { greater_than_equal: istDayStart() } }, overrideAccess: true })
+  return docs.map((d) => ({ id: d.id, headline: d.headline, createdAt: d.createdAt }))
 }
 
 export async function getLiveCount(): Promise<number> {

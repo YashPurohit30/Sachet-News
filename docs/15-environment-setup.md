@@ -33,7 +33,7 @@ Never run the integration or browser tests against the live site: they create us
 
 | Command | What it checks | Needs a server? |
 |---|---|---|
-| `npm run test:unit` | Pure functions: slugify, URL rule, keywords, YouTube and X post links, article body rendering (`tests/unit/body.spec.ts`), footer social icons (`tests/unit/social.spec.ts`), SEO meta, schema.org JSON-LD, cards (`tests/unit/`) | No |
+| `npm run test:unit` | Pure functions: slugify, URL rule, keywords, YouTube and X post links, article body rendering (`tests/unit/body.spec.ts`), footer social icons (`tests/unit/social.spec.ts`), News Flash day cut-off and red bar order (`tests/unit/flash.spec.ts`), SEO meta, schema.org JSON-LD, cards (`tests/unit/`) | No |
 | `npm run test:int` | Real API calls: roles and access, draft → publish rules, redirects, Trash, approval, Display Order, banners, sign-up, uploads, draft leaks, SEO files, page status codes (`tests/int/`) | Yes |
 | `npm run test:e2e` | Browser tests at phone (375 px) and desktop width: public pages and the admin (`tests/e2e/`) | Yes |
 

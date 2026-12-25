@@ -118,6 +118,34 @@ describe('access control', () => {
   })
 })
 
+describe('News Flash (headline only, red bar)', () => {
+  it('editor publishes a headline; it runs in the red bar as plain text; edit and remove work; reporters and visitors cannot', async () => {
+    const headline = `न्यूज़ फ़्लैश परीक्षण ${RUN}`
+    expect((await call('/api/news-flashes', { method: 'POST', token: reporter, body: { headline } })).status).toBe(403)
+    expect((await call('/api/news-flashes', { method: 'POST', body: { headline } })).status).toBe(403)
+    expect((await call('/api/news-flashes', { method: 'POST', token: editor, body: { headline: '   ' } })).status).toBe(400)
+    const r = await call('/api/news-flashes', { method: 'POST', token: editor, body: { headline: `  ${headline}  ` } })
+    expect(r.status, r.text.slice(0, 300)).toBe(201)
+    expect(r.json.doc.headline).toBe(headline) // trimmed
+    expect((await call('/api/news-flashes')).status).toBe(403) // list is not public
+    const bar = async () => {
+      const html = (await call('/')).text
+      const i = html.indexOf('aria-label="Breaking News"')
+      return i < 0 ? '' : html.slice(i, html.indexOf('</div></div></div>', i))
+    }
+    let t = await bar()
+    expect(t).toContain(headline)
+    expect(t).not.toMatch(new RegExp(`<a [^>]*><span>${headline}`)) // not a link
+    const edited = `${headline} (अपडेट)`
+    expect((await call(`/api/news-flashes/${r.json.doc.id}`, { method: 'PATCH', token: editor, body: { headline: edited } })).status).toBe(200)
+    expect(await bar()).toContain(edited)
+    expect((await call(`/api/news-flashes/${r.json.doc.id}`, { method: 'DELETE', token: reporter })).status).toBe(403)
+    expect((await call(`/api/news-flashes/${r.json.doc.id}`, { method: 'DELETE', token: editor })).status).toBe(200)
+    t = await bar()
+    expect(t).not.toContain(headline)
+  })
+})
+
 describe('story lifecycle', () => {
   it('a draft saves with only a title (no SEO, tags or image needed)', async () => {
     const r = await call('/api/articles?draft=true', { method: 'POST', token: editor, body: { title: `सिर्फ़ टाइटल ${RUN}` } })
