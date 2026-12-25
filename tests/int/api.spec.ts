@@ -130,12 +130,15 @@ describe('News Flash (headline only, red bar)', () => {
     expect((await call('/api/news-flashes')).status).toBe(403) // list is not public
     const bar = async () => {
       const html = (await call('/')).text
-      const i = html.indexOf('aria-label="Breaking News"')
+      const i = html.indexOf('aria-label="News Flash"')
       return i < 0 ? '' : html.slice(i, html.indexOf('</header>', i))
     }
     let t = await bar()
     expect(t).toContain(headline)
-    expect(t).not.toMatch(new RegExp(`<a [^>]*><span[^>]*>${headline}`)) // not a link
+    expect(t).toContain('href="/news-flash"') // the bar opens the list page
+    const listPage = (await call('/news-flash')).text
+    expect(listPage).toContain(headline)
+    expect(listPage).not.toContain(`${headline}</a>`) // a flash is plain text there, not a link
     const edited = `${headline} (अपडेट)`
     expect((await call(`/api/news-flashes/${r.json.doc.id}`, { method: 'PATCH', token: editor, body: { headline: edited } })).status).toBe(200)
     expect(await bar()).toContain(edited)

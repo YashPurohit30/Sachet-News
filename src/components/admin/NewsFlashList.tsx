@@ -46,7 +46,7 @@ export default function NewsFlashList({ flashes: initialFlashes = [] }: { flashe
       const f = await flashApi('POST', undefined, text)
       if (f) setFlashes((l) => [f, ...l])
       setDraft('')
-    }, 'News Flash publish ho gaya. Red bar mein dikhega (aaj raat 12 baje tak).')
+    }, 'News Flash publish ho gaya. Website ki red bar mein dikh raha hai.')
   }
   const saveFlash = () => {
     if (!editing) return
@@ -70,7 +70,6 @@ export default function NewsFlashList({ flashes: initialFlashes = [] }: { flashe
   const row: React.CSSProperties = { padding: '10px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10, minWidth: 0 }
   return (
     <div style={{ maxWidth: 760 }}>
-      <p style={{ opacity: 0.8 }}>Sirf headline likhein, koi story, photo ya URL nahi. Publish karte hi website ki red Breaking bar mein dikhegi. Raat 12 baje (India time) aaj ke saare flash red bar se apne aap hat jate hain.</p>
       {error && <p role="alert" style={{ color: '#c8102e' }}>{error}</p>}
       {ok && <p role="status" style={{ color: '#1a7f37' }}>{ok}</p>}
       <div data-flash-form style={{ display: 'grid', gap: 8 }}>
@@ -92,40 +91,39 @@ export default function NewsFlashList({ flashes: initialFlashes = [] }: { flashe
       <ul data-flash-list style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: 8 }}>
         {flashes.length === 0 && <li style={{ opacity: 0.7 }}>Aaj koi News Flash nahi.</li>}
         {flashes.map((f) => (
-          <li key={f.id} style={row}>
+          <li key={f.id} style={{ ...row, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
             {editing?.id === f.id ? (
-              <textarea
-                value={editing.text}
-                onChange={(e) => setEditing({ id: f.id, text: e.target.value.replace(/\n/g, ' ') })}
-                maxLength={MAX}
-                rows={2}
-                aria-label="Edit headline"
-                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-input-bg, var(--theme-elevation-0))', color: 'var(--theme-text)', fontSize: 16, lineHeight: 1.65, boxSizing: 'border-box', fontFamily: 'inherit' }}
-              />
-            ) : (
-              <div style={{ lineHeight: 1.65, minWidth: 0 }}>
-                <b style={{ display: 'block', overflowWrap: 'anywhere' }}>{f.headline}</b>
-                <small style={{ opacity: 0.75 }}>News Flash · {time(f.at)}</small>
-              </div>
-            )}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-              {editing?.id === f.id ? (
-                <>
+              <>
+                <textarea
+                  value={editing.text}
+                  onChange={(e) => setEditing({ id: f.id, text: e.target.value.replace(/\n/g, ' ') })}
+                  maxLength={MAX}
+                  rows={2}
+                  aria-label="Edit headline"
+                  style={{ flex: '1 1 100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-input-bg, var(--theme-elevation-0))', color: 'var(--theme-text)', fontSize: 16, lineHeight: 1.65, boxSizing: 'border-box', fontFamily: 'inherit' }}
+                />
+                <div style={{ display: 'flex', gap: 8 }}>
                   <button type="button" style={btn} disabled={busy === f.id} onClick={saveFlash}>Save</button>
                   <button type="button" style={btn} onClick={() => setEditing(null)}>Cancel</button>
-                </>
-              ) : (
-                <>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* headline and time on the left, Edit / Remove on the same line at the right (Raghav 2026-12-26) */}
+                <div style={{ flex: '1 1 260px', lineHeight: 1.65, minWidth: 0 }}>
+                  <b style={{ display: 'block', overflowWrap: 'anywhere' }}>{f.headline}</b>
+                  <small style={{ opacity: 0.75 }}>{time(f.at)}</small>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flex: 'none', marginLeft: 'auto' }}>
                   <button type="button" style={btn} disabled={busy === f.id} onClick={() => setEditing({ id: f.id, text: f.headline })}>Edit</button>
                   <button type="button" style={{ ...btn, borderColor: '#c8102e', color: '#c8102e' }} disabled={busy === f.id} onClick={() => removeFlash(f)}>Remove</button>
-                </>
-              )}
-            </div>
+                </div>
+              </>
+            )}
           </li>
         ))}
       </ul>
 
-      <p style={{ opacity: 0.7, marginTop: 16 }}>Poori breaking story (body, photo ke saath) ke liye menu mein Breaking News kholein.</p>
     </div>
   )
 }

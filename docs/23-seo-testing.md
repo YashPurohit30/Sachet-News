@@ -14,6 +14,7 @@ The SEO team tests the **staging** site permanently. Staging is a full copy of t
 | Category (+ pagination) | `/india`, `/india?page=2` |
 | Article / Live blog | `/{category}/{slug}` |
 | Latest / Live list | `/latest`, `/live` |
+| News Flash list | `/news-flash` (noindex while empty) |
 | Author | `/author/{slug}` |
 | Trust pages | `/page/about-us`, `/page/editorial-policy`, `/page/correction-policy`, … |
 | Technical | `/robots.txt`, `/sitemap.xml`, `/news-sitemap.xml`, `/rss.xml`, `/ads.txt`, `/manifest.webmanifest`, `/favicon.ico`, `/logo.png`, `/og-default.png` |

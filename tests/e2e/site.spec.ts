@@ -53,7 +53,7 @@ test.beforeAll(async ({ request }) => {
   storyPath = `/${d.category.slug}/${d.slug}`
 })
 
-const PAGES = ['/', '/latest', '/india', '/live', '/search?q=%E0%A4%A8%E0%A4%AE%E0%A5%82%E0%A4%A8%E0%A4%BE', '/web-stories', '/rashifal', '/author/news-desk', '/topic/namuna']
+const PAGES = ['/', '/latest', '/india', '/live', '/news-flash', '/search?q=%E0%A4%A8%E0%A4%AE%E0%A5%82%E0%A4%A8%E0%A4%BE', '/web-stories', '/rashifal', '/author/news-desk', '/topic/namuna']
 
 for (const path of PAGES) {
   test(`page ${decodeURIComponent(path)} opens cleanly`, async ({ page }) => {
@@ -95,23 +95,23 @@ test('story page: readable Hindi text, A−/A+ changes body and summary together
   await expect(page.getByText('लिंक कॉपी हुआ')).toBeVisible()
 })
 
-test('red Breaking bar: one headline at a time, standing still; "और N" opens the rest', async ({ page }) => {
+test('red News Flash bar: one headline, standing still, no arrow; tapping it opens the News Flash page with times', async ({ page }) => {
   await page.goto('/')
-  const bar = page.locator('[aria-label="Breaking News"]')
+  const bar = page.locator('[aria-label="News Flash"]')
   await expect(bar).toBeVisible()
-  const more = bar.locator('details.tick-more')
-  test.skip((await more.count()) === 0, 'needs at least 2 breaking items')
-  const panel = more.locator('ul')
-  await expect(panel).toBeHidden()
-  const x = await bar.locator('a, [data-flash]').first().boundingBox()
+  await expect(bar).toContainText('NEWS FLASH')
+  await expect(bar.locator('details, summary, svg')).toHaveCount(0) // no "और N" / down arrow
+  const x = await bar.locator('a').boundingBox()
   await page.waitForTimeout(800)
-  expect((await bar.locator('a, [data-flash]').first().boundingBox())?.x).toBe(x?.x) // not scrolling sideways
-  await more.locator('summary').click()
-  await expect(panel).toBeVisible()
-  expect(await panel.locator('li').count()).toBeGreaterThan(0)
+  expect((await bar.locator('a').boundingBox())?.x).toBe(x?.x) // not scrolling sideways
+  await bar.locator('a').click()
+  await page.waitForURL(/\/news-flash$/)
+  await expect(page.locator('h1')).toContainText('News Flash')
+  const rows = page.locator('[data-flash-page] li')
+  expect(await rows.count()).toBeGreaterThan(0)
+  await expect(rows.first().locator('time')).toBeVisible()
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/news-flash$/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-  await more.locator('summary').click()
-  await expect(panel).toBeHidden()
 })
 
 test('a wrong URL shows the 404 page with a way back', async ({ page }) => {

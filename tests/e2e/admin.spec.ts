@@ -230,7 +230,7 @@ test('Breaking News: Add new opens the short form, it publishes and the story ru
   await expect(page.getByText('Add a published story')).toHaveCount(0) // removed at Raghav's request (2026-12-26)
   expect(await overflow(page)).toBeLessThanOrEqual(0)
   await page.goto('/')
-  await expect(page.locator('[aria-label="Breaking News"]')).toContainText(title.slice(0, 20))
+  await expect(page.locator('[aria-label="News Flash"]')).toContainText(title.slice(0, 20))
 })
 
 test('News Flash (own menu item): a headline publishes, shows in the red bar, can be edited and removed', async ({ page }) => {
@@ -247,9 +247,14 @@ test('News Flash (own menu item): a headline publishes, shows in the red bar, ca
   await expect(list.getByText(headline)).toBeVisible()
   expect(await overflow(page)).toBeLessThanOrEqual(0)
   await page.goto('/')
-  const bar = page.locator('[aria-label="Breaking News"]')
+  const bar = page.locator('[aria-label="News Flash"]')
   await expect(bar).toContainText(headline)
-  await expect(bar.locator('a', { hasText: headline })).toHaveCount(0) // plain text, not a link
+  await bar.getByRole('link').click() // the bar opens the full list
+  await page.waitForURL(/\/news-flash$/)
+  const item = page.locator('[data-flash-page] li', { hasText: headline })
+  await expect(item).toBeVisible()
+  await expect(item.locator('a')).toHaveCount(0) // a flash is plain text, not a link
+  await expect(item.locator('time')).toBeVisible()
   await page.goto('/admin/news-flash')
   const row = list.locator('li', { hasText: headline })
   await row.getByRole('button', { name: 'Edit' }).click()
@@ -260,7 +265,7 @@ test('News Flash (own menu item): a headline publishes, shows in the red bar, ca
   await list.locator('li', { hasText: headline }).getByRole('button', { name: 'Remove' }).click()
   await expect(list.getByText(headline)).toHaveCount(0)
   await page.goto('/')
-  await expect(page.locator('[aria-label="Breaking News"]', { hasText: headline })).toHaveCount(0)
+  await expect(page.locator('[aria-label="News Flash"]', { hasText: headline })).toHaveCount(0)
 })
 
 test('dashboard: Drafts opens the Drafts list (not the article form), Pending Approval shows once, Scheduled has its own tab', async ({ page, request }) => {

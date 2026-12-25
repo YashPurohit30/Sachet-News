@@ -18,7 +18,7 @@ export async function refreshArticlePaths(payload: Payload, docs: { slug?: strin
     const { docs: cats } = await payload.find({ collection: 'categories', where: { id: { in: [...ids] } }, depth: 0, limit: 100, pagination: false })
     for (const c of cats) slugs.set(c.id, c.slug)
   }
-  const paths = new Set(['/', '/latest', '/live', '/sitemap.xml', '/news-sitemap.xml', '/rss.xml'])
+  const paths = new Set(['/', '/latest', '/live', '/news-flash', '/sitemap.xml', '/news-sitemap.xml', '/rss.xml'])
   for (const d of docs) {
     const primary = d.category ? slugs.get(typeof d.category === 'object' ? (d.category as { id: number }).id : (d.category as number)) : undefined
     if (primary && d.slug) paths.add(`/${primary}/${d.slug}`)

@@ -78,10 +78,7 @@
   .tagpill.brk { background: var(--red); color: #fff; }
 
   /* ticker */
-  /* one item at a time, the rest open under the bar ("और N", <details>) */
-  .tick-more summary::-webkit-details-marker { display: none; }
-  .tick-more[open] summary { background: var(--red-d); }
-  .tick-more[open] .tick-chev { transform: rotate(180deg); }
+  /* red News Flash bar: one item, standing still, links to /news-flash (Ticker.tsx) */
 
   /* category chips with separators */
   .cats a { @apply relative flex-none rounded-full px-[13px] py-2 text-sm font-bold text-navy-ink whitespace-nowrap; }
