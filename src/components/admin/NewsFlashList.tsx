@@ -69,7 +69,7 @@ export default function NewsFlashList({ flashes: initialFlashes = [] }: { flashe
   const btn: React.CSSProperties = { minHeight: 40, padding: '0 14px', borderRadius: 8, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-elevation-50)', color: 'var(--theme-text)', cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }
   const row: React.CSSProperties = { padding: '10px 12px', border: '1px solid var(--theme-elevation-150)', borderRadius: 10, minWidth: 0 }
   return (
-    <div style={{ maxWidth: 760 }}>
+    <div style={{ maxWidth: 760, marginTop: 20 }}>{/* gap under the heading (Raghav 2026-12-26) */}
       {error && <p role="alert" style={{ color: '#c8102e' }}>{error}</p>}
       {ok && <p role="status" style={{ color: '#1a7f37' }}>{ok}</p>}
       <div data-flash-form style={{ display: 'grid', gap: 8 }}>
