@@ -23,20 +23,19 @@ export const ICONS: Record<string, React.ReactNode> = {
 }
 const NAMES: Record<string, string> = { facebook: 'Facebook', youtube: 'YouTube', x: 'X', instagram: 'Instagram', whatsapp: 'WhatsApp' }
 
-/** Real links once the accounts exist (Site settings); until then inert buttons. */
+/** Footer social icons: only the accounts that have a link in Admin → Site settings → Social; an empty field hides
+ *  that icon (client 2026-12-25: YouTube and Instagram hidden until those accounts exist). Nothing at all if no link. */
 export function Social({ links, onDark = false }: { links?: Record<string, string | null | undefined> | null; onDark?: boolean }) {
   const base = `grid size-11 place-items-center rounded-full ${onDark ? 'bg-white/10 text-white hover:bg-red' : 'bg-chip text-ink2 hover:bg-red hover:text-white'}`
+  const shown = Object.keys(ICONS).filter((k) => /^https?:\/\//.test(links?.[k]?.trim() ?? ''))
+  if (!shown.length) return null
   return (
     <div className="my-3.5 flex flex-wrap gap-2" aria-label="सोशल मीडिया">
-      {Object.keys(ICONS).map((k) => {
-        const url = links?.[k]
-        const svg = <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">{ICONS[k]}</svg>
-        return url ? (
-          <a key={k} href={url} rel="noopener me" target="_blank" aria-label={`${NAMES[k]} पर सचेत टुडे`} className={base}>{svg}</a>
-        ) : (
-          <button key={k} type="button" disabled title="लिंक जल्द जुड़ेगा" aria-label={`${NAMES[k]} (जल्द)`} className={`${base} cursor-not-allowed opacity-70`}>{svg}</button>
-        )
-      })}
+      {shown.map((k) => (
+        <a key={k} href={links![k]!.trim()} rel="noopener me" target="_blank" aria-label={`${NAMES[k]} पर सचेत टुडे`} title={NAMES[k]} className={base}>
+          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">{ICONS[k]}</svg>
+        </a>
+      ))}
     </div>
   )
 }

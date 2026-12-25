@@ -59,7 +59,7 @@ Upload (JPEG, PNG, WebP, GIF, AVIF; no SVG) with sizes `thumb` 400×225, `card` 
 Payload auth; `role` = admin / editor / reporter (writer/intern, cannot publish).
 
 ## Global: `site-settings`
-`siteName`, `tagline`, `homeSections.*` toggles, `rates[]`, `social.*` (links; `social.x` also gives the `twitter:site` handle), `facebookAppId` (numbers only, optional → `fb:app_id`; kept out of `social` so it never lands in the organisation's `sameAs`), `organization.*` (publisher identity, logo).
+`siteName`, `tagline`, `homeSections.*` toggles, `rates[]`, `social.*` (links; `social.x` also gives the `twitter:site` handle; the footer shows an icon only for a field holding an http(s) link, so an empty field hides it), `facebookAppId` (numbers only, optional → `fb:app_id`; kept out of `social` so it never lands in the organisation's `sameAs`), `organization.*` (publisher identity, logo).
 
 ---
 

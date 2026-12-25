@@ -67,7 +67,8 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - लेखक पेज: `/author/<URL>`। Admin → Team → Authors में अपनी फ़ोटो, पद (Role), असली परिचय (Bio) और X / LinkedIn जैसे लिंक भरें। ख़बर में Author में अपना नाम चुनें, तभी ख़बर आपके पेज पर दिखेगी और नाम पर टैप करने से आपका पेज खुलेगा ("न्यूज़ डेस्क" वाली ख़बरें किसी लेखक के पेज पर नहीं आतीं)।
 
 ## SEO के लिए सेटिंग (2026-12-23)
-- Admin → Site settings → Social → **X**: साइट का X (Twitter) अकाउंट लिंक डालें, जैसे `https://x.com/SachetToday`। इससे हर पेज पर `twitter:site` टैग लगता है।
+- Admin → Site settings → Social → **X**: साइट का X (Twitter) अकाउंट लिंक, अभी `https://x.com/Sachet_today`। इससे हर पेज पर `twitter:site` टैग लगता है।
+- Site settings → Social में जिस अकाउंट का लिंक भरा है, सिर्फ़ उसी का आइकन फुटर में दिखता है। खाली छोड़ें तो आइकन छिप जाता है (अभी YouTube और Instagram खाली हैं)। लिंक `https://` से शुरू होना चाहिए।
 - Admin → Site settings → **Facebook App ID**: सिर्फ़ तब भरें जब Facebook App बना हो (सिर्फ़ नंबर)। नहीं है तो ख़ाली छोड़ दें।
 - Admin → Team → Authors → अपना नाम → **Profile links**: Label `X` और URL `https://x.com/<आपका-नाम>` डालें। आपकी ख़बरों पर `twitter:creator` टैग में आपका X हैंडल आएगा।
 - "अपडेट" का समय ख़बर पर तभी दिखता है जब ख़बर में बड़ा बदलाव करके **Significant update** टिक करें। छोटे सुधार में टिक न करें (Google का नियम)।
