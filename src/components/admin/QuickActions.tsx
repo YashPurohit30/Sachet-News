@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import React from 'react'
 import type { Payload, Where } from 'payload'
+import { scheduledArticleIds } from '@/lib/scheduled'
 
 const PENDING = '/admin/post-approval'
 const ACTIONS = [
@@ -32,7 +33,7 @@ export default async function QuickActions({ payload, user }: { payload: Payload
     // Autosaved drafts keep their title only in the versions table, so count the latest version of each story
     payload.countVersions({ collection: 'articles', where: { latest: { equals: true }, 'version._status': { equals: 'draft' }, 'version.needsApproval': { not_equals: true }, 'version.title': { exists: true }, 'version.deletedAt': { exists: false } } }),
     cnt({ _status: { equals: 'published' }, breaking: { equals: true } }),
-    payload.count({ collection: 'payload-jobs', where: { taskSlug: { equals: 'schedulePublish' }, completedAt: { exists: false }, hasError: { not_equals: true } } }),
+    scheduledArticleIds(payload).then((ids) => (ids.length ? cnt({ id: { in: ids } }) : { totalDocs: 0 })),
     payload.count({ collection: 'push-notifications', where: { status: { equals: 'sent' } } }),
     payload.count({ collection: 'push-notifications', where: { status: { equals: 'failed' } } }),
     role === 'admin' || role === 'editor' ? payload.find({ collection: 'activity-log', limit: 6, sort: '-createdAt', depth: 0 }) : Promise.resolve(null),
@@ -47,15 +48,18 @@ export default async function QuickActions({ payload, user }: { payload: Payload
   const stats = [
     { value: String(recent.totalDocs), label: 'Content Velocity', hint: 'posts published · last 30 days' },
     { value: duration(avg), label: 'Avg Time To Publish', hint: 'created → published · last 30 days' },
-    { value: String(pending.totalDocs), label: 'Pending Approval', hint: 'reporter drafts waiting', href: PENDING },
-    { value: String(live.totalDocs), label: 'Live Posts', hint: 'live blogs running now', href: '/admin/collections/articles?where[type][equals]=live' },
+    // Pending Approval is already in the counts row for Admin / Editor; only writers (no counts row) see it here.
+    ...(published ? [] : [{ value: String(pending.totalDocs), label: 'Pending Approval', hint: 'reporter drafts waiting', href: PENDING }]),
+    { value: String(live.totalDocs), label: 'Live Posts', hint: 'live blogs running now', href: live.totalDocs ? '/admin/collections/articles?where[type][equals]=live&where[liveEnded][not_equals]=true' : undefined },
   ]
   const counts = published
     ? [
-        { v: published.totalDocs, l: 'Published', h: '/admin/collections/articles?where[_status][equals]=published' },
-        { v: drafts!.totalDocs, l: 'Drafts', h: '/admin/collections/articles?where[_status][equals]=draft' },
+        // Each card opens the same list view as the Articles tabs. A list card with 0 is not a link: an empty list only
+        // offers "Create new Article", which looked like the card opened the article form (Raghav 2026-12-26).
+        { v: published.totalDocs, l: 'Published', h: published.totalDocs ? '/admin/collections/articles' : undefined },
+        { v: drafts!.totalDocs, l: 'Drafts', h: drafts!.totalDocs ? '/admin/collections/articles?status=draft' : undefined },
         { v: pending.totalDocs, l: 'Pending Approval', h: PENDING },
-        { v: scheduled!.totalDocs, l: 'Scheduled', h: '/admin/collections/articles' },
+        { v: scheduled!.totalDocs, l: 'Scheduled', h: scheduled!.totalDocs ? '/admin/collections/articles?status=scheduled' : undefined },
         { v: breaking!.totalDocs, l: 'Breaking now', h: '/admin/breaking-news' },
         { v: `${pushSent!.totalDocs}${pushFailed!.totalDocs ? ` / ${pushFailed!.totalDocs} failed` : ''}`, l: 'Push sent', h: '/admin/collections/push-notifications' },
       ]
@@ -64,12 +68,19 @@ export default async function QuickActions({ payload, user }: { payload: Payload
     <section className="sn-qa" aria-label="Dashboard">
       {counts.length > 0 && (
         <div className="sn-qa__row sn-qa__stats">
-          {counts.map((c) => (
-            <Link key={c.l} href={c.h} className="sn-qa__stat">
-              <b>{c.v}</b>
-              <span>{c.l}</span>
-            </Link>
-          ))}
+          {counts.map((c) =>
+            c.h ? (
+              <Link key={c.l} href={c.h} className="sn-qa__stat">
+                <b>{c.v}</b>
+                <span>{c.l}</span>
+              </Link>
+            ) : (
+              <div key={c.l} className="sn-qa__stat">
+                <b>{c.v}</b>
+                <span>{c.l}</span>
+              </div>
+            ),
+          )}
         </div>
       )}
       <div className="sn-qa__row sn-qa__stats">

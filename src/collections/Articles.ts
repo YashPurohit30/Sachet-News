@@ -1,6 +1,7 @@
 import { APIError, type Access, type CollectionConfig, type TextField, type Where } from 'payload'
 import { isEditorOrAdmin, isStaff, publishedOrStaff } from '../access'
 import { slugField } from '../fields/slug'
+import { scheduledArticleIds } from '../lib/scheduled'
 import { refreshArticlePaths } from '../lib/revalidate'
 import { logActivity } from '../lib/activity'
 import { splitKeywords } from '../lib/keywords'
@@ -63,10 +64,14 @@ export const Articles: CollectionConfig = {
     defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt', 'rowActions'],
     listSearchableFields: ['title', 'slug', 'summary'],
     // Opening "Create" makes an empty draft at once (autosave). Hide those until a title is typed.
-    // All Articles = published only; Drafts is its own view (?status=draft); Trash is Payload's Trash tab.
+    // All Articles = published only; Drafts (?status=draft) and Scheduled (?status=scheduled) are their own views; Trash is Payload's Trash tab.
     baseListFilter: async ({ req }): Promise<Where> => {
       const q = (req?.query ?? {}) as Record<string, unknown>
       if (q.trash === 'true') return { title: { exists: true } }
+      if (q.status === 'scheduled') {
+        const ids = await scheduledArticleIds(req.payload)
+        return { and: [{ title: { exists: true } }, { id: { in: ids.length ? ids : [-1] } }] }
+      }
       // The list reads the newest version, so a LIVE story with unpublished edits looks like a draft. It is still on the website: keep it under Published.
       const edited = await req.payload.find({ collection: 'articles', draft: true, where: { _status: { equals: 'draft' } }, pagination: false, depth: 0, select: { title: true }, overrideAccess: true })
       const live = edited.docs.length

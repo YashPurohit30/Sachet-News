@@ -37,7 +37,8 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - **Writer सिर्फ़ अपनी ख़बरें** एडिट कर सकता है (और सबकी छपी हुई देख सकता है)।
 - **Trash:** ख़बर *Delete* करने पर Trash में जाती है; ख़बरों की लिस्ट में Trash से Restore करें।
 - **Activity Log (Admin):** Team → Activity Log: किसने क्या किया (create, edit, send, approve, publish, reject, trash)।
-- **Dashboard:** Published / Drafts / Pending / Scheduled / Breaking / Push गिनती और Latest Activity।
+- **Dashboard:** Published / Drafts / Pending / Scheduled / Breaking / Push गिनती और Latest Activity। गिनती वाले कार्ड पर क्लिक करने से Articles की वही लिस्ट खुलती है (Drafts, Scheduled, Live)। जिस कार्ड पर 0 है वह क्लिक नहीं होता।
+- **Articles लिस्ट के टैब:** Published · Drafts · **Scheduled** (जो ख़बरें तय समय पर पब्लिश होंगी)।
 - **Unused Images:** साइडबार Shortcuts → Unused Images: जो फोटो कहीं use नहीं हो रही, देखकर delete करें।
 - **Team फ़ील्ड:** Designation, Contact, Active (बंद करने पर लॉगिन रुकता है), Author profile (उसकी नई ख़बरों में यही byline पहले से चुना रहता है)।
 - **Display Order:** drag & drop भी चलता है।

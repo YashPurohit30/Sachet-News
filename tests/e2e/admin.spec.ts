@@ -291,6 +291,25 @@ test('Breaking News: a headline-only News Flash publishes, shows in the red bar,
   await expect(page.locator('[aria-label="Breaking News"]', { hasText: headline })).toHaveCount(0)
 })
 
+test('dashboard: Drafts opens the Drafts list (not the article form), Pending Approval shows once, Scheduled has its own tab', async ({ page, request }) => {
+  test.setTimeout(3 * 60_000)
+  const admin = await apiLogin(request, ADMIN.email, ADMIN.password)
+  const title = `डैशबोर्ड ड्राफ्ट ${RUN} ${test.info().project.name}`
+  const r = await request.post('/api/articles?draft=true', { headers: { Authorization: `JWT ${admin}` }, data: { title } })
+  expect(r.status()).toBe(201)
+  await uiLogin(page, editorEmail, PW)
+  await page.goto('/admin')
+  await expect(page.locator('.sn-qa__stat', { hasText: 'Pending Approval' })).toHaveCount(1)
+  await page.locator('a.sn-qa__stat', { hasText: 'Drafts' }).click()
+  await page.waitForURL(/status=draft/)
+  await expect(page.locator('#field-title')).toHaveCount(0)
+  await expect(page.getByText(title)).toBeVisible()
+  await page.getByRole('link', { name: 'Scheduled', exact: true }).click()
+  await page.waitForURL(/status=scheduled/)
+  await expect(page.getByText(title)).toHaveCount(0) // a plain draft is not scheduled
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+})
+
 test('a reporter sends a story for approval and the editor approves it', async ({ page, request }) => {
   test.setTimeout(6 * 60_000)
   await uiLogin(page, reporterEmail, PW)
