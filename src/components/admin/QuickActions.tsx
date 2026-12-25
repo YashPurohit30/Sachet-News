@@ -30,7 +30,7 @@ export default async function QuickActions({ payload, user }: { payload: Payload
   const [published, drafts, breaking, scheduled, pushSent, pushFailed, activity] = role === 'reporter' ? [] : await Promise.all([
     cnt({ _status: { equals: 'published' } }),
     // Autosaved drafts keep their title only in the versions table, so count the latest version of each story
-    payload.countVersions({ collection: 'articles', where: { latest: { equals: true }, 'version._status': { equals: 'draft' }, 'version.needsApproval': { not_equals: true }, 'version.title': { exists: true } } }),
+    payload.countVersions({ collection: 'articles', where: { latest: { equals: true }, 'version._status': { equals: 'draft' }, 'version.needsApproval': { not_equals: true }, 'version.title': { exists: true }, 'version.deletedAt': { exists: false } } }),
     cnt({ _status: { equals: 'published' }, breaking: { equals: true } }),
     payload.count({ collection: 'payload-jobs', where: { taskSlug: { equals: 'schedulePublish' }, completedAt: { exists: false }, hasError: { not_equals: true } } }),
     payload.count({ collection: 'push-notifications', where: { status: { equals: 'sent' } } }),
@@ -39,7 +39,7 @@ export default async function QuickActions({ payload, user }: { payload: Payload
   ])
   const [recent, pending, live] = await Promise.all([
     payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, publishedAt: { greater_than_equal: since } }, select: { createdAt: true, publishedAt: true }, limit: 1000, depth: 0 }),
-    payload.countVersions({ collection: 'articles', where: { latest: { equals: true }, 'version.needsApproval': { equals: true } } }),
+    payload.countVersions({ collection: 'articles', where: { latest: { equals: true }, 'version.needsApproval': { equals: true }, 'version.deletedAt': { exists: false } } }),
     payload.count({ collection: 'articles', where: { _status: { equals: 'published' }, type: { equals: 'live' }, liveEnded: { not_equals: true } } }),
   ])
   const gaps = recent.docs.filter((d) => d.publishedAt).map((d) => +new Date(d.publishedAt!) - +new Date(d.createdAt)).filter((g) => g > 0) // imported/backdated stories ignored
