@@ -212,7 +212,7 @@ test('word and character counter under the story body updates while typing', asy
   expect(await overflow(page)).toBeLessThanOrEqual(0)
 })
 
-test('Breaking News: the short form publishes and the story shows in the list and the ticker', async ({ page }) => {
+test('Breaking News: Add new opens the short form, it publishes and the story runs in the red bar', async ({ page }) => {
   test.setTimeout(5 * 60_000)
   await uiLogin(page, editorEmail, PW)
   await page.goto('/admin/breaking-news')
@@ -227,40 +227,10 @@ test('Breaking News: the short form publishes and the story shows in the list an
   await page.getByRole('button', { name: /^Publish( changes)?$/ }).first().click()
   await expect(page.getByText(/published|प्रकाशित/i).first()).toBeVisible({ timeout: 60_000 })
   await page.goto('/admin/breaking-news')
-  await expect(page.getByText(title)).toBeVisible()
+  await expect(page.getByText('Add a published story')).toHaveCount(0) // removed at Raghav's request (2026-12-26)
   expect(await overflow(page)).toBeLessThanOrEqual(0)
   await page.goto('/')
   await expect(page.locator('[aria-label="Breaking News"]')).toContainText(title.slice(0, 20))
-})
-
-test('Breaking News: an already published story can be added to the red bar and taken out again (story stays)', async ({ page, request }) => {
-  test.setTimeout(4 * 60_000)
-  // Each device picks its own published, non-breaking story so the two runs never touch the same one.
-  const admin = await apiLogin(request, ADMIN.email, ADMIN.password)
-  const res = await request.get('/api/articles?where[_status][equals]=published&sort=id&limit=300&depth=0', { headers: { Authorization: `JWT ${admin}` } })
-  const all = (await res.json()).docs as { id: number; title: string; breaking?: boolean }[]
-  // a headline no other story shares, so the row on screen is unambiguous
-  const docs = all.filter((d) => !d.breaking && all.filter((x) => x.title.includes(d.title) || d.title.includes(x.title)).length === 1)
-  const story = docs[test.info().project.name === 'mobile' ? 0 : 1]
-  expect(story, 'a published story to add').toBeTruthy()
-  page.on('dialog', (d) => d.accept())
-  await uiLogin(page, editorEmail, PW)
-  await page.goto('/admin/breaking-news')
-  const bar = page.locator('[data-breaking-list]')
-  const pool = page.locator('[data-breaking-pool]')
-  await page.getByLabel('Search published stories').fill(story.title.slice(0, 25))
-  await pool.locator('li', { hasText: story.title }).getByRole('button', { name: '+ Add to Breaking' }).click()
-  await expect(bar.getByText(story.title)).toBeVisible()
-  expect(await overflow(page)).toBeLessThanOrEqual(0)
-  await page.reload()
-  await expect(bar.getByText(story.title)).toBeVisible() // saved, not just on screen
-  await bar.locator('li', { hasText: story.title }).getByRole('button', { name: 'Remove from bar' }).click()
-  await expect(bar.getByText(story.title)).toHaveCount(0)
-  await page.reload()
-  await expect(bar.getByText(story.title)).toHaveCount(0)
-  const after = await (await request.get(`/api/articles/${story.id}?depth=0`, { headers: { Authorization: `JWT ${admin}` } })).json()
-  expect(after._status).toBe('published') // still on the site
-  expect(after.breaking).toBe(false)
 })
 
 test('News Flash (own menu item): a headline publishes, shows in the red bar, can be edited and removed', async ({ page }) => {
