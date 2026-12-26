@@ -4,10 +4,19 @@ import { ICONS } from './Social'
 
 const EXTRA: Record<string, React.ReactNode> = {
   telegram: <path d="M21 4 3 11l5.5 2 2 6 3-4 5 3.5zM8.5 13l9-6.5-7 7.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />,
+  reddit: (
+    <>
+      <ellipse cx="12" cy="14.5" rx="8" ry="5.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="9" cy="14" r="1.2" fill="currentColor" />
+      <circle cx="15" cy="14" r="1.2" fill="currentColor" />
+      <path d="M12 9V4.5l3.5 1M9.5 17c1.5 1 3.5 1 5 0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="17.5" cy="5" r="1.6" fill="currentColor" />
+    </>
+  ),
   link: <path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
 }
 
-/** Share a story: WhatsApp, Facebook, X, Telegram and copy link (Reddit removed 2026-12-26) (plain links, no third-party scripts). */
+/** Share a story: WhatsApp, Facebook, X, Telegram, Reddit and copy link (plain links, no third-party scripts). Reddit was removed on 2026-12-26 and put back the same day (Raghav). */
 export function ShareBar({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false)
   const u = encodeURIComponent(url)
@@ -17,6 +26,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
     { key: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}`, icon: ICONS.facebook, bg: '#1877F2' },
     { key: 'x', label: 'X', href: `https://x.com/intent/post?text=${t}&url=${u}`, icon: ICONS.x, bg: '#000' },
     { key: 'telegram', label: 'Telegram', href: `https://t.me/share/url?url=${u}&text=${t}`, icon: EXTRA.telegram, bg: '#229ED9' },
+    { key: 'reddit', label: 'Reddit', href: `https://www.reddit.com/submit?url=${u}&title=${t}`, icon: EXTRA.reddit, bg: '#FF4500' },
   ]
   const btn = 'grid size-11 flex-none place-items-center rounded-full text-white transition-opacity hover:opacity-85'
   const copy = async () => {

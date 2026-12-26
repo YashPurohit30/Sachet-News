@@ -338,7 +338,7 @@ describe('SEO audit 2026-12-23', () => {
     expect(html).toMatch(/"datePublished":"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+05:30"/)
     expect(html).toMatch(/<h2 class="summary-hi[^"]*">/)
     for (const share of ['https://wa.me/?text=', 'https://www.facebook.com/sharer/sharer.php?u=', 'https://x.com/intent/post?', 'https://t.me/share/url?']) expect(html).toContain(share)
-    expect(html, 'Reddit share removed (2026-12-26)').not.toContain('reddit.com/submit')
+    expect(html, 'Reddit share is back (Raghav 2026-12-26)').toContain('reddit.com/submit')
     expect(html, 'no "report a mistake" line at the end (2026-12-26)').not.toContain('कोई ग़लती दिखी')
     expect(html, 'byline links to the author page (desk too)').toContain(`href="/author/${author.slug}"`)
     expect(ldTypes(html)).toContain('NewsArticle')
