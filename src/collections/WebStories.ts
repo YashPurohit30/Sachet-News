@@ -14,7 +14,7 @@ export const WebStories: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true, label: 'Title' },
     slugField(),
-    { name: 'cover', type: 'upload', relationTo: 'media', required: true, label: 'Cover image (vertical 9:16 works best)' },
+    { name: 'cover', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } }, required: true, label: 'Cover image (vertical 9:16 works best)' },
     {
       name: 'slides',
       type: 'array',
@@ -22,7 +22,7 @@ export const WebStories: CollectionConfig = {
       maxRows: 20,
       label: 'Slides (3–20)',
       fields: [
-        { name: 'image', type: 'upload', relationTo: 'media', required: true },
+        { name: 'image', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } }, required: true },
         { name: 'text', type: 'textarea', maxLength: 200, label: 'Short text on the slide' },
       ],
     },

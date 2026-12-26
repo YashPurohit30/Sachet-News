@@ -1,4 +1,5 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { captionText } from '@/lib/caption'
 import React from 'react'
 import { youtubeId } from '@/lib/youtube'
 import { tweetRef } from '@/lib/tweet'
@@ -49,12 +50,20 @@ export function ArticleBody({ data }: { data: unknown }) {
         upload: (({ node }: { node: { value?: Media | string | number; fields?: { alt?: string } } }) => {
           const m = node.value
           if (!m || typeof m !== 'object' || !m.url) return null
+          if (m.mimeType?.startsWith('video'))
+            // a video uploaded into the story (🎬 Video button in the editor): plays here, loads only when tapped
+            return (
+              <figure className="my-5">
+                <video src={m.url} controls playsInline preload="metadata" className="h-auto w-full rounded-[14px] bg-black" aria-label={node.fields?.alt || m.alt || 'वीडियो'} />
+                {(m.caption || m.credit) && <figcaption className="mt-1.5 text-[13px] text-ink3">{captionText(m.caption, m.credit)}</figcaption>}
+              </figure>
+            )
           if (!m.mimeType?.startsWith('image')) return <a href={m.url} rel="noopener noreferrer">{m.filename}</a>
           return (
             <figure className="my-5">
               {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the media library (Cloudinary) at their own size */}
               <img src={m.url} alt={node.fields?.alt || m.alt || ''} width={m.width} height={m.height} loading="lazy" className="h-auto w-full rounded-[14px]" />
-              {(m.caption || m.credit) && <figcaption className="mt-1.5 text-[13px] text-ink3">{[m.caption, m.credit && `फोटो: ${m.credit}`].filter(Boolean).join(' · ')}</figcaption>}
+              {(m.caption || m.credit) && <figcaption className="mt-1.5 text-[13px] text-ink3">{captionText(m.caption, m.credit)}</figcaption>}
             </figure>
           )
         }) as never,

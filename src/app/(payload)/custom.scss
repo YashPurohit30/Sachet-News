@@ -206,3 +206,18 @@ html[data-theme='dark'] .sn-bn { --sn-bn-blue: #5b9bff; }
 .sn-btp__b--h2 { font-size: 17px; }
 .sn-btp__b--h3 { font-size: 15px; }
 .sn-btp__b--h4 { font-size: 13px; }
+
+/* Articles sits at the top of the sidebar (shortcut above Breaking News, Raghav 2026-12-26): hide its second link in the
+   "Content Creation" group so it is not listed twice. */
+#nav-articles { display: none; }
+
+/* Body editor: "📷 Photo · 🎬 Video · ▶ YouTube" toolbar buttons show their words, not just an icon (Raghav 2026-12-26). */
+.sn-mediabtn { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.fixed-toolbar__group-snMedia { gap: 4px; }
+.fixed-toolbar__group-snMedia .toolbar-popup__button { width: auto; min-width: 30px; padding: 0 6px; border: 1px solid var(--theme-elevation-150); border-radius: 6px; }
+
+/* Story form: the chosen photo shows as a real preview, not a 200 px strip (Raghav 2026-12-26: "after adding a photo it
+   should also show"). Up to 360 px wide, 16:9, in the main image and every other one-photo field. */
+.upload-field-card .upload-relationship-details__imageAndDetails { flex-wrap: wrap; }
+.upload-field-card .upload-relationship-details__thumbnail.thumbnail--size-small { width: min(360px, 100%); height: auto; aspect-ratio: 16 / 9; }
+.upload-field-card .upload-relationship-details__thumbnail img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }

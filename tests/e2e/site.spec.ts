@@ -2,6 +2,19 @@ import { expect, test, type Page } from '@playwright/test'
 
 /** Public website at phone and desktop width: every page opens cleanly, fits the screen and is SEO-complete. */
 
+// The top of the home page shows ONLY the Display Order stories (Raghav 2026-12-26): give it 13 so the layout tests
+// have a big story and 12 small cards. Same order for both devices, so setting it twice is harmless.
+const ADMIN = { email: process.env.TEST_ADMIN_EMAIL || 'admin@sachet.local', password: process.env.TEST_ADMIN_PASSWORD || 'Sachet#Dev2026' }
+let ordered: number[] = []
+test.beforeAll(async ({ request }) => {
+  const token = (await (await request.post('/api/users/login', { data: ADMIN })).json()).token as string
+  const H = { Authorization: `JWT ${token}` }
+  const docs = (await (await request.get('/api/articles?where[_status][equals]=published&sort=id&limit=13&depth=0', { headers: H })).json()).docs as { id: number }[]
+  ordered = docs.map((d) => d.id)
+  const r = await request.post('/api/display-order', { headers: H, data: { ids: ordered } })
+  expect(r.status()).toBe(200)
+})
+
 type Issues = { console: string[]; page: string[]; failed: string[] }
 function watch(page: Page): Issues {
   const i: Issues = { console: [], page: [], failed: [] }
@@ -114,6 +127,41 @@ test('red News Flash bar: one headline, standing still, no arrow; tapping it ope
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
 
+test('home top shows only Display Order stories, in that order (a newer story not in the order is not there)', async ({ page, request }) => {
+  const newest = (await (await request.get('/api/articles?where[_status][equals]=published&sort=-publishedAt&limit=30&depth=0')).json()).docs as { id: number; slug: string }[]
+  const outside = newest.find((d) => !ordered.includes(d.id))
+  await page.goto('/')
+  const links = await page.locator('[data-top-stories] article h3 a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
+  expect(links).toHaveLength(Math.min(ordered.length, 13))
+  if (outside) expect(links.some((h) => h?.endsWith(`/${outside.slug}`))).toBe(false)
+})
+
+test('home: no ad boxes on the home page; a story has no ad inside it and no "report a mistake" line; photo credit in brackets', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('main .ad')).toHaveCount(0)
+  await page.locator('[data-top-stories] article h3 a').first().click()
+  await page.waitForLoadState('load')
+  await expect(page.locator('.prose-hi .ad')).toHaveCount(0)
+  await expect(page.getByText('कोई ग़लती दिखी')).toHaveCount(0)
+  await expect(page.locator('a[href*="reddit.com"]')).toHaveCount(0)
+  const cap = page.locator('figure figcaption').first()
+  if (await cap.count()) await expect(cap).toHaveText(/\(.+\)$/)
+})
+
+test('tapping the logo or होम on the home page loads the page again (fresh), not nothing', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await page.evaluate(() => ((window as unknown as { __mark: number }).__mark = 1))
+  await page.locator('header a[aria-label="Sachet Today – होम"]').locator('visible=true').first().click()
+  await page.waitForLoadState('load')
+  expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBeUndefined() // a real reload
+  if (!isMobile) {
+    await page.evaluate(() => ((window as unknown as { __mark: number }).__mark = 1))
+    await page.locator('nav.cats a', { hasText: 'होम' }).click()
+    await page.waitForLoadState('load')
+    expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBeUndefined()
+  }
+})
+
 test('a wrong URL shows the 404 page with a way back', async ({ page }) => {
   const res = await page.goto('/india/no-such-story-xyz')
   expect(res?.status()).toBe(404)
@@ -168,7 +216,7 @@ test.describe('phone only', () => {
     await page.getByRole('button', { name: 'मेन्यू खोलें' }).click()
     const drawer = page.locator('#drawer')
     await expect(drawer).toHaveClass(/open/)
-    await expect(drawer.getByRole('link', { name: 'ताज़ा ख़बरें' })).toBeVisible()
+    await expect(drawer.getByRole('link', { name: 'ताजा खबरें' })).toBeVisible()
     await page.getByRole('button', { name: 'मेन्यू बंद करें' }).click()
     await expect(drawer).not.toHaveClass(/open/)
     await page.getByRole('button', { name: 'मेन्यू खोलें' }).click()

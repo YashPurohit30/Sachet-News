@@ -3,7 +3,7 @@ import React from 'react'
 import { useFormFields } from '@payloadcms/ui'
 
 import { bodyStats } from '../../lib/bodyText'
-type Check = { ok: boolean; label: string; tip: string }
+type Check = { ok: boolean; label: string; tip: string; limit?: string }
 
 /**
  * Publive-style live SEO score in the article sidebar. Purely advisory – it never blocks saving.
@@ -26,10 +26,11 @@ export default function SeoChecklist() {
   const metaLen = f.metaTitle.length
 
   // Each check measures exactly the number its label shows (the old Heading check used the Meta Title for the upper limit).
+  // Every row always shows "count / limit" (Raghav 2026-12-26: show the limits of heading, meta title and description).
   const checks: Check[] = [
-    { ok: f.title.length >= 25 && f.title.length <= 110, label: `Heading length (${f.title.length})`, tip: '25–110 characters.' },
-    { ok: metaLen >= 1 && metaLen <= 60, label: `Meta Title (${metaLen})`, tip: metaLen ? 'Up to 60 characters: shorten it.' : 'Write a Meta Title (up to 60 characters).' },
-    { ok: effDesc.length >= 70 && effDesc.length <= 160, label: `Description 70–160 (${effDesc.length})`, tip: 'Summary or Meta Description.' },
+    { ok: f.title.length >= 25 && f.title.length <= 110, label: `Heading ${f.title.length}/110`, limit: '25–110 characters', tip: f.title.length > 110 ? 'Too long: shorten it.' : 'Too short: at least 25 characters.' },
+    { ok: metaLen >= 1 && metaLen <= 60, label: `Meta Title ${metaLen}/60`, limit: 'up to 60 characters', tip: metaLen ? 'Too long: shorten it to 60.' : 'Write a Meta Title.' },
+    { ok: effDesc.length >= 70 && effDesc.length <= 160, label: `${f.metaDescription ? 'Meta Description' : 'Description (Summary)'} ${effDesc.length}/160`, limit: '70–160 characters', tip: effDesc.length > 160 ? 'Too long: shorten it to 160.' : 'Too short: at least 70 characters (Meta Description, or the Summary is used).' },
     { ok: !!f.hero, label: 'Image added', tip: 'Required to publish.' },
     live
       ? { ok: f.liveCount >= 1, label: `Live updates (${f.liveCount})`, tip: 'Add at least one update.' }
@@ -49,6 +50,7 @@ export default function SeoChecklist() {
         {checks.map((c) => (
           <li key={c.label} title={c.tip} className={c.ok ? 'ok' : 'no'}>
             <span aria-hidden="true">{c.ok ? '✓' : '✗'}</span> {c.label}
+            {c.limit && <small style={{ opacity: 0.75 }}>Limit: {c.limit}</small>}
             {!c.ok && <small>{c.tip}</small>}
           </li>
         ))}

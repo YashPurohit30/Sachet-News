@@ -14,7 +14,7 @@ export const Authors: CollectionConfig = {
     { name: 'name', type: 'text', required: true },
     slugField(),
     { name: 'role', type: 'text', label: 'Role / beat', admin: { description: 'e.g. Political reporter, Sports desk' } },
-    { name: 'photo', type: 'upload', relationTo: 'media' },
+    { name: 'photo', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } } },
     { name: 'bio', type: 'textarea', required: true, admin: { description: 'Real bio and experience only.' } },
     {
       name: 'social',

@@ -156,13 +156,93 @@ test('an editor publishes a full story from the form and it opens on the site', 
   await page.fill('#field-metaTitle', 'फ़ॉर्म मेटा टाइटल')
   await page.fill('#field-metaDescription', 'फ़ॉर्म से भरा गया मेटा विवरण जो काफ़ी लंबा है ताकि सत्तर अक्षर की सीमा पार हो।')
   await page.getByRole('button', { name: /^Publish( changes)?$/ }).first().click()
-  await expect(page.getByText(/published|प्रकाशित/i).first()).toBeVisible({ timeout: 60_000 })
+  await page.waitForURL(/\/admin\/?$/, { timeout: 60_000 }) // after Publish → admin Home (Raghav 2026-12-26)
   const token = await apiLogin(request, editorEmail, PW)
   const doc = (await (await request.get(`/api/articles?where[slug][equals]=${slug.toLowerCase()}&depth=1`, { headers: { Authorization: `JWT ${token}` } })).json()).docs[0]
   expect(doc?._status).toBe('published')
   const res = await page.goto(`/${doc.category.slug}/${doc.slug}`)
   expect(res?.status()).toBe(200)
   await expect(page.locator('h1')).toContainText(title)
+})
+
+test('a publish that the server refuses (no photo) keeps the form open, it does not jump to Home', async ({ page }) => {
+  test.setTimeout(4 * 60_000)
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  const url = page.url()
+  await page.fill('#field-title', `बिना फ़ोटो ${RUN} ${test.info().project.name}`)
+  await page.locator('#field-slug').pressSequentially(`no photo ${RUN} ${test.info().project.name}`)
+  await page.fill('#field-summary', 'बिना फ़ोटो वाली परीक्षण ख़बर का सार जो काफ़ी लंबा है।')
+  await typeBody(page, 'बॉडी।')
+  await page.getByRole('button', { name: /^Publish( changes)?$/ }).first().click()
+  await expect(page.getByText(/image is required|required/i).first()).toBeVisible({ timeout: 60_000 })
+  await page.waitForTimeout(2500)
+  expect(page.url()).toBe(url)
+})
+
+test('tags: after Save the editor lands on the admin Home', async ({ page }) => {
+  test.setTimeout(3 * 60_000)
+  await uiLogin(page, editorEmail, PW)
+  await page.goto('/admin/collections/tags/create')
+  await page.fill('#field-name', `होम टैग ${RUN} ${test.info().project.name}`)
+  await page.getByRole('button', { name: /^Save$/ }).first().click()
+  await page.waitForURL(/\/admin\/?$/, { timeout: 60_000 })
+})
+
+test('Display Order: tick several stories and add them at once; the dragged box moves with the pointer; save', async ({ page }) => {
+  test.setTimeout(4 * 60_000)
+  test.skip(test.info().project.name === 'mobile', 'one device is enough: both would save the same shared order')
+  await uiLogin(page, editorEmail, PW)
+  await page.goto('/admin/display-order')
+  const list = page.locator('[data-order-list] li[data-idx]')
+  const before = await list.count()
+  const boxes = page.locator('[data-order-pool] input[type=checkbox]')
+  await boxes.nth(0).check()
+  await boxes.nth(1).check()
+  await boxes.nth(2).check()
+  await page.getByRole('button', { name: /Add selected \(3\)/ }).click()
+  await expect(list).toHaveCount(before + 3)
+  // drag the last story up by its ⋮⋮ handle: while held, the box follows the pointer
+  const last = list.last()
+  const title = (await last.locator('span').nth(1).innerText()).split('\n')[0]
+  const handle = last.getByRole('button', { name: 'Drag to reorder' })
+  const hb = (await handle.boundingBox())!
+  const firstTop = (await list.first().boundingBox())!.y
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(hb.x + hb.width / 2, hb.y - 40, { steps: 5 })
+  const lifted = page.locator('[data-order-list] li[data-dragging]')
+  await expect(lifted).toHaveCount(1)
+  const midY = (await lifted.boundingBox())!.y
+  expect(midY).toBeLessThan(hb.y - 10) // the box moved up with the pointer
+  await page.mouse.move(hb.x + hb.width / 2, firstTop - 5, { steps: 12 })
+  await page.mouse.up()
+  await expect(list.first()).toContainText(title)
+  await page.getByRole('button', { name: 'Save order' }).click()
+  await expect(page.getByText(/Saved – \d+ top stories/)).toBeVisible({ timeout: 60_000 })
+  await page.reload()
+  await expect(page.locator('[data-order-list] li[data-idx]').first()).toContainText(title)
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+})
+
+test('body editor: 📷 Photo puts a library photo into the story; 🎬 Video opens the library for videos; ▶ YouTube adds a YouTube box', async ({ page }) => {
+  test.setTimeout(4 * 60_000)
+  await uiLogin(page, editorEmail, PW)
+  await createStory(page)
+  const body = page.locator('.rich-text-lexical').first()
+  const imgs = await body.locator('[contenteditable] img').count()
+  await page.locator('.toolbar-popup__button-snPhoto').click()
+  const drawer = page.getByRole('dialog', { name: /list-drawer/ })
+  await expect(drawer).toBeVisible()
+  await drawer.getByRole('row').nth(1).getByRole('button').first().click()
+  await expect(drawer).toBeHidden()
+  await expect(body.locator('[contenteditable] img')).toHaveCount(imgs + 1)
+  await page.locator('.toolbar-popup__button-snVideo').click()
+  await expect(page.getByRole('dialog', { name: /list-drawer/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.locator('.toolbar-popup__button-snYouTube').click()
+  await expect(body.getByText(/YouTube/i).first()).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
 })
 
 test('body editor: tapping a line shows Text/H2/H3/H4 and one tap makes it a heading', async ({ page }) => {
@@ -300,7 +380,7 @@ test('a reporter sends a story for approval and the editor approves it', async (
   await pick(page, 'field-category', 'देश')
   await expect(page.getByRole('button', { name: /^Publish$/ })).toHaveCount(0)
   await page.getByRole('button', { name: /approval/i }).first().click()
-  await expect(page.getByText(/approval|sent/i).first()).toBeVisible({ timeout: 60_000 })
+  await page.waitForURL(/\/admin\/?$/, { timeout: 60_000 }) // after Send for Approval → admin Home
   await page.context().clearCookies()
   await uiLogin(page, editorEmail, PW)
   await page.goto('/admin/post-approval')

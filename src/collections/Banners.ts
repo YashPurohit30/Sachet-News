@@ -60,7 +60,7 @@ export const Banners: CollectionConfig = {
       label: 'Only for these categories (optional)',
       admin: { description: 'E.g. a Bihar shop → only on Bihar category pages and Bihar stories. Empty = all.' },
     },
-    { name: 'image', type: 'upload', relationTo: 'media', required: true, label: 'Banner image (exact size of the placement)' },
+    { name: 'image', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } }, required: true, label: 'Banner image (exact size of the placement)' },
     {
       name: 'url',
       type: 'text',

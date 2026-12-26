@@ -35,6 +35,7 @@ export const Tags: CollectionConfig = {
     defaultColumns: ['name', 'description', 'createdAt', 'updatedAt'],
     hidden: editorNav,
     hideAPIURL: true, // no API tab / API URL
+    components: { edit: { SaveButton: '@/components/admin/SaveAndGoHome' } }, // after Save → admin Home (Raghav 2026-12-26)
     description: 'Create tags here, then pick them on each story (Tags field). Readers see them under the story; a tap opens the topic page with every story that has the tag. Add a short description: it shows at the top of the topic page.',
   },
   hooks: {

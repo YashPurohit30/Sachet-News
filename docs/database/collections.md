@@ -82,3 +82,8 @@ Headline-only lines for the red Breaking bar (client: "News Flash", no story, ph
 
 ## Global additions (2026-12-06)
 `site-settings.announcement` = `enabled`, `text` (≤90), `url`, `expiresAt` → thin navy strip under the header on every page.
+
+## Changes 2026-12-26 (Raghav)
+- `media` also accepts **MP4 / WebM** videos (for inside a story, the editor's 🎬 Video button; Cloudinary stores them under its `video` type, `kindOf()` in `src/storage/cloudinary.ts`). Every other upload field (story photo, live update image, share image, author photo, banner, web story cover / slides, Site settings logo / Breaking image) has `filterOptions: { mimeType: { contains: 'image' } }`, so only photos can be picked there. Largest upload 90 MB (`upload.limits.fileSize` in `src/payload.config.ts`).
+- Category names: migration `20261226_062102_category_names` renames "दिल्ली-एनसीआर" → "दिल्ली-NCR" and "यूटिलिटी" → "Utility" where they still have the old name (slugs unchanged).
+- `articles.featured` / `featuredRank` (Display Order) is now the only source of the home page's top section.

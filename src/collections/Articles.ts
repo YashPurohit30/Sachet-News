@@ -9,6 +9,7 @@ import { BlocksFeature, FixedToolbarFeature, HeadingFeature, lexicalEditor } fro
 import { YouTubeBlock } from '../blocks/youtube'
 import { TweetBlock } from '../blocks/tweet'
 import { BlockTypePickerFeature } from '../components/admin/lexical/blockTypePickerFeature'
+import { MediaButtonsFeature } from '../components/admin/lexical/mediaButtonsFeature'
 
 /** Writers (role "reporter") get a short form: this hides the extra fields from them. */
 const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
@@ -236,6 +237,7 @@ export const Articles: CollectionConfig = {
               name: 'heroImage',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: { mimeType: { contains: 'image' } }, // photos only (videos are for inside the story)
               // Required when an editor/admin PUBLISHES (Google News / Discover need a large image).
               // Drafts, and a reporter's "send for approval", may go without it – the editor adds the photo.
               validate: (value: unknown, { req, data }: { req: { user?: unknown }; data: { _status?: string } }) => {
@@ -253,7 +255,7 @@ export const Articles: CollectionConfig = {
               required: true,
               validate: bodyRequired,
               editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== 'heading'), FixedToolbarFeature(), // always visible: on a phone the pop-up toolbar is hard to find
-                 HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BlockTypePickerFeature(), BlocksFeature({ blocks: [YouTubeBlock, TweetBlock] })] }),
+                 HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BlockTypePickerFeature(), MediaButtonsFeature(), BlocksFeature({ blocks: [YouTubeBlock, TweetBlock] })] }),
               admin: { condition: (_, s) => s?.type !== 'live', description: 'Put the key facts (who/what/where/when) in the first paragraph.' },
             },
             { name: 'bodyCount', type: 'ui', admin: { condition: (_, s) => s?.type !== 'live', components: { Field: '@/components/admin/BodyCount' } } },
@@ -272,7 +274,7 @@ export const Articles: CollectionConfig = {
               fields: [
                 { name: 'postedAt', type: 'date', required: true, defaultValue: () => new Date().toISOString(), admin: { date: { pickerAppearance: 'dayAndTime' } } },
                 { name: 'text', type: 'textarea', required: true },
-                { name: 'image', type: 'upload', relationTo: 'media' },
+                { name: 'image', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } } },
               ],
             },
             {
@@ -362,7 +364,7 @@ export const Articles: CollectionConfig = {
                 { name: 'noindex', type: 'checkbox', defaultValue: false, label: 'Exclude from search engines (hide from Google, e.g. PR copy)' },
               ],
             },
-            { name: 'ogImage', admin: { hidden: true }, type: 'upload', relationTo: 'media', label: 'Social share image (optional)' },
+            { name: 'ogImage', admin: { hidden: true }, type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } }, label: 'Social share image (optional)' },
             { name: 'titleEn', type: 'text', label: 'English title (optional)', admin: { hidden: true, description: 'For English search. Used as alternative headline in structured data; not shown as the main title.' } },
             { name: 'focusKeyphrase', type: 'text', label: 'Focus keyphrase', admin: { hidden: true, description: 'The main search phrase this story should rank for (e.g. "Gold Price Today"). Internal guide – use it in the headline, summary and first paragraph.' } },
             {

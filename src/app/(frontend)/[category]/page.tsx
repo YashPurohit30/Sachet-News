@@ -29,7 +29,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!data) return { robots: robotsMeta(true) }
   const { cat, list } = data
   return pageMeta({
-    title: (cat.metaTitle || `${cat.name} News in Hindi: ${cat.name} की ताज़ा ख़बरें`) + pageSuffix(page),
+    title: (cat.metaTitle || `${cat.name} News in Hindi: ${cat.name} की ताजा खबरें`) + pageSuffix(page),
     description: (cat.metaDescription || cat.intro || `${cat.name} की ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़ और बड़ी अपडेट पढ़ें ${SITE_NAME_HI} पर।`) + pageSuffix(page),
     // Each paginated page is self-canonical (never all → page 1).
     canonical: page > 1 ? `/${cat.slug}?page=${page}` : `/${cat.slug}`,

@@ -15,8 +15,8 @@ const lex = (paras) => ({
 })
 
 const CATS = [
-  ['india', 'देश', 'national'], ['world', 'अंतरराष्ट्रीय', 'national'], ['utility', 'यूटिलिटी', 'other'],
-  ['uttar-pradesh', 'उत्तर प्रदेश', 'state'], ['madhya-pradesh', 'मध्य प्रदेश', 'state'], ['delhi-ncr', 'दिल्ली-एनसीआर', 'state'],
+  ['india', 'देश', 'national'], ['world', 'अंतरराष्ट्रीय', 'national'], ['utility', 'Utility', 'other'],
+  ['uttar-pradesh', 'उत्तर प्रदेश', 'state'], ['madhya-pradesh', 'मध्य प्रदेश', 'state'], ['delhi-ncr', 'दिल्ली-NCR', 'state'],
   ['uttarakhand', 'उत्तराखंड', 'state'], ['bihar', 'बिहार', 'state'],
   ['politics', 'राजनीति', 'other'], ['sports', 'खेल', 'other'], ['entertainment', 'मनोरंजन', 'other'], ['business', 'बिजनेस', 'other'], ['crime', 'क्राइम', 'other'],
 ]

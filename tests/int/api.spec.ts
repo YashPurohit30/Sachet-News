@@ -337,7 +337,9 @@ describe('SEO audit 2026-12-23', () => {
     expect(meta(html, 'property', 'article:modified_time')).toMatch(IST)
     expect(html).toMatch(/"datePublished":"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+05:30"/)
     expect(html).toMatch(/<h2 class="summary-hi[^"]*">/)
-    for (const share of ['https://wa.me/?text=', 'https://www.facebook.com/sharer/sharer.php?u=', 'https://x.com/intent/post?', 'https://t.me/share/url?', 'https://www.reddit.com/submit?']) expect(html).toContain(share)
+    for (const share of ['https://wa.me/?text=', 'https://www.facebook.com/sharer/sharer.php?u=', 'https://x.com/intent/post?', 'https://t.me/share/url?']) expect(html).toContain(share)
+    expect(html, 'Reddit share removed (2026-12-26)').not.toContain('reddit.com/submit')
+    expect(html, 'no "report a mistake" line at the end (2026-12-26)').not.toContain('कोई ग़लती दिखी')
     expect(html, 'byline links to the author page (desk too)').toContain(`href="/author/${author.slug}"`)
     expect(ldTypes(html)).toContain('NewsArticle')
   })
@@ -400,6 +402,7 @@ describe('SEO audit 2026-12-23', () => {
     expect(items).toHaveLength(3)
     for (const i of items) expect(i.length).toBeLessThanOrEqual(135)
     expect(items[1]).toContain('UIDAI की ओर से')
+    expect(items[2]).toContain('60 लाख') // a fact with a number, not simply the next line
   })
   it('tag names are trimmed on save ("Us tarrif " → "Us tarrif")', async () => {
     const t = await call('/api/tags', { method: 'POST', token: admin, body: { name: `  Spaced   Tag ${RUN}  ` } })
@@ -481,6 +484,20 @@ describe('newsroom workflows', () => {
     expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: [a.id, a.id] } })).status).toBe(400)
     expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: Array.from({ length: 21 }, (_, i) => i + 1) } })).status).toBe(400)
   })
+  it('home top = only Display Order stories; a headline edit shows on the home page at once (Raghav 2026-12-26)', async () => {
+    const a = (await publish(editor)).json.doc
+    const other = (await publish(editor)).json.doc // newest story, but not in Display Order
+    expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: [a.id] } })).status).toBe(200)
+    const top = (html: string) => html.slice(html.indexOf('data-top-stories'), html.indexOf('</section>', html.indexOf('data-top-stories')))
+    let home = (await call('/')).text
+    expect(top(home)).toContain(a.title)
+    expect(top(home)).not.toContain(other.title)
+    const edited = `${a.title} (बदली हेडिंग)`
+    const r = await call(`/api/articles/${a.id}`, { method: 'PATCH', token: editor, body: { title: edited, _status: 'published' } })
+    expect(r.status, r.text.slice(0, 200)).toBe(200)
+    home = (await call('/')).text
+    expect(top(home)).toContain(edited)
+  })
   // Scheduling itself is set from the admin form (a server function, not REST): covered in tests/e2e/admin.spec.ts.
   it('the jobs runner is closed to the public', async () => {
     expect([401, 403]).toContain((await call('/api/payload-jobs/run?allQueues=true')).status)
@@ -489,9 +506,10 @@ describe('newsroom workflows', () => {
     const link = `https://example.com/ad-${RUN}`
     const b = await call('/api/banners', { method: 'POST', token: editor, body: { name: `Test ${RUN}`, placement: 'mobile_center_300x50', image: media.id, url: link, active: true } })
     expect(b.status, b.text.slice(0, 200)).toBe(201)
-    expect((await call('/')).text).toContain(link)
+    expect((await call('/latest')).text).toContain(link)
+    expect((await call('/')).text, 'no ads on the home page for now (2026-12-26)').not.toContain(link)
     await call(`/api/banners/${b.json.doc.id}`, { method: 'PATCH', token: editor, body: { expiresAt: new Date(Date.now() - 86_400_000).toISOString() } })
-    expect((await call('/')).text).not.toContain(link)
+    expect((await call('/latest')).text).not.toContain(link)
     await call(`/api/banners/${b.json.doc.id}`, { method: 'DELETE', token: editor })
   })
   it('newsletter sign-up: validates, ignores bots, does not reveal existing emails, rate-limits', async () => {

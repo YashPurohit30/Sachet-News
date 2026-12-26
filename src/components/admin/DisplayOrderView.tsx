@@ -17,7 +17,7 @@ export default async function DisplayOrderView({ initPageResult, params, searchP
     const sel = { title: true, featuredRank: true, featured: true, category: true } as const
     const [t, m] = await Promise.all([
       req.payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, featured: { equals: true } }, sort: 'featuredRank', limit: MAX_TOP, depth: 1, select: sel, overrideAccess: true }),
-      req.payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, featured: { not_equals: true } }, sort: '-publishedAt', limit: 40, depth: 1, select: sel, overrideAccess: true }),
+      req.payload.find({ collection: 'articles', where: { _status: { equals: 'published' }, featured: { not_equals: true } }, sort: '-publishedAt', limit: 100, depth: 1, select: sel, overrideAccess: true }),
     ])
     const toItem = (d: (typeof t.docs)[number]): Item => ({ id: d.id, title: d.title, category: typeof d.category === 'object' && d.category ? d.category.name : '' })
     top = t.docs.map(toItem)
@@ -30,7 +30,7 @@ export default async function DisplayOrderView({ initPageResult, params, searchP
         {allowed ? (
           <>
             <p style={{ maxWidth: 640 }}>
-              These are the top stories of the home page. The first 2 are the big cards; the next ones come first in the cards below them. Hold the ⋮⋮ handle and drag a story up or down to change the order. ✕ removes a story. Add more from the list below (max {MAX_TOP}). Then tap <b>Save order</b>: the website changes at once.
+              Only these stories show at the top of the home page, in this order: no. 1 is the big story, the next ones the small cards. Hold ⋮⋮ and drag a story up or down. ✕ removes a story. To add, tick stories under <b>Add stories</b> and tap <b>+ Add selected</b> (max {MAX_TOP}). Then tap <b>Save order</b>: the website changes at once.
             </p>
             <DisplayOrderList initialTop={top} candidates={more} max={MAX_TOP} />
           </>

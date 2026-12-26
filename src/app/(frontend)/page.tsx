@@ -5,18 +5,17 @@ import { SITE_NAME_HI, SITE_URL } from '@/lib/site'
 import { JsonLd } from '@/components/JsonLd'
 import { itemListLd, webPageLd } from '@/lib/schema'
 import { CatBlock, Empty, Section } from '@/components/Cards'
-import { AdSlot } from '@/components/AdSlot'
 import { TopStories } from '@/components/home/TopStories'
 import { StateCard } from '@/components/home/StateCard'
 import { SubscribeBox } from '@/components/home/SubscribeBox'
 import { getLatestHoroscope, getStories, dayLabel, signLabel } from '@/lib/extras'
 import Image from 'next/image'
 import type { Media } from '@/payload-types'
-import { HOME_BLOCKS, STATE_SLUGS, getCategories, getLatest, getSettings } from '@/lib/content'
+import { HOME_BLOCKS, STATE_SLUGS, getCategories, getDisplayOrder, getLatest, getSettings } from '@/lib/content'
 
 export const revalidate = 60
 const HOME_TITLE = `${SITE_NAME_HI} – Hindi News, ताज़ा हिंदी ख़बरें, ब्रेकिंग न्यूज़`
-const HOME_DESCRIPTION = 'सचेत टुडे पर पढ़ें देश, दुनिया, उत्तर प्रदेश, मध्य प्रदेश, बिहार, दिल्ली-एनसीआर, हरियाणा, खेल, बिजनेस और मनोरंजन की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। आपकी जागरूकता, देश की ताकत।'
+const HOME_DESCRIPTION = 'सचेत टुडे पर पढ़ें देश, दुनिया, उत्तर प्रदेश, मध्य प्रदेश, बिहार, दिल्ली-NCR, हरियाणा, खेल, बिजनेस और मनोरंजन की ताज़ा हिंदी ख़बरें और ब्रेकिंग न्यूज़। आपकी जागरूकता, देश की ताकत।'
 export const metadata: Metadata = pageMeta({ title: HOME_TITLE, absoluteTitle: true, description: HOME_DESCRIPTION, canonical: '/' })
 
 export default async function HomePage() {
@@ -28,11 +27,11 @@ export default async function HomePage() {
   const name = (slug: string) => cats.find((c) => c.slug === slug)?.name ?? slug
   const sections = settings.homeSections
 
-  // Top: story no. 1 big = Display Order position 1 (else the newest Breaking story, else the newest story).
-  // Then 12 small cards: the other Display Order stories in their order, then the newest. No story twice.
-  const leads = all.filter((c) => c.featured).sort((x, y) => x.rank - y.rank)
-  const lead = leads[0] ?? all.find((c) => c.breaking) ?? all[0]
-  const rest = [...new Set([...leads, ...all])].filter((c) => c !== lead).slice(0, 12)
+  // Top (Raghav 2026-12-26): ONLY the Display Order stories, in their order. No. 1 is the big story, the next ones the small
+  // cards (up to 12). Newer stories never push them out; with an empty Display Order the top section is left out.
+  const leads = await getDisplayOrder()
+  const lead = leads[0]
+  const rest = leads.slice(1, 13)
   const states = STATE_SLUGS.filter((s) => cats.some((c) => c.slug === s && c.showInMenu !== false)).map((slug) => ({ slug, name: name(slug), items: all.filter((c) => c.cats.includes(slug)).slice(0, 5) }))
   const blocks = HOME_BLOCKS.filter((s) => cats.some((c) => c.slug === s && c.showInMenu !== false)) // categories removed in the CMS (Show in menu) leave the home page too
   const trending = all.filter((c) => c.trending).slice(0, 5)
@@ -45,11 +44,13 @@ export default async function HomePage() {
       {lead && <JsonLd data={itemListLd([lead, ...rest], 'बड़ी ख़बरें')} />}
       {/* Page heading for search engines and screen readers; the design starts straight with the lead stories. */}
       <h1 className="sr-only">{`${SITE_NAME_HI}: ताज़ा हिंदी ख़बरें`}</h1>
-      <AdSlot kind="top" page="home" />
-      <section className="mt-[22px]" aria-labelledby="home-top">
-        <h2 id="home-top" className="sr-only">बड़ी ख़बरें</h2>
-        <TopStories lead={lead} rest={rest} />
-      </section>
+      {/* ads removed from the home page for now (Raghav 2026-12-26) */}
+      {lead && (
+        <section className="mt-[22px]" aria-labelledby="home-top">
+          <h2 id="home-top" className="sr-only">बड़ी ख़बरें</h2>
+          <TopStories lead={lead} rest={rest} />
+        </section>
+      )}
 
       {states.length > 0 && <Section title="राज्यवार ख़बरें"><StateCard tabs={states} /></Section>}
 
@@ -101,7 +102,6 @@ export default async function HomePage() {
       <div className="grid gap-x-[22px] md:grid-cols-2">
         {blocks.map((slug) => <CatBlock key={slug} slug={slug} name={name(slug)} items={all.filter((c) => c.cats.includes(slug)).slice(0, 3)} />)}
       </div>
-      <AdSlot kind="mid" page="home" />
       <SubscribeBox />
     </>
   )

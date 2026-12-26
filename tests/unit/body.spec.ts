@@ -49,6 +49,6 @@ describe('ArticleBody', () => {
     expect(a).toContain('<img')
     expect(a).toContain('alt="सड़क"')
     expect(a).toContain('बर्फ़बारी')
-    expect(a).toContain('फोटो: Sachet Today')
+    expect(a).toContain('बर्फ़बारी (Sachet Today)')
   })
 })

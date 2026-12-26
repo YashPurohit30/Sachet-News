@@ -7,6 +7,9 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Browser-side page cache: static pages (home, categories) stay at most 30 s (the lowest Next allows) instead of the
+  // default 5 minutes, so after an edit or a Display Order change the home page is not shown stale (Raghav 2026-12-26).
+  experimental: { staleTimes: { static: 30 } },
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
     localPatterns: [

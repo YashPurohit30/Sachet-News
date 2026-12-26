@@ -286,7 +286,7 @@ export interface Article {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Story photos: 1280×720 px (16:9 landscape). Other sizes are cropped from the centre to 16:9. Banners need the exact size of their placement.
+ * Story photos: 1280×720 px (16:9 landscape). Other sizes are cropped from the centre to 16:9. Banners need the exact size of their placement. Videos for inside a story: MP4 or WebM, up to 90 MB.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".

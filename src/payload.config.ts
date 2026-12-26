@@ -85,6 +85,8 @@ export default buildConfig({
   // (the fact-check rating option "true" is not a valid GraphQL enum name). Off = one less public endpoint.
   graphQL: { disable: true },
   editor: lexicalEditor(),
+  // Largest upload: 90 MB (story videos; photos are shrunk on upload anyway). Cloudinary's free plan takes videos up to 100 MB.
+  upload: { limits: { fileSize: 90 * 1024 * 1024 } },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

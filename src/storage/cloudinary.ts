@@ -10,10 +10,12 @@ import type { Adapter, GenerateURL } from '@payloadcms/plugin-cloud-storage/type
 export const cloudinaryEnabled = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET)
 
 const publicIdOf = (path: string) => path.replace(/\.[^./]+$/, '')
+/** Videos (MP4 / WebM, story videos) live under Cloudinary's "video" type; everything else is an image. */
+const kindOf = (filename: string): 'image' | 'video' => (/\.(mp4|webm)$/i.test(filename) ? 'video' : 'image')
 
 const generateURL: GenerateURL = ({ filename, prefix }) => {
   const path = [process.env.CLOUDINARY_FOLDER || 'sachet', prefix, filename].filter(Boolean).join('/')
-  return `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/${path}`
+  return `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/${kindOf(filename)}/upload/${path}`
 }
 
 export const cloudinaryAdapter = (): Adapter => ({ collection, prefix }) => {
@@ -31,12 +33,12 @@ export const cloudinaryAdapter = (): Adapter => ({ collection, prefix }) => {
     handleUpload: async ({ file }) => {
       await new Promise<void>((resolve, reject) => {
         cloudinary.uploader
-          .upload_stream({ public_id: publicIdOf(full(file.filename)), resource_type: 'image', overwrite: true, unique_filename: false }, (err) => (err ? reject(err) : resolve()))
+          .upload_stream({ public_id: publicIdOf(full(file.filename)), resource_type: kindOf(file.filename), overwrite: true, unique_filename: false }, (err) => (err ? reject(err) : resolve()))
           .end(file.buffer)
       })
     },
     handleDelete: async ({ filename }) => {
-      await cloudinary.uploader.destroy(publicIdOf(full(filename)), { resource_type: 'image' })
+      await cloudinary.uploader.destroy(publicIdOf(full(filename)), { resource_type: kindOf(filename) })
     },
     // With disablePayloadAccessControl the browser loads Cloudinary URLs directly; this is only a fallback.
     staticHandler: async (_req, { params }) => Response.redirect(await generateURL({ collection, data: {}, filename: params.filename, prefix } as never), 302),

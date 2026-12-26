@@ -4,7 +4,8 @@ import { permanentRedirect } from 'next/navigation'
 import { ArticleBody } from '@/components/ArticleBody'
 import { youtubeId } from '@/lib/youtube'
 import { Section, RowN } from '@/components/Cards'
-import { AdRail, AdSlot, railBanners } from '@/components/AdSlot'
+import { AdRail, railBanners } from '@/components/AdSlot'
+import { captionText } from '@/lib/caption'
 import { ArticleTools } from '@/components/ArticleTools'
 import { ShareBar } from '@/components/ShareBar'
 import { Ago } from '@/components/Ago'
@@ -103,7 +104,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
           <div className="thumb !rounded-[14px]">
             <Image src={hero.sizes?.hero?.url || hero.url} alt={hero.alt} fill priority sizes="(max-width: 760px) 100vw, 760px" />
           </div>
-          <figcaption className="mt-1.5 mb-[18px] text-[13px] text-ink3">{[hero.caption, hero.credit].filter(Boolean).join(' · ')}</figcaption>
+          <figcaption className="mt-1.5 mb-[18px] text-[13px] text-ink3">{captionText(hero.caption, hero.credit)}</figcaption>
         </figure>
       )}
 
@@ -151,8 +152,8 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
         </>
       ) : (
         <div className="prose-hi">
+          {/* the ad between the two halves was removed for now (Raghav 2026-12-26) */}
           {head && <ArticleBody data={head as never} />}
-          <AdSlot kind="in" page="article" categoryIds={[cat.id, ...(a.additionalCategories ?? []).map((c) => (typeof c === 'object' ? c.id : c))]} />
           {tail && <ArticleBody data={tail as never} />}
         </div>
       )}
@@ -172,7 +173,6 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
         </nav>
       )}
       <ShareBar url={articleUrl(cat.slug, a.slug)} title={a.title} />
-      <p className="mt-3 text-[13px] text-ink3">ख़बर में कोई ग़लती दिखी? <Link className="font-bold text-red" href="/page/correction-policy">हमें बताएँ</Link></p>
 
       {related.length > 0 && (
         <Section title="ये भी पढ़ें"><div className="rounded-[14px] border border-line bg-card px-3.5">{related.map((c) => <RowN key={c.id} c={c} />)}</div></Section>

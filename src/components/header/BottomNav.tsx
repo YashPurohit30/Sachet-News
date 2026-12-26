@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 const I = (d: string) => <svg viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={d} /></svg>
 const TABS = [
   { href: '/', label: 'होम', icon: I('M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z') },
-  { href: '/latest', label: 'ताज़ा', icon: I('M4 6h16M4 12h16M4 18h10') },
+  { href: '/latest', label: 'ताजा', icon: I('M4 6h16M4 12h16M4 18h10') },
   { href: '/search', label: 'खोजें', icon: <svg viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg> },
 ]
 
@@ -17,10 +17,18 @@ export function BottomNav() {
       {TABS.map((t) => {
         const on = t.href === '/' ? path === '/' : path.startsWith(t.href)
         return (
-          <Link key={t.href} href={t.href} aria-current={on ? 'page' : undefined} className={`flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] font-semibold ${on ? 'text-red' : 'text-ink3'}`}>
-            {t.icon}
-            <span>{t.label}</span>
-          </Link>
+          t.href === '/' ? (
+            // plain link: on the home page it reloads the newest page
+            <a key={t.href} href="/" aria-current={on ? 'page' : undefined} className={`flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] font-semibold ${on ? 'text-red' : 'text-ink3'}`}>
+              {t.icon}
+              <span>{t.label}</span>
+            </a>
+          ) : (
+            <Link key={t.href} href={t.href} aria-current={on ? 'page' : undefined} className={`flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] font-semibold ${on ? 'text-red' : 'text-ink3'}`}>
+              {t.icon}
+              <span>{t.label}</span>
+            </Link>
+          )
         )
       })}
     </nav>

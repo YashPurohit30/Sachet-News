@@ -200,13 +200,26 @@ describe('story body reader: key points and counts', () => {
     h('31 दिसंबर तक नहीं देना होगा कोई चार्ज'),
     p(t('भारतीय विशिष्ट पहचान प्राधिकरण (UIDAI) के मुताबिक, सुविधा 31 दिसंबर 2026 तक मुफ्त है.')),
   )
-  it('key points: 3 short bullets, split at "." and "।", never joined with a sub head', () => {
+  it('key points: lead first, then one point from each other paragraph (not 3 lines in a row), never a sub head', () => {
     const k = keyPointsOf(raghav)
     expect(k).toHaveLength(3)
     for (const x of k) expect(x.length).toBeLessThanOrEqual(130)
     expect(k[0].startsWith('Aadhaar Email Update')).toBe(true)
-    expect(k[1].startsWith('UIDAI की ओर से')).toBe(true)
+    expect(k[1].startsWith('आधार कार्ड आज के समय')).toBe(true) // 2nd paragraph
+    expect(k[2].startsWith('भारतीय विशिष्ट पहचान प्राधिकरण')).toBe(true) // last paragraph, has a date
+    expect(k.join(' ')).not.toContain('UIDAI की ओर से') // the lead's next line is skipped
     expect(k.join(' ')).not.toContain('31 दिसंबर तक नहीं देना होगा')
+  })
+  it('key points: a sentence that leans on the one before ("हालांकि…") is not picked when a better one exists', () => {
+    const k = keyPointsOf(body(
+      p(t('सरकार ने आज नई सड़क योजना का ऐलान किया है जिससे कई शहर जुड़ेंगे.')),
+      p(t('हालांकि इस पर अभी विपक्ष ने कोई टिप्पणी नहीं की है और बहस जारी है.')),
+      p(t('योजना पर कुल 12,000 करोड़ रुपये खर्च होंगे और काम 2027 में शुरू होगा.')),
+      p(t('मंत्री ने कहा कि गांवों को भी इस योजना का पूरा फायदा मिलेगा.')),
+    ))
+    expect(k).toHaveLength(3)
+    expect(k.join(' ')).toContain('12,000 करोड़')
+    expect(k.join(' ')).not.toContain('हालांकि')
   })
   it('key points: Hindi "।" works, "2.5 लाख" is not cut, short stories get no box', () => {
     const k = keyPointsOf(body(p(t('पहली ख़बर यहाँ पूरी होती है। दूसरी ख़बर में 2.5 लाख लोग शामिल हैं। तीसरी ख़बर भी यहीं ख़त्म होती है। चौथी बात।'))))

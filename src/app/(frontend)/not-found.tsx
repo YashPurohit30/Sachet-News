@@ -13,7 +13,7 @@ export default function NotFound() {
       <p className="mt-2 text-ink2">हो सकता है लिंक ग़लत हो या ख़बर हटा दी गई हो।</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link href="/" className="rounded-xl bg-red px-5 py-3 font-bold text-white">होम पेज</Link>
-        <Link href="/latest" className="rounded-xl bg-chip px-5 py-3 font-bold">ताज़ा ख़बरें</Link>
+        <Link href="/latest" className="rounded-xl bg-chip px-5 py-3 font-bold">ताजा खबरें</Link>
         <Link href="/search" className="rounded-xl bg-chip px-5 py-3 font-bold">खोजें</Link>
       </div>
     </div>

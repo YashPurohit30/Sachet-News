@@ -11,7 +11,7 @@ export const SiteSettings: GlobalConfig = {
   fields: [
     { name: 'siteName', type: 'text', defaultValue: 'Sachet Today', required: true },
     { name: 'tagline', type: 'text', defaultValue: 'आपकी जागरूकता, देश की ताकत' },
-    { name: 'breakingImage', type: 'upload', relationTo: 'media', label: 'Default image for Breaking stories', admin: { description: 'Every Breaking story gets this image automatically.' } },
+    { name: 'breakingImage', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } }, label: 'Default image for Breaking stories', admin: { description: 'Every Breaking story gets this image automatically.' } },
     {
       name: 'announcement',
       type: 'group',
@@ -81,7 +81,7 @@ export const SiteSettings: GlobalConfig = {
         { name: 'email', type: 'email' },
         { name: 'phone', type: 'text' },
         { name: 'address', type: 'textarea' },
-        { name: 'logo', type: 'upload', relationTo: 'media' },
+        { name: 'logo', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } } },
       ],
     },
   ],

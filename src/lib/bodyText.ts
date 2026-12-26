@@ -43,18 +43,46 @@ function shorten(s: string, max = MAX_POINT) {
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 30)).trim() + '…'
 }
 
+// Words that only make sense after the previous sentence ("However, …"): such a sentence is a poor stand-alone point.
+const LEANS_ON_PREVIOUS = /^(हालांकि|हालाँकि|लेकिन|मगर|परंतु|पर |वहीं|इसके अलावा|इसके साथ|साथ ही|इसलिए|इस वजह|इसी|यह |ये |वह |वे |उन्होंने|उनके|उसके|इस पर|ऐसे में|बता दें|गौरतलब|दरअसल|also|but|however)/i
+
 /**
- * "मुख्य बातें" box: the first 3 sentences of the story's paragraphs (never headings, lists or quotes), each short.
- * Sentences end at । . ! ? followed by a space (so "2.5 लाख" is not cut). Fewer than 3 sentences → no box.
+ * "मुख्य बातें" box (Raghav 2026-12-26: not 3 lines in a row; important points from different parts of the story).
+ * Point 1 is the story's first sentence (the lead). Points 2 and 3 come from other paragraphs (one per paragraph), the
+ * best one each: facts with numbers, dates or amounts score higher, a sentence that leans on the one before ("हालांकि…",
+ * "उन्होंने…") lower. With only one paragraph the points are spread out (never two neighbouring sentences when avoidable).
+ * Shown in reading order. Only paragraphs count (never headings, lists or quotes); sentences end at । . ! ? + space
+ * (so "2.5 लाख" is not cut). Fewer than 3 usable sentences → no box.
  */
 export function keyPointsOf(body: unknown): string[] {
-  const text = bodyBlocks(body)
+  const sentences: { text: string; para: number; at: number }[] = []
+  bodyBlocks(body)
     .filter((b) => b.kind === 'p')
-    .map((b) => b.text)
-    .join(' ')
-  const sentences = text
-    .split(/(?<=[।.!?])\s+/)
-    .map((s) => s.replace(/[।.!?]+$/, '').trim())
-    .filter((s) => s.length >= 20)
-  return sentences.length >= 3 ? sentences.slice(0, 3).map((s) => shorten(s)) : []
+    .forEach((b, para) => {
+      for (const raw of b.text.split(/(?<=[।.!?])\s+/)) {
+        const text = raw.replace(/[।.!?]+$/, '').trim()
+        if (text.length >= 20) sentences.push({ text, para, at: sentences.length })
+      }
+    })
+  if (sentences.length < 3) return []
+  const score = (x: { text: string; para: number }) =>
+    (/[0-9०-९]/.test(x.text) ? 3 : 0) + // a number, date, amount or count
+    (x.text.length >= 40 && x.text.length <= 170 ? 1 : 0) +
+    (LEANS_ON_PREVIOUS.test(x.text) ? -3 : 0)
+  const picked = [sentences[0]]
+  const near = (x: { at: number }) => picked.some((p) => Math.abs(p.at - x.at) <= 1)
+  // 1st choice: best sentence of a paragraph not used yet; 2nd: not next to a picked one; last: anything left
+  const rounds = [
+    (x: (typeof sentences)[number]) => !picked.some((p) => p.para === x.para),
+    (x: (typeof sentences)[number]) => !near(x),
+    () => true,
+  ]
+  for (const ok of rounds) {
+    while (picked.length < 3) {
+      const next = sentences.filter((x) => !picked.includes(x) && ok(x)).sort((a, b) => score(b) - score(a) || a.at - b.at)[0]
+      if (!next) break
+      picked.push(next)
+    }
+  }
+  return picked.sort((a, b) => a.at - b.at).map((x) => shorten(x.text))
 }

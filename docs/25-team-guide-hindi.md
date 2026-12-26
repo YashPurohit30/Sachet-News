@@ -25,7 +25,7 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - हर कोई सिर्फ़ अपना पासवर्ड बदल सकता है; Role सिर्फ़ Admin बदल सकता है।
 
 ## नए फ़ीचर (2026-12-09)
-- **Display Order** (साइडबार → Shortcuts): होम स्लाइडर की टॉप ख़बरें ↑ ↓ से ऊपर-नीचे करें, ✕ से हटाएँ, नीचे से जोड़ें (अधिकतम 20), फिर *Save order*। (Admin/Editor)
+- **Display Order** (साइडबार → Shortcuts): होम पेज के ऊपर वाली ख़बरें। ⋮⋮ से खींचकर ऊपर-नीचे करें, ✕ से हटाएँ, नीचे ✓ लगाकर जोड़ें (अधिकतम 20), फिर *Save order*। (Admin/Editor)
 - **Breaking News / Post for Approval**: साइडबार के Shortcuts में सीधे लिंक।
 - **Tags**: Content Creation → Tags में बनाएँ, ख़बर के SEO टैब में चुनें। टैग के पब्लिक पेज नहीं बनते (SEO के लिए जानबूझकर)।
 - **Author**: नई ख़बर में डिफ़ॉल्ट "न्यूज़ डेस्क" चुना रहता है; नामी रिपोर्टर हो तो बदलें।
@@ -51,11 +51,15 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
   - **Nayi breaking khabar:** **Add new** → chhota form bharo → Publish. Khabar red bar mein aa jati hai.
   - Breaking News screen par ab sirf **Add new** hai (red bar ki list aur "Add a published story" Raghav ke kehne par hataye, 26 Dec). Breaking khabar ko hatana ho to **Articles** se khabar kholkar Delete karein (Trash mein jati hai, wahan se wapas aa sakti hai).
   - Website ki red bar par **NEWS FLASH** likha hai aur **ek samay par ek** (sabse nayi) headline dikhti hai, khiskti nahi. Headline par click karne se **News Flash page** (`/news-flash`) khulta hai: aaj ke saare flash aur breaking khabrein, samay ke saath. Kuch na ho to red bar nahi dikhta.
-- **Home page ki badi khabar:** menu → **Display Order** → khabar chuno → **+ Add** → **Save order**. Display Order mein **number 1** wali khabar home par sabse badi dikhti hai; baaki Display Order wali khabrein usi kram mein uske bagal aur neeche chhote card mein, phir sabse nayi khabrein (kul 12 chhote card). Display Order khali ho to sabse nayi Breaking khabar, warna sabse nayi khabar badi dikhti hai.
+- **Home page ka upar wala hissa (26 Dec se):** sirf **Display Order** wali khabrein dikhti hain, usi kram mein: **number 1** sabse badi, baaki (12 tak) chhote card. Nayi khabar publish hone se ye khabrein hat-ti **nahi**; Display Order khali ho to upar ka hissa nahi dikhta. Khabar jodne ke liye: menu → **Display Order** → neeche **Add stories** mein khabron ke aage ✓ lagao (ek saath kai) → **+ Add selected** → **Save order**. Kram badalne ke liye ⋮⋮ pakad kar kheencho: box ungli/mouse ke saath chalta dikhta hai.
 - **Category list:** jis category ka "Show in menu" band hai (abhi Crime aur Politics) wo story form ki category list mein nahi dikhti. Jis purani story mein wo pehle se hai, usmein dikhti rehti hai. Dubara dikhane ke liye Categories mein "Show in menu" on karo.
 - **Video:** Body mein `/` dabao → **YouTube Video**. YouTube ka link akela ek line mein paste karo to bhi video ban jata hai.
 - **Tweet (X post):** Body mein `/` dabao → **Tweet (X post)**, ya X ka link akela ek line mein paste karo. Website par poora tweet dikhta hai (text, photo, video). Link vakya ke beech mein ho to wo sirf link rehta hai.
-- **Photo body ke beech:** toolbar ka Upload button → Media Library se photo chuno. Site par photo ke neeche caption aur "फोटो: credit" dikhta hai.
+- **Photo / video body ke beech (26 Dec se):** editor ke toolbar mein sabse pehle **📷 Photo**, **🎬 Video**, **▶ YouTube** button hain. Photo/Video: Media Library khulti hai, purani file chuno ya nayi upload karo (video: MP4 ya WebM, 90 MB tak). YouTube: box mein link daalo. Site par photo/video ke neeche **caption (credit)** dikhta hai, jaise "बर्फ़बारी (PTI)".
+- **Publish ke baad:** khabar, Breaking ya Tag publish/save hote hi page **admin Home** par aa jata hai. Publish na ho paye (jaise photo nahi) to form khula rehta hai aur galti likhi aati hai.
+- **Articles** ab menu mein sabse upar (Home ke neeche, Breaking News se upar) hai.
+- **Photo chunne ke baad** form mein uski badi preview dikhti hai.
+- **SEO score:** har line par ginti aur limit dikhti hai: Heading x/110 (kam se kam 25), Meta Title x/60, Description x/160 (kam se kam 70).
 
 
 ## ख़बर में सब-हेडिंग और Meta Keywords (2026-12-21)
@@ -80,7 +84,7 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 
 ## मुख्य बातें और शब्द गिनती (2026-12-24)
 - ख़बर के बॉडी के ठीक नीचे **Words / Characters / Without spaces** की गिनती अपने-आप दिखती है और लिखते समय बदलती रहती है (हेडिंग और लिस्ट भी गिनी जाती हैं)।
-- ख़बर में दिखने वाली "मुख्य बातें" AI नहीं हैं: ये ख़बर के पहले 3 वाक्य हैं, हर एक छोटा। इसलिए पहले पैराग्राफ़ में सबसे ज़रूरी बातें छोटे वाक्यों में लिखें। 3 से कम वाक्य हों तो यह बॉक्स नहीं दिखता।
+- ख़बर में दिखने वाली "मुख्य बातें" AI नहीं हैं। पहली बात ख़बर का पहला वाक्य होती है; बाकी 2 बातें **अलग-अलग पैराग्राफ़** से चुनी जाती हैं (26 Dec से), जिनमें अंक, तारीख़ या रकम हो उन्हें पहले। "हालांकि…", "उन्होंने…" जैसे पिछले वाक्य पर टिके वाक्य नहीं चुने जाते। 3 से कम वाक्य हों तो यह बॉक्स नहीं दिखता।
 
 ## सारे ड्राफ़्ट एक साथ पब्लिश करना (2026-12-23)
 - Articles की लिस्ट में ऊपर लाल बटन **Publish all drafts** है। यह सिर्फ़ Admin और Editor को दिखता है।
@@ -88,3 +92,10 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - दूसरी बार पूछा जाता है "Are you sure?"। **Yes, publish** दबाते ही चुनी हुई ख़बरें वेबसाइट पर लाइव हो जाती हैं।
 - जो ख़बर अधूरी है (फ़ोटो, सार, टैग, Meta वगैरह नहीं), वह ड्राफ़्ट ही रहती है, और स्क्रीन पर लिखा आता है कि क्या कमी है।
 - Schedule की हुई ख़बरें इस लिस्ट में नहीं आतीं; वे अपने तय समय पर ही लाइव होंगी। जो ख़बर पहले से लाइव है और उसमें बदलाव अधूरा है, उसे यह बटन नहीं छूता।
+
+## वेबसाइट बदलाव (26 Dec 2026, Raghav)
+- होम पेज और ख़बरों के बीच से विज्ञापन (खाली "Advertisement" बॉक्स भी) अभी हटा दिए गए हैं।
+- ख़बर के आख़िर में "ख़बर में कोई ग़लती दिखी?" हटा दिया।
+- शेयर बटन: WhatsApp, Facebook, X, Telegram, लिंक कॉपी (Reddit हटा दिया)।
+- होम पेज पर लोगो या "होम" दबाने से पेज नया लोड होता है। एडिट के बाद होम पेज तुरंत बदलता है (ब्राउज़र का पुराना पेज अब ज़्यादा से ज़्यादा 30 सेकंड रहता है, पहले 5 मिनट)।
+- नाम: "ताजा खबरें", "दिल्ली-NCR", "Utility"। कैटेगरी के नाम CMS में भी बदले जा सकते हैं (Categories)।

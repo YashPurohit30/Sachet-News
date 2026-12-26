@@ -33,7 +33,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { tag, list } = data
   const name = tag.name.trim()
   return pageMeta({
-    title: `${name} News in Hindi: ${name} से जुड़ी ताज़ा ख़बरें` + pageSuffix(page),
+    title: `${name} News in Hindi: ${name} से जुड़ी ताजा खबरें` + pageSuffix(page),
     description: description(name, tag.description) + pageSuffix(page),
     canonical: page > 1 ? `/topic/${tag.slug}?page=${page}` : `/topic/${tag.slug}`,
     // Too few stories = thin page → noindex until the topic has enough.

@@ -43,11 +43,11 @@ export function MenuDrawer({ cats, hasLive }: { cats: Cat[]; hasLive: boolean })
       <div id="drawer" className={`drawer text-ink ${open ? 'open' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
         <nav className="dpanel" aria-label="पूरा मेन्यू" aria-hidden={!open}>
           <div className="flex h-16 items-center justify-between bg-navy pr-2 pl-4 text-white">
-            <Link href="/" onClick={close} aria-label="Sachet Today – होम"><Logo /></Link>
+            <a href="/" aria-label="Sachet Today – होम"><Logo /></a>
             <button ref={closeRef} className="grid size-11 place-items-center rounded-full hover:bg-white/15" aria-label="मेन्यू बंद करें" onClick={close}>✕</button>
           </div>
-          <Link className="dl" href="/" onClick={close}>होम</Link>
-          <Link className="dl" href="/latest" onClick={close}>ताज़ा ख़बरें</Link>
+          <a className="dl" href="/">होम</a>
+          <Link className="dl" href="/latest" onClick={close}>ताजा खबरें</Link>
           {hasLive && <Link className="dl" href="/live" onClick={close}>● LIVE अपडेट</Link>}
           {top.map((c) => <Link key={c.slug} className="dl" href={`/${c.slug}`} onClick={close}>{c.name}</Link>)}
           {by('national').map((c) => <Link key={c.slug} className="dl" href={`/${c.slug}`} onClick={close}>{c.name}</Link>)}
