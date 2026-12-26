@@ -21,7 +21,7 @@ export function DateBar() {
         <span suppressHydrationWarning className="min-h-[1.65em]">{t}</span>
         <nav className="flex gap-3" aria-label="भाषा संस्करण">
           <a className="font-semibold text-red" href="/" lang="hi">हिन्दी</a>
-          <span className="font-semibold text-ink2" lang="en" title="जल्द आ रहा है">English</span>
+          {/* "English" hidden (2026-12-26): no English edition yet */}
         </nav>
       </div>
     </div>
