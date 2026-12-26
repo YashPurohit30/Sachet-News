@@ -10,6 +10,7 @@ import { YouTubeBlock } from '../blocks/youtube'
 import { TweetBlock } from '../blocks/tweet'
 import { BlockTypePickerFeature } from '../components/admin/lexical/blockTypePickerFeature'
 import { MediaButtonsFeature } from '../components/admin/lexical/mediaButtonsFeature'
+import { liveLeadFlags } from '../lib/leadFlags'
 
 /** Writers (role "reporter") get a short form: this hides the extra fields from them. */
 const notWriter = ((_: unknown, __: unknown, { user }: { user?: { role?: string } | null } = {}) => user?.role !== 'reporter') as never
@@ -146,8 +147,19 @@ export const Articles: CollectionConfig = {
       },
     ],
     beforeChange: [
-      // Priority ticked here -> goes to the end of Display Order; unticked -> leaves it.
-      async ({ data, originalDoc, req }) => {
+      // Display Order (featured / featuredRank) is set only by the Display Order screen, straight on the live row
+      // (src/lib/leadFlags.ts). A story form keeps the values it had when it was opened, so a later save, autosave or
+      // publish keeps the live ones instead of putting back an old order.
+      async ({ data, originalDoc, req, operation }) => {
+        if (operation === 'update' && originalDoc?.id) {
+          const live = await liveLeadFlags(req.payload, originalDoc.id)
+          if (live) {
+            data.featured = live.featured
+            data.featuredRank = live.featuredRank
+          }
+          return data
+        }
+        // New story created with Priority ticked (seed / API) -> goes to the end of Display Order.
         if (data.featured === false) data.featuredRank = null
         else if (data.featured && !data.featuredRank && !originalDoc?.featuredRank) {
           const last = await req.payload.find({ collection: 'articles', where: { and: [{ featured: { equals: true } }, { id: { not_equals: originalDoc?.id ?? 0 } }] }, sort: '-featuredRank', limit: 1, depth: 0, select: { featuredRank: true }, overrideAccess: true })

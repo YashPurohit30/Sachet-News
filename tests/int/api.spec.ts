@@ -484,6 +484,25 @@ describe('newsroom workflows', () => {
     expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: [a.id, a.id] } })).status).toBe(400)
     expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: Array.from({ length: 21 }, (_, i) => i + 1) } })).status).toBe(400)
   })
+  it('Display Order: a live story with an unpublished draft can be added; the draft stays; a never-published story is refused (Raghav 2026-12-26)', async () => {
+    const a = (await publish(editor)).json.doc
+    const draftTitle = `${a.title} — अधूरा ड्राफ़्ट`
+    await call(`/api/articles/${a.id}?draft=true`, { method: 'PATCH', token: editor, body: { title: draftTitle, _status: 'draft' } })
+    const r = await call('/api/display-order', { method: 'POST', token: editor, body: { ids: [a.id] } })
+    expect(r.status, r.text).toBe(200)
+    const live = (await call(`/api/articles/${a.id}?depth=0`)).json
+    expect(live).toMatchObject({ _status: 'published', title: a.title, featured: true, featuredRank: 1 })
+    const draft = (await call(`/api/articles/${a.id}?draft=true&depth=0`, { token: editor })).json
+    expect(draft).toMatchObject({ _status: 'draft', title: draftTitle, featured: true, featuredRank: 1 })
+    // An old form value cannot undo the order when the draft is published later.
+    const pub = await call(`/api/articles/${a.id}`, { method: 'PATCH', token: editor, body: { title: draftTitle, _status: 'published', featured: false, featuredRank: null } })
+    expect(pub.status, pub.text).toBe(200)
+    expect((await call(`/api/articles/${a.id}?depth=0`)).json).toMatchObject({ title: draftTitle, featured: true, featuredRank: 1 })
+    const never = (await call('/api/articles?draft=true', { method: 'POST', token: editor, body: { title: `कभी नहीं छपी ${RUN}`, _status: 'draft' } })).json.doc
+    const refused = await call('/api/display-order', { method: 'POST', token: editor, body: { ids: [a.id, never.id] } })
+    expect(refused.status).toBe(409)
+    expect(refused.json.error).toContain('Not published yet')
+  })
   it('home top = only Display Order stories; a headline edit shows on the home page at once (Raghav 2026-12-26)', async () => {
     const a = (await publish(editor)).json.doc
     const other = (await publish(editor)).json.doc // newest story, but not in Display Order
