@@ -19,10 +19,7 @@ export function DateBar() {
     <div className="border-b border-line bg-card text-[13px] text-ink3">
       <div className="wrap flex flex-wrap justify-between gap-2.5 py-1.5">
         <span suppressHydrationWarning className="min-h-[1.65em]">{t}</span>
-        <nav className="flex gap-3" aria-label="भाषा संस्करण">
-          <a className="font-semibold text-red" href="/" lang="hi">हिन्दी</a>
-          {/* "English" hidden (2026-12-26): no English edition yet */}
-        </nav>
+        {/* हिन्दी / English links removed (2026-12-26): one Hindi edition only */}
       </div>
     </div>
   )
