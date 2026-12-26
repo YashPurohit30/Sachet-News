@@ -36,7 +36,6 @@ const sizeOf = (p: string) => {
 /** Which placements fill which spot of the page. */
 const DESKTOP: Record<Kind, Placement[]> = { top: ['desktop_left_728x90'], mid: ['desktop_left_728x180'], in: ['desktop_left_728x180'] }
 const MOBILE: Record<Kind, Placement[]> = { top: ['mobile_center_300x50'], mid: ['mobile_center_300x250'], in: ['mobile_center_300x250', 'mobile_center_300x600'] }
-const SIZE_TEXT = { desktop: { top: '728×90', mid: '728×180', in: '728×180' }, mobile: { top: '300×50', mid: '300×250', in: '300×250' } }
 
 const matches = (b: Banner, page: AdPage, categoryIds: number[]) =>
   (!b.pages?.length || b.pages.includes(page)) && (!b.categories?.length || b.categories.some((c) => categoryIds.includes(idOf(c))))
@@ -56,26 +55,20 @@ function Live({ b, eager }: { b: Banner; eager?: boolean }) {
   )
 }
 
-function Placeholder({ kind, device }: { kind: Kind; device: 'desktop' | 'mobile' }) {
-  return (
-    <div className={`ad ad-${kind}`} role="complementary" aria-label="विज्ञापन">
-      <span>विज्ञापन की जगह · {SIZE_TEXT[device][kind]}</span>
-    </div>
-  )
-}
-
 /**
- * Fixed-size ad slot in the main column. Desktop (≥640px) shows the Desktop·Left banner, mobile shows the Mobile·Center banner;
- * where there is no banner, the reserved placeholder stays (no layout shift, later AdSense / Ad Manager).
+ * Ad slot in the main column. Desktop (≥720px) shows the Desktop·Left banner, mobile shows the Mobile·Center banner.
+ * No running banner for a screen size = nothing at all on that screen (2026-12-26: the empty "विज्ञापन की जगह" boxes were
+ * removed everywhere; the space appears only when a real banner is added in Banners).
  */
 export async function AdSlot({ kind, page, categoryIds = [] }: { kind: Kind; page: AdPage; categoryIds?: number[] }) {
   const banners = (await activeBanners()).filter((x) => matches(x, page, categoryIds))
   const d = banners.find((x) => DESKTOP[kind].includes(x.placement))
   const m = MOBILE[kind].map((p) => banners.find((x) => x.placement === p)).find(Boolean)
+  if (!d && !m) return null
   return (
     <>
-      <div className="hidden sm:block">{d ? <Live b={d} eager={kind === 'top'} /> : <Placeholder kind={kind} device="desktop" />}</div>
-      <div className="sm:hidden">{m ? <Live b={m} eager={kind === 'top'} /> : <Placeholder kind={kind} device="mobile" />}</div>
+      {d && <div className="hidden sm:block"><Live b={d} eager={kind === 'top'} /></div>}
+      {m && <div className="sm:hidden"><Live b={m} eager={kind === 'top'} /></div>}
     </>
   )
 }

@@ -80,16 +80,6 @@ export function CatBlock({ name, slug, items }: { name: string; slug: string; it
   )
 }
 
-export function Ad({ kind }: { kind: 'top' | 'mid' | 'in' }) {
-  const m = kind === 'top' ? '320×100' : '300×250'
-  return (
-    <div className={`ad ad-${kind}`} role="complementary" aria-label="विज्ञापन">
-      <span className="sm:hidden">विज्ञापन की जगह · {m}</span>
-      <span className="hidden sm:inline">विज्ञापन की जगह · {kind === 'in' ? '300×250' : '728×90'}</span>
-    </div>
-  )
-}
-
 export const Empty = ({ title, text }: { title: string; text?: string }) => (
   <div className="px-4 py-10 text-center text-ink3">
     <b className="mb-1.5 block text-lg text-ink">{title}</b>

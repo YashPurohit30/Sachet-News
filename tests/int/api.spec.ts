@@ -527,8 +527,11 @@ describe('newsroom workflows', () => {
     expect(b.status, b.text.slice(0, 200)).toBe(201)
     expect((await call('/latest')).text).toContain(link)
     expect((await call('/')).text, 'no ads on the home page for now (2026-12-26)').not.toContain(link)
+    expect((await call('/latest')).text, 'only the real banner, no empty box for the other screen size').not.toContain('विज्ञापन की जगह')
     await call(`/api/banners/${b.json.doc.id}`, { method: 'PATCH', token: editor, body: { expiresAt: new Date(Date.now() - 86_400_000).toISOString() } })
-    expect((await call('/latest')).text).not.toContain(link)
+    const after = (await call('/latest')).text
+    expect(after).not.toContain(link)
+    expect(after, 'no banner = no ad box at all (2026-12-26)').not.toContain('aria-label="विज्ञापन"')
     await call(`/api/banners/${b.json.doc.id}`, { method: 'DELETE', token: editor })
   })
   it('newsletter sign-up: validates, ignores bots, does not reveal existing emails, rate-limits', async () => {

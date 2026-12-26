@@ -142,6 +142,7 @@ test('home: no ad boxes on the home page; a story has no ad inside it and no "re
   await page.locator('[data-top-stories] article h3 a').first().click()
   await page.waitForLoadState('load')
   await expect(page.locator('.prose-hi .ad')).toHaveCount(0)
+  await expect(page.getByText('विज्ञापन की जगह')).toHaveCount(0)
   await expect(page.getByText('कोई ग़लती दिखी')).toHaveCount(0)
   await expect(page.locator('a[href*="reddit.com/submit"]').first()).toBeVisible()
   const cap = page.locator('figure figcaption').first()
