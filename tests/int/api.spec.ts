@@ -276,7 +276,7 @@ describe('SEO files and headers', () => {
   })
   it("Google 'Add to favorites' button (Raghav 2026-12-27): on story pages of the live site only, never on staging", async () => {
     const r = await call(`/${cat.slug}/${live.slug}`)
-    const on = process.env.ALLOW_INDEXING === 'true'
+    const on = false // button switched off 2026-12-27 (SHOW in GoogleFavorite.tsx) until Google accepts the site; set to ALLOW_INDEXING === 'true' when it is turned on again
     expect(r.text.includes('google-favorites-btn'), 'button box').toBe(on)
     expect(r.text.includes('news.google.com/swg/js/v1/publisher.js'), 'Google script').toBe(on)
     expect((await call('/')).text).not.toContain('google-favorites-btn')
