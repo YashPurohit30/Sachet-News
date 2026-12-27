@@ -55,7 +55,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <JsonLd data={categoryPageLd(cat)} />
       <JsonLd data={itemListLd(items, `${cat.name} की ख़बरें`)} />
       <nav className="mt-4 flex gap-1.5 text-[13px] text-ink3" aria-label="ब्रेडक्रम्ब"><Link className="font-semibold text-red" href="/">होम</Link> › {cat.name}</nav>
-      <StoryList h1 title={`${cat.name} की ख़बरें`} items={items} base={`/${cat.slug}`} page={page} hasNext={list.hasNextPage} hasPrev={list.hasPrevPage} intro={cat.intro} adPage="category" categoryIds={[cat.id]} />
+      <StoryList h1 title={`${cat.name} की ख़बरें`} items={items} base={`/${cat.slug}`} page={page} hasNext={list.hasNextPage} hasPrev={list.hasPrevPage} adPage="category" categoryIds={[cat.id]} />
     </>
   )
 }
