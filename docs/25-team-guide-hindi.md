@@ -42,7 +42,7 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - **Unused Images:** साइडबार Shortcuts → Unused Images: जो फोटो कहीं use नहीं हो रही, देखकर delete करें।
 - **Team फ़ील्ड:** Designation, Contact, Active (बंद करने पर लॉगिन रुकता है), Author profile (उसकी नई ख़बरों में यही byline पहले से चुना रहता है)।
 - **Display Order:** drag & drop भी चलता है।
-- **Schedule:** समय पर अपने-आप छपने के लिए एक cron चाहिए – `docs/publish-scheduled.workflow.yml` और Vercel में `CRON_SECRET` (देखें docs)।
+- **Schedule (27 Dec से):** ख़बर खोलें → **Publish** के बगल में **Schedule** → तारीख़ और समय चुनें (भारत का समय, IST) → **Save**। ख़बर अपने-आप सेव होती है, जाँच होती है (फ़ोटो, टैग, SEO), window बंद होती है और **Scheduled** लिस्ट खुलती है। ख़बर उसी समय अपने-आप लाइव होगी (सर्वर हर मिनट देखता है)। कुछ कमी हो तो window में वजह लिखी आती है, ठीक करके फिर Save करें। समय बदलना हो तो फिर Schedule दबाकर नया समय चुनें (पुराना हट जाता है); रोकना हो तो Schedule → **Remove schedule**।
 
 ## Update: Breaking, Lead aur Video
 - Article form mein ab **Lead, Breaking, YouTube URL** nahi hain.

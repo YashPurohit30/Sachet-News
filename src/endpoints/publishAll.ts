@@ -46,7 +46,7 @@ export async function publishableDrafts(payload: Payload) {
 
 const FIELD: Record<string, string> = { slug: 'URL', summary: 'Summary', heroImage: 'Main image', body: 'Body', category: 'Category', author: 'Author', tags: 'Tags', metaTitle: 'Meta Title', metaDescription: 'Meta Description' }
 /** "URL: Use lowercase … · Summary: This field is required. · …" – which field, then what is wrong. */
-const reasonOf = (e: unknown) => {
+export const reasonOf = (e: unknown) => {
   const errs = (e as { data?: { errors?: { message?: string; label?: unknown; path?: string }[] } }).data?.errors
   if (!errs?.length) return (e as Error).message || 'Unknown error'
   return errs

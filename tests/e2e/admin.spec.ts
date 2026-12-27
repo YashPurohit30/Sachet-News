@@ -455,21 +455,18 @@ test.describe('desktop only', () => {
     await pick(page, 'field-tags')
     await page.fill('#field-metaTitle', 'शेड्यूल मेटा')
     await page.fill('#field-metaDescription', 'शेड्यूल की गई ख़बर का मेटा विवरण जो सत्तर अक्षरों से ज़्यादा लंबा होना चाहिए।')
-    await page.getByRole('button', { name: 'Save Draft' }).click()
-    await page.waitForTimeout(3000)
-    // Publish ▾ → Schedule Publish
-    await page.locator('#action-save-popup .popup-button').click()
-    await page.getByText('Schedule Publish').click()
-    const drawer = page.locator('dialog.schedule-publish')
-    await expect(drawer).toBeVisible()
-    // pick today and the first future time slot (5-minute steps, earlier times are disabled), e.g. "Dec 22, 2026 7:05 AM"
-    const input = drawer.locator('.react-datepicker__input-container input')
-    await input.click()
-    await page.locator('.react-datepicker__day--today').first().click()
-    await page.locator('.react-datepicker__time-list-item:not(.react-datepicker__time-list-item--disabled)').first().click()
-    await expect(input).toHaveValue(/\d{4} \d{1,2}:\d{2} [AP]M$/)
-    await drawer.getByRole('button', { name: /^Save$/ }).click()
-    await expect(page.getByText(/scheduled|success/i).first()).toBeVisible({ timeout: 30_000 })
+    // Raghav 2026-12-27: Schedule → date and time → Save → the window closes and the Scheduled list opens (no event list,
+    // no Publish/Unpublish choice). Payload's old Publish ▾ menu is hidden.
+    await expect(page.locator('#action-save-popup')).toBeHidden()
+    await page.locator('#sn-schedule').click()
+    const dialog = page.getByRole('dialog', { name: 'Schedule this story' })
+    await expect(dialog).toBeVisible()
+    const inThreeMin = new Date(Date.now() + 3 * 60_000 + 330 * 60_000).toISOString().slice(0, 16) // India time
+    await dialog.locator('#sn-schedule-at').fill(inThreeMin)
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.waitForURL(/\/admin\/collections\/articles\?status=scheduled/, { timeout: 30_000 })
+    await expect(page.getByRole('dialog', { name: 'Schedule this story' })).toHaveCount(0)
+    await expect(page.getByText(title).first()).toBeVisible({ timeout: 20_000 })
     const token = await apiLogin(request, editorEmail, PW)
     await expect.poll(async () => {
       await request.get('/api/payload-jobs/run?allQueues=true', { headers: { Authorization: `JWT ${token}` } })

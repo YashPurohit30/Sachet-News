@@ -30,6 +30,7 @@ import { displayOrderEndpoint } from './endpoints/displayOrder'
 import { breakingEndpoint } from './endpoints/breaking'
 import { pendingApprovalEndpoint } from './endpoints/pendingApproval'
 import { publishAllEndpoint, publishAllPreviewEndpoint } from './endpoints/publishAll'
+import { scheduleStoryEndpoint, scheduleStoryGetEndpoint } from './endpoints/scheduleStory'
 import { logoutUserEndpoint } from './endpoints/logoutUser'
 
 const filename = fileURLToPath(import.meta.url)
@@ -69,7 +70,7 @@ export default buildConfig({
     },
   },
   collections: [Articles, WebStories, Horoscopes, Categories, Authors, Tags, PushNotifications, Pages, Media, Banners, NewsFlashes, Subscribers, Users, ActivityLog],
-  endpoints: [breakingEndpoint, pendingApprovalEndpoint, publishAllPreviewEndpoint, publishAllEndpoint, displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
+  endpoints: [breakingEndpoint, pendingApprovalEndpoint, publishAllPreviewEndpoint, publishAllEndpoint, scheduleStoryGetEndpoint, scheduleStoryEndpoint, displayOrderEndpoint, logoutUserEndpoint, articleReviewEndpoint, mediaUnusedEndpoint],
   // Scheduled publishing: a cron (GitHub Actions / Vercel cron) calls /api/payload-jobs/run with the CRON_SECRET.
   jobs: {
     access: {

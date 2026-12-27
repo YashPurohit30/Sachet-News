@@ -2,9 +2,10 @@
 import React, { useCallback } from 'react'
 import { FormSubmit, PublishButton, useAuth, useDocumentInfo, useForm } from '@payloadcms/ui'
 import { armGoHome, useGoHomeAfterSave } from './goHome'
+import { ScheduleButton } from './ScheduleButton'
 
 /**
- * Admin / Editor: the normal Publish button (with Schedule). Writer: "Send for Approval" only.
+ * Admin / Editor: our Schedule button (ScheduleButton.tsx) and the normal Publish button. Writer: "Send for Approval" only.
  * After a successful Publish / Send for Approval the editor lands on the admin Home (goHome.ts).
  */
 export default function PublishControls() {
@@ -19,6 +20,7 @@ export default function PublishControls() {
   if (!writer)
     return (
       <div style={{ display: 'contents' }} onClickCapture={(e) => { if ((e.target as HTMLElement).closest('#action-save')) armGoHome(prev) }}>
+        <ScheduleButton />
         <PublishButton label={hasPublishedDoc ? 'Publish changes' : 'Publish'} />
       </div>
     )

@@ -127,9 +127,22 @@ html[data-sn-breaking] .doc-controls__popup, .collection-edit--articles .doc-con
 #sn-nav-bar.on { opacity: 1; animation: sn-bar 25s cubic-bezier(.1, .7, .3, 1) forwards; }
 @keyframes sn-bar { to { width: 94%; } }
 
-/* Schedule: only date + time (no Publish/Unpublish type choice) */
-.schedule-publish__scheduler > .field-label:first-child,
-.schedule-publish__type { display: none; }
+/* Payload's own Publish ▾ → Schedule menu is hidden (2026-12-27): it guessed "Unpublish" for some drafts.
+   Scheduling is our "Schedule" button next to Publish (ScheduleButton.tsx). */
+#action-save-popup { display: none !important; }
+.btn--withPopup #action-save { border-radius: var(--style-radius-s); }
+
+.sn-schedule__backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.55); }
+.sn-schedule { width: min(440px, 100%); padding: 22px; border-radius: 10px; background: var(--theme-elevation-0); color: var(--theme-text); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); }
+.sn-schedule h3 { margin: 0 0 6px; font-size: 20px; }
+.sn-schedule label { display: block; margin: 14px 0 6px; font-weight: 600; }
+.sn-schedule input[type='datetime-local'] { width: 100%; padding: 10px 12px; font-size: 16px; border: 1px solid var(--theme-elevation-250); border-radius: 6px; background: var(--theme-input-bg, var(--theme-elevation-50)); color: var(--theme-text); color-scheme: light dark; }
+.sn-schedule__hint { margin: 0; opacity: 0.75; }
+.sn-schedule__current { margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--theme-elevation-100); }
+.sn-schedule__link { margin-left: 6px; padding: 0; border: 0; background: none; color: var(--theme-error-500); font: inherit; text-decoration: underline; cursor: pointer; }
+.sn-schedule__error { margin: 10px 0 0; color: var(--theme-error-500); font-weight: 600; }
+.sn-schedule__actions { display: flex; gap: 10px; margin-top: 18px; }
+.sn-schedule__actions .btn { margin: 0; }
 /* Story body in the editor = the published story (same sizes and the same gaps as .prose-hi on the site):
    a clear gap after every paragraph, more space above a sub head than below it. Payload's own theme gives paragraphs
    only ~0.55em and sub heads ~0.4em, so text and sub heads ran together (Raghav, 2026-12-24). */

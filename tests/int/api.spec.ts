@@ -412,6 +412,34 @@ describe('SEO audit 2026-12-23', () => {
 })
 
 describe('newsroom workflows', () => {
+  it('Schedule (Raghav 2026-12-27): always a PUBLISH; incomplete story refused with reasons and left untouched; reschedule replaces; cancel removes', async () => {
+    const draft = (over: Json = {}) => call('/api/articles?draft=true', { method: 'POST', token: editor, body: { ...full(over), _status: 'draft' } })
+    const soon = (min: number) => new Date(Date.now() + min * 60_000).toISOString()
+    const pending = async (id: number) => (await call(`/api/schedule-story?id=${id}`, { token: editor })).json.at as string | null
+    const a = (await draft()).json.doc
+    expect((await call('/api/schedule-story', { method: 'POST', body: { id: a.id, at: soon(30) } })).status, 'anonymous').toBe(403)
+    expect((await call('/api/schedule-story', { method: 'POST', token: reporter, body: { id: a.id, at: soon(30) } })).status, 'reporter').toBe(403)
+    expect((await call('/api/schedule-story', { method: 'POST', token: editor, body: { id: a.id, at: new Date(Date.now() - 60_000).toISOString() } })).status, 'time in the past').toBe(400)
+    // incomplete (no tags): refused with the reason, and the trial publish left nothing behind
+    const b = (await draft({ tags: [] })).json.doc
+    const refused = await call('/api/schedule-story', { method: 'POST', token: editor, body: { id: b.id, at: soon(30) } })
+    expect(refused.status).toBe(400)
+    expect(refused.json.error).toContain('Tags')
+    expect((await call(`/api/articles/${b.id}?draft=true&depth=0`, { token: editor })).json._status).toBe('draft')
+    expect((await call(`/api/articles/${b.id}`)).status, 'not live after the trial').toBe(404)
+    expect(await pending(b.id)).toBeNull()
+    // complete draft: scheduled as a publish, still a draft until the time comes
+    const ok = await call('/api/schedule-story', { method: 'POST', token: editor, body: { id: a.id, at: soon(30) } })
+    expect(ok.status, ok.text).toBe(200)
+    expect((await call(`/api/articles/${a.id}`)).status, 'still not live after the trial').toBe(404)
+    expect(await pending(a.id), 'a pending PUBLISH (the GET lists publish jobs only)').toBe(ok.json.at)
+    // reschedule replaces the old time; cancel removes it
+    const again = await call('/api/schedule-story', { method: 'POST', token: editor, body: { id: a.id, at: soon(45) } })
+    expect(again.status).toBe(200)
+    expect(await pending(a.id), 'the earlier time is gone, only the new one is left').toBe(again.json.at)
+    expect((await call('/api/schedule-story', { method: 'POST', token: editor, body: { id: a.id, cancel: true } })).status).toBe(200)
+    expect(await pending(a.id)).toBeNull()
+  })
   it('publish all drafts: editor/admin only; publishes complete drafts, keeps incomplete ones with a reason, never touches live stories', async () => {
     expect((await call('/api/publish-all')).status, 'anonymous').toBe(403)
     expect((await call('/api/publish-all', { token: reporter })).status, 'reporter').toBe(403)
