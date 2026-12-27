@@ -8,6 +8,7 @@ import { AdRail, railBanners } from '@/components/AdSlot'
 import { captionText } from '@/lib/caption'
 import { ArticleTools } from '@/components/ArticleTools'
 import { ShareBar } from '@/components/ShareBar'
+import { GoogleFavorite } from '@/components/GoogleFavorite'
 import { Ago } from '@/components/Ago'
 import { JsonLd } from '@/components/JsonLd'
 import { ReadProgress } from '@/components/ReadProgress'
@@ -96,6 +97,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
           {!isLive && <> · {mins} मिनट में पढ़ें</>}
         </div>
         <ArticleTools title={a.title} />
+        <GoogleFavorite />
       </div>
       <ShareBar url={articleUrl(cat.slug, a.slug)} title={a.title} />
 

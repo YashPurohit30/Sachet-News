@@ -274,6 +274,13 @@ describe('SEO files and headers', () => {
     if (process.env.ALLOW_INDEXING !== 'true') expect(home.text).not.toContain('googletagmanager.com')
     expect((await call('/admin/login')).text).not.toContain('googletagmanager.com')
   })
+  it("Google 'Add to favorites' button (Raghav 2026-12-27): on story pages of the live site only, never on staging", async () => {
+    const r = await call(`/${cat.slug}/${live.slug}`)
+    const on = process.env.ALLOW_INDEXING === 'true'
+    expect(r.text.includes('google-favorites-btn'), 'button box').toBe(on)
+    expect(r.text.includes('news.google.com/swg/js/v1/publisher.js'), 'Google script').toBe(on)
+    expect((await call('/')).text).not.toContain('google-favorites-btn')
+  })
   it('an unknown page returns a real 404', async () => {
     expect((await call(`/${cat.slug}/no-such-story-${RUN}`)).status).toBe(404)
     expect((await call(`/no-such-section-${RUN}`)).status).toBe(404)
