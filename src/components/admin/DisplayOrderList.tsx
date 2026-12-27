@@ -2,7 +2,10 @@
 import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect, useRef, useState } from 'react'
 
-export type Item = { id: number | string; title: string; category: string }
+export type Item = { id: number | string; title: string; category: string; at: string }
+
+/** Newest published first (the "Add stories" list is always in this order, also after a story is removed from the top). */
+const byNewest = (a: Item, b: Item) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)
 
 const moved = <T,>(list: T[], from: number, to: number) => {
   const next = [...list]
@@ -62,7 +65,7 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
   }
 
   const remove = (i: number) => {
-    setPool([top[i], ...pool])
+    setPool([...pool, top[i]].sort(byNewest))
     dirty(top.filter((_, k) => k !== i))
   }
   const toggle = (id: string) => {
@@ -83,7 +86,9 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
     setPicked(new Set())
     setNote(`${adding.length} added at the bottom${items.length > room ? ` (only ${room} fitted, max ${max})` : ''}. Tap Save order.`)
   }
+  const tooMany = top.length > max
   const save = async () => {
+    if (top.length > max) return
     setState('saving')
     try {
       const r = await fetch('/api/display-order', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: top.map((t) => t.id) }) })
@@ -143,9 +148,10 @@ export default function DisplayOrderList({ initialTop, candidates, max }: { init
         })}
       </ol>
 
-      <button type="button" onClick={save} disabled={state === 'saving'} style={{ ...btn, padding: '0 22px', minHeight: 44, background: 'var(--sn-navy, #0b2559)', color: '#fff', border: 0, fontWeight: 700 }}>
+      <button type="button" onClick={save} disabled={state === 'saving' || tooMany} style={{ ...btn, padding: '0 22px', minHeight: 44, background: 'var(--sn-navy, #0b2559)', color: '#fff', border: 0, fontWeight: 700 }}>
         {state === 'saving' ? 'Saving…' : 'Save order'}
       </button>
+      {tooMany && <span role="alert" style={{ marginLeft: 12, color: '#c8102e' }}>Max {max} stories: remove {top.length - max} to save.</span>}
       {state === 'saved' && <span role="status" style={{ marginLeft: 12, color: '#1a7f37' }}>{msg}</span>}
       {state === 'error' && <span role="alert" style={{ marginLeft: 12, color: '#c8102e' }}>{msg}</span>}
 

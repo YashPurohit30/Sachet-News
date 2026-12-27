@@ -195,6 +195,8 @@ test('Display Order: tick several stories and add them at once; the dragged box 
   await uiLogin(page, editorEmail, PW)
   await page.goto('/admin/display-order')
   const list = page.locator('[data-order-list] li[data-idx]')
+  // the list holds at most 13: make room for 3 first (✕ sends a story back into the newest-first list below)
+  while ((await list.count()) > 10) await list.last().getByRole('button', { name: 'Hatao' }).click()
   const before = await list.count()
   const boxes = page.locator('[data-order-pool] input[type=checkbox]')
   await boxes.nth(0).check()

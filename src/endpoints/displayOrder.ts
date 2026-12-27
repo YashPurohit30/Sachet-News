@@ -2,7 +2,7 @@ import type { Endpoint } from 'payload'
 import { refreshArticlePaths } from '../lib/revalidate'
 import { setLeadFlags } from '../lib/leadFlags'
 
-const MAX_TOP = 20
+const MAX_TOP = 13 // Raghav 2026-12-27: Display Order holds at most 13 stories (1 big + 12 small)
 
 /**
  * POST /api/display-order  { ids: [articleId, …] }  – editor/admin only.

@@ -550,7 +550,7 @@ describe('newsroom workflows', () => {
     expect(home.text.indexOf(b.title)).toBeGreaterThan(-1)
     expect(home.text.indexOf(b.title)).toBeLessThan(home.text.indexOf(a.title))
     expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: [a.id, a.id] } })).status).toBe(400)
-    expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: Array.from({ length: 21 }, (_, i) => i + 1) } })).status).toBe(400)
+    expect((await call('/api/display-order', { method: 'POST', token: editor, body: { ids: Array.from({ length: 14 }, (_, i) => i + 1) } })).status).toBe(400)
   })
   it('Display Order: a live story with an unpublished draft can be added; the draft stays; a never-published story is refused (Raghav 2026-12-26)', async () => {
     const a = (await publish(editor)).json.doc

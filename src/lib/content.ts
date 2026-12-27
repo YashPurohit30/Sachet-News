@@ -68,7 +68,7 @@ export async function getLatest(limit = 60): Promise<Card[]> {
 }
 
 /** Display Order stories (Admin → Display Order), in their order, however old they are: the only stories at the top of the home page. */
-export async function getDisplayOrder(limit = 20): Promise<Card[]> {
+export async function getDisplayOrder(limit = 13): Promise<Card[]> {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({ collection: 'articles', depth: 2, limit, sort: 'featuredRank', where: { _status: { equals: 'published' }, featured: { equals: true } } })
   return docs.map(toCard).filter((x): x is Card => !!x)
