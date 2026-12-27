@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/header/Header'
 import { BottomNav } from '@/components/header/BottomNav'
-import { SITE_NAME, SITE_NAME_HI, SITE_URL } from '@/lib/site'
+import { GOOGLE_TAG_ID, INDEXING_ALLOWED, SITE_NAME, SITE_NAME_HI, SITE_URL } from '@/lib/site'
 import { DEFAULT_OG_IMAGE, robotsMeta, xHandle } from '@/lib/seo'
 import { getSettings } from '@/lib/content'
 import { organizationLd, websiteLd, mediaUrl } from '@/lib/schema'
@@ -39,6 +39,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // suppressHydrationWarning: the inline script below may set --fs on <html> before React loads
     <html lang="hi" className={`${deva.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
+        {/* Google Analytics (Google tag), as Google gives it: right after <head>, async so it never blocks the page.
+            Live site only (ALLOW_INDEXING=true); the admin has its own layout and never loads it. */}
+        {INDEXING_ALLOWED && (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`} />
+            <script dangerouslySetInnerHTML={{ __html: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());" }} />
+          </>
+        )}
         {/* Reader's A−/A+ text size applied before the first paint, so the story text never jumps (no layout shift / CLS) */}
         <script dangerouslySetInnerHTML={{ __html: "try{var v=parseFloat(localStorage.getItem('sn-fs2'));if(v>=0.85&&v<=1.4)document.documentElement.style.setProperty('--fs',String(v))}catch(e){}" }} />
         {/* Site-wide social tags from Site settings (a page's own twitter metadata would replace a layout-level twitter.site). */}

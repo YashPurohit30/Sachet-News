@@ -24,6 +24,7 @@
 | Google News sitemap (last 48 h only) | `src/app/news-sitemap.xml/route.ts` |
 | RSS | `src/app/rss.xml/route.ts` |
 | Indexing switch: `robotsMeta()` used by every page + `X-Robots-Tag` header; robots.txt always crawlable (blocks `/admin`, `/api/` except `/api/media/`, `/search`, `/subscribe`) | `src/lib/seo.ts`, `next.config.ts`, `src/app/robots.ts`, env `ALLOW_INDEXING` |
+| Google Analytics (Google tag `GTM-N4DMZW8G`, client's account, added 2026-12-27): async script right after `<head>` in the public layout, only when `ALLOW_INDEXING=true` (live site); never in `/admin`, local or test runs | `src/app/(frontend)/layout.tsx`, `src/lib/site.ts` |
 | `pageMeta()` – one helper for title, description (clipped 160), canonical, OG (siteName, locale, image), X card | `src/lib/seo.ts` |
 | Default share image 1200×630, publisher logo, favicon, app icons, web manifest (drawn in code) | `src/lib/brand/marks.tsx`, `src/app/og-default.png`, `logo.png`, `favicon.ico`, `(frontend)/icon.tsx`, `apple-icon.tsx`, `src/app/manifest.ts` |
 | Exactly one H1 on every page type; list cards use H2 under it | `Section`/`StoryList h1`, page files |

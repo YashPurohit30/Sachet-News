@@ -6,6 +6,9 @@ export const SITE_NAME = 'Sachet Today'
 export const SITE_NAME_HI = 'सचेत टुडे'
 /** Stays false until launch: whole site is noindex + robots Disallow (staging safety). */
 export const INDEXING_ALLOWED = process.env.ALLOW_INDEXING === 'true'
+/** Google tag (Google Analytics) container from the client's Google account. Loaded on the public pages of the live
+ *  site only (INDEXING_ALLOWED), never in /admin, local or test runs, so visits are counted only from real readers. */
+export const GOOGLE_TAG_ID = 'GTM-N4DMZW8G'
 
 export const getPayloadClient = async () => getPayload({ config: await config })
 

@@ -269,6 +269,11 @@ describe('SEO files and headers', () => {
     expect(r.headers.get('x-robots-tag') ?? '').toContain('noindex')
     expect(r.text).toMatch(/<meta name="robots" content="noindex/)
   })
+  it('Google Analytics tag only on the live site: not on test/staging pages, never in the admin', async () => {
+    const home = await call('/')
+    if (process.env.ALLOW_INDEXING !== 'true') expect(home.text).not.toContain('googletagmanager.com')
+    expect((await call('/admin/login')).text).not.toContain('googletagmanager.com')
+  })
   it('an unknown page returns a real 404', async () => {
     expect((await call(`/${cat.slug}/no-such-story-${RUN}`)).status).toBe(404)
     expect((await call(`/no-such-section-${RUN}`)).status).toBe(404)
