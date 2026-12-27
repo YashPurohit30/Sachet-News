@@ -156,7 +156,7 @@ test('an editor publishes a full story from the form and it opens on the site', 
   await page.fill('#field-metaTitle', 'फ़ॉर्म मेटा टाइटल')
   await page.fill('#field-metaDescription', 'फ़ॉर्म से भरा गया मेटा विवरण जो काफ़ी लंबा है ताकि सत्तर अक्षर की सीमा पार हो।')
   await page.getByRole('button', { name: /^Publish( changes)?$/ }).first().click()
-  await page.waitForURL(/\/admin\/?$/, { timeout: 60_000 }) // after Publish → admin Home (Raghav 2026-12-26)
+  await page.waitForURL(/\/admin\/collections\/articles\/?(\?.*)?$/, { timeout: 60_000 }) // after Publish → the Articles list (Raghav 2026-12-27)
   const token = await apiLogin(request, editorEmail, PW)
   const doc = (await (await request.get(`/api/articles?where[slug][equals]=${slug.toLowerCase()}&depth=1`, { headers: { Authorization: `JWT ${token}` } })).json()).docs[0]
   expect(doc?._status).toBe('published')
@@ -180,13 +180,14 @@ test('a publish that the server refuses (no photo) keeps the form open, it does 
   expect(page.url()).toBe(url)
 })
 
-test('tags: after Save the editor lands on the admin Home', async ({ page }) => {
+test('tags: after Save the editor lands on the Tags list (ready for the next tag)', async ({ page }) => {
   test.setTimeout(3 * 60_000)
   await uiLogin(page, editorEmail, PW)
   await page.goto('/admin/collections/tags/create')
   await page.fill('#field-name', `होम टैग ${RUN} ${test.info().project.name}`)
   await page.getByRole('button', { name: /^Save$/ }).first().click()
-  await page.waitForURL(/\/admin\/?$/, { timeout: 60_000 })
+  await page.waitForURL(/\/admin\/collections\/tags\/?(\?.*)?$/, { timeout: 60_000 })
+  await expect(page.getByRole('link', { name: /Create New/i }).first()).toBeVisible()
 })
 
 test('Display Order: tick several stories and add them at once; the dragged box moves with the pointer; save', async ({ page }) => {
@@ -307,7 +308,7 @@ test('Breaking News: Add new opens the short form, it publishes and the story ru
   await pick(page, 'field-category', 'देश')
   await expect(page.locator('#field-metaTitle')).toHaveCount(0) // short form: no SEO box
   await page.getByRole('button', { name: /^Publish( changes)?$/ }).first().click()
-  await expect(page.getByText(/published|प्रकाशित/i).first()).toBeVisible({ timeout: 60_000 })
+  await page.waitForURL(/\/admin\/breaking-news\/?$/, { timeout: 60_000 }) // after Publish → the Breaking News list (Raghav 2026-12-27)
   await page.goto('/admin/breaking-news')
   await expect(page.getByText('Add a published story')).toHaveCount(0) // removed at Raghav's request (2026-12-26)
   expect(await overflow(page)).toBeLessThanOrEqual(0)
@@ -382,7 +383,7 @@ test('a reporter sends a story for approval and the editor approves it', async (
   await pick(page, 'field-category', 'देश')
   await expect(page.getByRole('button', { name: /^Publish$/ })).toHaveCount(0)
   await page.getByRole('button', { name: /approval/i }).first().click()
-  await page.waitForURL(/\/admin\/?$/, { timeout: 60_000 }) // after Send for Approval → admin Home
+  await page.waitForURL(/\/admin\/collections\/articles\/?(\?.*)?$/, { timeout: 60_000 }) // after Send for Approval → the Articles list
   await page.context().clearCookies()
   await uiLogin(page, editorEmail, PW)
   await page.goto('/admin/post-approval')

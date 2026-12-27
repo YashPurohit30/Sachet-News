@@ -57,7 +57,7 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - **Video:** Body mein `/` dabao → **YouTube Video**. YouTube ka link akela ek line mein paste karo to bhi video ban jata hai.
 - **Tweet (X post):** Body mein `/` dabao → **Tweet (X post)**, ya X ka link akela ek line mein paste karo. Website par poora tweet dikhta hai (text, photo, video). Link vakya ke beech mein ho to wo sirf link rehta hai.
 - **Photo / video body ke beech (26 Dec se):** editor ke toolbar mein sabse pehle **📷 Photo**, **🎬 Video**, **▶ YouTube** button hain. Photo/Video: Media Library khulti hai, purani file chuno ya nayi upload karo (video: MP4 ya WebM, 90 MB tak). YouTube: box mein link daalo. Site par photo/video ke neeche **caption (credit)** dikhta hai, jaise "बर्फ़बारी (PTI)".
-- **Publish ke baad:** khabar, Breaking ya Tag publish/save hote hi page **admin Home** par aa jata hai. Publish na ho paye (jaise photo nahi) to form khula rehta hai aur galti likhi aati hai.
+- **Publish ke baad:** khabar, Breaking ya Tag publish/save hote hi page us section ke **main page** par aa jata hai (khabar → Articles list, Breaking → Breaking News list, Tag → Tags list), taaki agla turant bana sako. Publish na ho paye (jaise photo nahi) to form khula rehta hai aur galti likhi aati hai.
 - **Articles** ab menu mein sabse upar (Home ke neeche, Breaking News se upar) hai.
 - **Photo chunne ke baad** form mein uski badi preview dikhti hai.
 - **SEO score:** har line par ginti aur limit dikhti hai: Heading x/110 (kam se kam 25), Meta Title x/60, Description x/160 (kam se kam 70).

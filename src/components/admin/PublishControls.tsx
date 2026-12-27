@@ -6,7 +6,7 @@ import { ScheduleButton } from './ScheduleButton'
 
 /**
  * Admin / Editor: our Schedule button (ScheduleButton.tsx) and the normal Publish button. Writer: "Send for Approval" only.
- * After a successful Publish / Send for Approval the editor lands on the admin Home (goHome.ts).
+ * After a successful Publish / Send for Approval the editor lands on the Articles list (a Breaking story: the Breaking News list), goHome.ts.
  */
 export default function PublishControls() {
   const { user } = useAuth()
@@ -14,7 +14,8 @@ export default function PublishControls() {
   const { hasPublishedDoc, savedDocumentData } = useDocumentInfo()
   const writer = (user as { role?: string } | null)?.role === 'reporter'
   const ok = useCallback((d: Record<string, unknown>) => (writer ? d.needsApproval === true : d._status === 'published'), [writer])
-  useGoHomeAfterSave(ok)
+  const dest = useCallback((d: Record<string, unknown>) => (d.breaking === true ? '/admin/breaking-news' : '/admin/collections/articles'), [])
+  useGoHomeAfterSave(ok, dest)
   const prev = (savedDocumentData as { updatedAt?: string } | undefined)?.updatedAt
   // Every article: "Publish" the first time, "Publish changes" once it is live. Only the main button arms the jump (not Schedule).
   if (!writer)
