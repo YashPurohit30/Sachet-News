@@ -57,6 +57,7 @@ const isAutosave = (req: { query?: Record<string, unknown> }) => String(req.quer
 export const Articles: CollectionConfig = {
   slug: 'articles',
   labels: { singular: 'Article', plural: 'Articles' },
+  defaultSort: '-publishedAt',
   admin: {
     useAsTitle: 'title',
     group: 'Content Creation',
@@ -65,6 +66,7 @@ export const Articles: CollectionConfig = {
     components: { edit: { PublishButton: '@/components/admin/PublishControls' }, beforeListTable: ['@/components/admin/ArticleListTabs'] },
     defaultColumns: ['title', 'type', 'category', 'author', '_status', 'needsApproval', 'publishedAt', 'rowActions'],
     listSearchableFields: ['title', 'slug', 'summary'],
+    // Newest published story on top (Raghav 2026-12-27). See the beforeOperation hook for why editing never moves a row.
     // Opening "Create" makes an empty draft at once (autosave). Hide those until a title is typed.
     // All Articles = published only; Drafts (?status=draft) and Scheduled (?status=scheduled) are their own views; Trash is Payload's Trash tab.
     baseListFilter: async ({ req }): Promise<Where> => {
@@ -106,6 +108,20 @@ export const Articles: CollectionConfig = {
   },
   versions: { drafts: { autosave: { interval: 3000, showSaveDraftButton: true }, schedulePublish: true }, maxPerDoc: 25 }, // drafts save themselves every few seconds
   hooks: {
+    // Stable list order (Raghav 2026-12-27: "edit karne ke baad khabar upar aa jaati hai"). The admin list reads the
+    // versions table, and when the chosen sort ties (every row "Published", every "Pending approval: false") Payload's
+    // hidden fallback is "version saved last", so each edit pushed the story to the top. Every list sort now ends with
+    // newest publish time, then newest created story: an edit never changes a row's place.
+    beforeOperation: [
+      ({ args, operation }) => {
+        const given = operation === 'read' && args && 'sort' in args ? (args.sort as string | string[] | undefined) : undefined
+        if (!given) return args
+        const sort: string[] = Array.isArray(given) ? [...given] : String(given).split(',').filter(Boolean)
+        for (const extra of ['-publishedAt', '-createdAt'])
+          if (!sort.some((f) => f.replace(/^-/, '') === extra.slice(1))) sort.push(extra)
+        return { ...args, sort }
+      },
+    ],
     beforeValidate: [
       // Breaking stories: only "Add new" on the Breaking News screen (link ...create?breaking=1, editor/admin only) makes one.
       // The story then gets the default Breaking image and uses its title as the summary. Normal articles are never affected.

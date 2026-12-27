@@ -431,6 +431,27 @@ describe('SEO audit 2026-12-23', () => {
 })
 
 describe('newsroom workflows', () => {
+  it('admin list order (Raghav 2026-12-27): newest published on top; editing a story never moves it, whatever column is sorted', async () => {
+    const ids: number[] = []
+    for (let i = 0; i < 3; i++) {
+      const r = await publish(editor, { category: cat2.id })
+      expect(r.status, r.text.slice(0, 200)).toBe(201)
+      ids.push(r.json.doc.id)
+      await new Promise((ok) => setTimeout(ok, 1100)) // distinct publish times
+    }
+    const order = async (sort: string) => {
+      const q = `where[id][in]=${ids.join(',')}&draft=true&depth=0&limit=10&sort=${encodeURIComponent(sort)}`
+      const r = await call(`/api/articles?${q}`, { token: editor })
+      expect(r.status, r.text.slice(0, 200)).toBe(200)
+      return r.json.docs.map((d: Json) => d.id)
+    }
+    const newestFirst = [...ids].reverse()
+    expect(await order('-publishedAt')).toEqual(newestFirst)
+    // Edit the OLDEST story (a draft save and a re-publish), as the team does: it must stay at the bottom.
+    expect((await call(`/api/articles/${ids[0]}?draft=true`, { method: 'PATCH', token: editor, body: { summary: full().summary + ' संपादित' } })).status).toBe(200)
+    expect((await call(`/api/articles/${ids[0]}`, { method: 'PATCH', token: editor, body: { _status: 'published' } })).status).toBe(200)
+    for (const sort of ['-publishedAt', '-_status', 'needsApproval', '_status']) expect(await order(sort), `sorted by ${sort}`).toEqual(newestFirst)
+  })
   it('Schedule (Raghav 2026-12-27): always a PUBLISH; incomplete story refused with reasons and left untouched; reschedule replaces; cancel removes', async () => {
     const draft = (over: Json = {}) => call('/api/articles?draft=true', { method: 'POST', token: editor, body: { ...full(over), _status: 'draft' } })
     const soon = (min: number) => new Date(Date.now() + min * 60_000).toISOString()

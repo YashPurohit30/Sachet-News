@@ -79,6 +79,7 @@ Headline-only lines for the red Breaking bar (client: "News Flash", no story, ph
 ## Hooks on `articles` (2026-12-06)
 - `afterChange`: when a published story's slug or primary category changes, a 301 is created in `redirects` from the old path to the article (a reference, so no redirect chains).
 - Edit lock: Payload's built-in document locking (`payload_locked_documents`) is on by default; a second user sees "being edited by …".
+- List order (2026-12-27, Raghav): `defaultSort: '-publishedAt'` (newest published on top), and a `beforeOperation` hook appends `-publishedAt`, `-createdAt` to every sorted read. Reason: the admin list reads `_articles_v`, where Payload's own tie-breaker is the version row's `created_at` (last save), so with a tied sort (Status, Pending approval) each edit moved the story to the top. Now an edit never changes a row's place.
 
 ## Global additions (2026-12-06)
 `site-settings.announcement` = `enabled`, `text` (≤90), `url`, `expiresAt` → thin navy strip under the header on every page.
