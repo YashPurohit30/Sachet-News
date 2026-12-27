@@ -35,8 +35,14 @@ export async function Header() {
             </Link>
           </div>
         </div>
-        <CatChips items={items} />
-        <Ticker items={breaking} />
+        {/* Menu and red News Flash bar share one box as wide as the menu items (Raghav 2026-12-27: the bar runs from होम to
+            the last section, not edge to edge). On a phone the menu scrolls sideways and the box is the page width. */}
+        <div className="wrap">
+          <div className="w-fit max-w-full">
+            <CatChips items={items} />
+            <Ticker items={breaking} />
+          </div>
+        </div>
       </header>
     </>
   )

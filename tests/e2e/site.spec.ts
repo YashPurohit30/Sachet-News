@@ -117,11 +117,16 @@ test('red News Flash bar: one headline, standing still, no arrow; tapping it ope
   const x = await bar.locator('a').boundingBox()
   await page.waitForTimeout(800)
   expect((await bar.locator('a').boundingBox())?.x).toBe(x?.x) // not scrolling sideways
-  // Same width as the menu bar (Raghav 2026-12-27): starts where the first menu item (होम) starts, never edge to edge.
+  // As wide as the menu items (Raghav 2026-12-27): starts at होम, ends where the menu ends, never edge to edge.
   const home = await page.locator('nav.cats a').first().boundingBox()
+  const nav = await page.locator('nav.cats').boundingBox()
+  const last = await page.locator('nav.cats a').last().boundingBox()
   const vw = page.viewportSize()!.width
   expect(Math.abs((x?.x ?? 0) - (home?.x ?? 0))).toBeLessThanOrEqual(2)
+  expect(Math.abs((x?.x ?? 0) + (x?.width ?? 0) - ((nav?.x ?? 0) + (nav?.width ?? 0)))).toBeLessThanOrEqual(2)
   expect((x?.x ?? 0) + (x?.width ?? 0)).toBeLessThanOrEqual(vw - 10)
+  // when every section fits (no sideways scroll), the bar ends exactly at the last section
+  if ((last?.x ?? 0) + (last?.width ?? 0) <= (nav?.x ?? 0) + (nav?.width ?? 0)) expect(Math.abs((x?.x ?? 0) + (x?.width ?? 0) - ((last?.x ?? 0) + (last?.width ?? 0)))).toBeLessThanOrEqual(2)
   await bar.locator('a').click()
   await page.waitForURL(/\/news-flash$/)
   await expect(page.locator('h1')).toContainText('News Flash')
