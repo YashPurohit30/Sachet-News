@@ -56,7 +56,7 @@ PostgreSQL through Payload's Drizzle adapter. Tables are generated from the coll
 Upload (JPEG, PNG, WebP, GIF, AVIF; no SVG) with sizes `thumb` 400×225, `card` 800×450, `hero` 1280×720; `alt` and `credit` required. The original is shrunk on upload to at most 1600 px on the longer side (`resizeOptions`, never enlarged), about a third of the storage of a camera-size photo.
 
 ## Collection: `users`
-Payload auth; `role` = admin / editor / reporter (writer/intern, cannot publish).
+Payload auth; `role` = admin / editor / reporter (writer/intern, cannot publish). `bio` (textarea, max 600, migration `20261227_062222_user_bio`, Raghav 2026-12-27): each person edits their own; on save an `afterChange` hook copies it to the linked `authorProfile` (`authors.bio`), which the author page shows. While empty, an `afterRead` field hook shows the linked author's current bio, so the form starts from what the website shows.
 
 ## Global: `site-settings`
 `siteName`, `tagline`, `homeSections.*` toggles, `rates[]`, `social.*` (links; `social.x` also gives the `twitter:site` handle; the footer shows an icon only for a field holding an http(s) link, so an empty field hides it), `facebookAppId` (numbers only, optional → `fb:app_id`; kept out of `social` so it never lands in the organisation's `sameAs`), `organization.*` (publisher identity, logo).

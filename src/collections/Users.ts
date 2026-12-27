@@ -8,6 +8,18 @@ export const Users: CollectionConfig = {
   // Relaxed on request: 20 wrong passwords before a lock, and the lock lasts only 2 minutes (default was 5 attempts / 10 minutes).
   auth: { maxLoginAttempts: 20, lockTime: 2 * 60 * 1000 },
   hooks: {
+    // The website renders the Author profile, so a bio saved here is copied onto the linked Author (the author page then shows it).
+    afterChange: [
+      async ({ doc, req }) => {
+        const bio = typeof doc.bio === 'string' ? doc.bio.trim() : ''
+        const ap = doc.authorProfile as { id?: number | string } | number | string | null | undefined
+        const authorId = ap && typeof ap === 'object' ? ap.id : ap
+        if (!bio || !authorId) return doc
+        const current = await req.payload.findByID({ collection: 'authors', id: authorId, depth: 0, overrideAccess: true, req })
+        if (current.bio !== bio) await req.payload.update({ collection: 'authors', id: authorId, data: { bio }, overrideAccess: true, req })
+        return doc
+      },
+    ],
     // Inactive team members cannot log in.
     beforeLogin: [
       ({ user }) => {
@@ -33,6 +45,26 @@ export const Users: CollectionConfig = {
     { name: 'phone', type: 'text', label: 'Contact number', access: { update: isAdminField, read: ({ req, id, doc }) => (req.user as { role?: string } | null)?.role === 'admin' || (!!req.user && String(req.user.id) === String(id ?? (doc as { id?: unknown } | undefined)?.id)) } }, // only admin and the person see a number
     { name: 'active', type: 'checkbox', defaultValue: true, label: 'Active (untick to block login)', access: { update: isAdminField } },
     { name: 'authorProfile', type: 'relationship', relationTo: 'authors', label: 'Author profile (byline)', access: { update: isAdminField }, admin: { description: 'New stories by this person get this byline by default.' } },
+    {
+      name: 'bio',
+      type: 'textarea',
+      label: 'Bio (shown on the website under the author name)',
+      maxLength: 600,
+      admin: { description: 'Short real bio. After Save it is copied to the linked Author profile, so it shows on the author page. Leave empty to keep the Author profile bio as it is.' },
+      hooks: {
+        // Nothing saved here yet: show the linked Author profile's current bio, so the person edits what the website shows.
+        afterRead: [
+          async ({ value, data, req }) => {
+            if (typeof value === 'string' && value.trim()) return value
+            const ap = (data as { authorProfile?: { id?: number | string; bio?: string } | number | string | null } | undefined)?.authorProfile
+            if (ap && typeof ap === 'object' && typeof ap.bio === 'string') return ap.bio
+            if (ap == null || typeof ap === 'object') return value
+            const author = await req.payload.findByID({ collection: 'authors', id: ap, depth: 0, overrideAccess: true, req, select: { bio: true } }).catch(() => null)
+            return author?.bio ?? value
+          },
+        ],
+      },
+    },
     {
       name: 'role',
       type: 'select',

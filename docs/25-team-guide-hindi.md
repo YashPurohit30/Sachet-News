@@ -41,6 +41,7 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - **Articles लिस्ट के टैब:** Published · Drafts · **Scheduled** (जो ख़बरें तय समय पर पब्लिश होंगी)।
 - **Unused Images:** साइडबार Shortcuts → Unused Images: जो फोटो कहीं use नहीं हो रही, देखकर delete करें।
 - **Team फ़ील्ड:** Designation, Contact, Active (बंद करने पर लॉगिन रुकता है), Author profile (उसकी नई ख़बरों में यही byline पहले से चुना रहता है)।
+- **अपना Bio (27 Dec से):** ऊपर दाईं ओर अपनी फ़ोटो → Account (अपनी प्रोफ़ाइल) → **Bio** में अपना असली परिचय लिखें → **Save**। यही परिचय वेबसाइट पर आपके लेखक पेज पर नाम के नीचे दिखता है। (Author profile जुड़ा होना चाहिए; न जुड़ा हो तो Admin जोड़ दे।)
 - **Display Order:** drag & drop भी चलता है।
 - **Schedule (27 Dec से):** ख़बर खोलें → **Publish** के बगल में **Schedule** → तारीख़ और समय चुनें (भारत का समय, IST) → **Save**। ख़बर अपने-आप सेव होती है, जाँच होती है (फ़ोटो, टैग, SEO), window बंद होती है और **Scheduled** लिस्ट खुलती है। ख़बर उसी समय अपने-आप लाइव होगी (सर्वर हर मिनट देखता है)। कुछ कमी हो तो window में वजह लिखी आती है, ठीक करके फिर Save करें। समय बदलना हो तो फिर Schedule दबाकर नया समय चुनें (पुराना हट जाता है); रोकना हो तो Schedule → **Remove schedule**।
 

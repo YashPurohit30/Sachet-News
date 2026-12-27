@@ -343,6 +343,20 @@ describe('SEO audit 2026-12-23', () => {
     expect(html, 'byline links to the author page (desk too)').toContain(`href="/author/${author.slug}"`)
     expect(ldTypes(html)).toContain('NewsArticle')
   })
+  it('profile Bio (Raghav 2026-12-27): shows the author bio, an editor saves their own, it appears on the author page', async () => {
+    const a = await call('/api/authors', { method: 'POST', token: admin, body: { name: `बायो लेखक ${RUN}`, slug: `bio-writer-${RUN}`, bio: 'पुराना बायो' } })
+    expect(a.status, a.text.slice(0, 200)).toBe(201)
+    const me = (await call('/api/users/me', { token: editor })).json.user
+    expect((await call(`/api/users/${me.id}`, { method: 'PATCH', token: admin, body: { authorProfile: a.json.doc.id } })).status).toBe(200)
+    expect((await call(`/api/users/${me.id}?depth=0`, { token: editor })).json.bio, 'empty profile bio shows the author bio').toBe('पुराना बायो')
+    const bio = `दस साल से राजनीति और प्रशासन पर रिपोर्टिंग ${RUN}`
+    const saved = await call(`/api/users/${me.id}`, { method: 'PATCH', token: editor, body: { bio } })
+    expect(saved.status, saved.text.slice(0, 200)).toBe(200)
+    expect((await call(`/api/authors/${a.json.doc.id}?depth=0`)).json.bio, 'copied to the author profile').toBe(bio)
+    expect((await call(`/api/users/${me.id}`, { method: 'PATCH', token: reporter, body: { bio: 'x' } })).status, "nobody edits someone else's bio").toBe(403)
+    await publish(editor, { author: a.json.doc.id })
+    expect((await call(`/author/bio-writer-${RUN}`)).text, 'shown on the author page').toContain(bio)
+  })
   it('twitter:site and fb:app_id come from Site settings; twitter:creator from the author', async () => {
     const bad = await call('/api/globals/site-settings', { method: 'POST', token: admin, body: { facebookAppId: 'abc' } })
     expect(bad.status, 'App ID must be numbers').toBe(400)

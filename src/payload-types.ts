@@ -440,6 +440,10 @@ export interface User {
    */
   authorProfile?: (number | null) | Author;
   /**
+   * Short real bio. After Save it is copied to the linked Author profile, so it shows on the author page. Leave empty to keep the Author profile bio as it is.
+   */
+  bio?: string | null;
+  /**
    * Role change: select + Save. Then use "Log out this user everywhere" below so it applies at once.
    */
   role: 'admin' | 'editor' | 'reporter';
@@ -1205,6 +1209,7 @@ export interface UsersSelect<T extends boolean = true> {
   phone?: T;
   active?: T;
   authorProfile?: T;
+  bio?: T;
   role?: T;
   updatedAt?: T;
   createdAt?: T;
