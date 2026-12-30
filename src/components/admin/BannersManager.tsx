@@ -2,7 +2,8 @@
 import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect, useState } from 'react'
 
-export type BannerRow = { id: number | string; placement: string; url: string; expiresAt: string | null; active: boolean; imageUrl: string | null }
+export type BannerRow = { id: number | string; placement: string; url: string; expiresAt: string | null; active: boolean; imageUrl: string | null; categories: number[] }
+export type BannerCategory = { id: number; name: string }
 
 type Device = 'desktop' | 'mobile'
 type Column = { key: 'left' | 'right' | 'center'; title: string; sizes: string[] }
@@ -13,16 +14,16 @@ const LAYOUT: Record<Device, Column[]> = {
   ],
   mobile: [{ key: 'center', title: 'Center', sizes: ['300x50', '300x250', '300x600'] }],
 }
-const WHERE: Record<string, string> = {
-  desktop_left_728x90: 'Top of every page',
-  desktop_left_728x180: 'Middle of the home page and inside stories',
-  desktop_right_300x50: 'Side column of story and list pages',
-  desktop_right_300x250: 'Side column of story and list pages',
-  desktop_right_300x600: 'Side column of story and list pages',
-  mobile_center_300x50: 'Top of every page',
-  mobile_center_300x250: 'Middle of the home page and inside stories',
-  mobile_center_300x600: 'Inside stories',
+/** Where a placement shows (AdSlot.tsx): "all" = every page with that slot, else one category's page and its stories.
+ *  Home and in-story slots are off since 2026-12-26, so those sizes show nowhere for now. */
+const OFF = 'Not on the website at the moment (home page and in-story ads are off)'
+const whereOf = (p: string, cat: string | null) => {
+  if (p === 'desktop_left_728x90' || p === 'mobile_center_300x50') return cat ? `Top of the ${cat} category page` : 'Top of category, latest and author pages'
+  if (p.startsWith('desktop_right_')) return cat ? `Side column of the ${cat} page and ${cat} stories` : 'Side column of story and list pages'
+  return OFF
 }
+/** "all" = banner with no category; else the id of its (first) category. */
+const scopeOf = (r: BannerRow) => (r.categories.length ? String(r.categories[0]) : 'all')
 const nice = (placement: string) => placement.replace(/_/g, ' ')
 
 /** What is typed for one placement. Kept for all placements, so changing size or tab never loses it; Save stores every changed one. */
@@ -72,24 +73,34 @@ function Pic({ device, col, size }: { device: Device; col: Column['key']; size: 
   )
 }
 
-export default function BannersManager({ initial }: { initial: BannerRow[] }) {
+// open each column on a size that already has a banner in this scope
+const sizesFor = (rows: BannerRow[], scope: string) =>
+  Object.fromEntries((Object.keys(LAYOUT) as Device[]).flatMap((d) => LAYOUT[d].map((c) => [`${d}_${c.key}`, c.sizes.find((s) => rows.some((r) => r.placement === `${d}_${c.key}_${s}` && scopeOf(r) === scope)) ?? c.sizes[0]])))
+
+export default function BannersManager({ initial, categories = [] }: { initial: BannerRow[]; categories?: BannerCategory[] }) {
   const [tab, setTab] = useState<Device>('desktop')
   const [rows, setRows] = useState(initial)
+  // Drafts are keyed "scope|placement", so typing in one category is kept while another is open; one Save stores all.
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
-  const rowOf = (p: string) => rows.find((r) => r.placement === p)
-  const [sizes, setSizes] = useState<Record<string, string>>(() =>
-    // open each column on a size that already has a banner
-    Object.fromEntries((Object.keys(LAYOUT) as Device[]).flatMap((d) => LAYOUT[d].map((c) => [`${d}_${c.key}`, c.sizes.find((s) => initial.some((r) => r.placement === `${d}_${c.key}_${s}`)) ?? c.sizes[0]]))),
-  )
+  const [scope, setScope] = useState('all')
+  const catName = (s: string) => (s === 'all' ? null : categories.find((c) => String(c.id) === s)?.name ?? `category ${s}`)
+  const keyOf = (p: string, s = scope) => `${s}|${p}`
+  const rowOf = (p: string, s = scope) => rows.find((r) => r.placement === p && scopeOf(r) === s)
+  const [sizes, setSizes] = useState<Record<string, string>>(() => sizesFor(initial, 'all'))
+  const openScope = (s: string) => {
+    setScope(s)
+    setSizes(sizesFor(rows, s))
+  }
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const { setStepNav } = useStepNav()
   useEffect(() => setStepNav([{ label: 'Banners' }]), [setStepNav])
 
-  const get = (p: string) => drafts[p] ?? draftOf(rowOf(p))
+  const get = (p: string) => drafts[keyOf(p)] ?? draftOf(rowOf(p))
   const set = (p: string, change: Partial<Draft>) => {
     setMsg(null)
-    setDrafts((all) => ({ ...all, [p]: { ...(all[p] ?? draftOf(rowOf(p))), dirty: true, error: '', ...change } }))
+    const k = keyOf(p)
+    setDrafts((all) => ({ ...all, [k]: { ...(all[k] ?? draftOf(rowOf(p))), dirty: true, error: '', ...change } }))
   }
   const dirty = Object.keys(drafts).filter((p) => drafts[p].dirty)
   useEffect(() => {
@@ -117,9 +128,10 @@ export default function BannersManager({ initial }: { initial: BannerRow[] }) {
     if (!dirty.length) return setMsg({ ok: true, t: 'Nothing to save: no changes made.' })
     setBusy(true)
     let failed = 0
-    for (const p of dirty) {
-      const d = drafts[p]
-      const row = rowOf(p)
+    for (const k of dirty) {
+      const [s, p] = k.split('|')
+      const d = drafts[k]
+      const row = rowOf(p, s)
       try {
         if (!d.file && !row) throw new Error('Add a banner image first.')
         if (d.url && !/^https?:\/\/\S+$/.test(d.url)) throw new Error('Banner URL must start with http:// or https://')
@@ -130,17 +142,23 @@ export default function BannersManager({ initial }: { initial: BannerRow[] }) {
           fd.append('_payload', JSON.stringify({ alt: `Banner ${nice(p)}`, credit: 'Advertisement' }))
           image = (await api('/media', { method: 'POST', body: fd })).doc.id
         }
-        // An existing banner keeps its own name, pages and categories.
-        const data = { ...(row ? {} : { name: `Banner ${nice(p)}`, placement: p }), url: d.url || null, expiresAt: endOfDay(d.exp), active: d.active, ...(image ? { image } : {}) }
+        // An existing banner keeps its own name, pages and categories; a new one gets the open scope's category.
+        const cat = catName(s)
+        const fresh = { name: `Banner ${nice(p)}${cat ? ` · ${cat}` : ''}`, placement: p, categories: s === 'all' ? [] : [Number(s)] }
+        const data = { ...(row ? {} : fresh), url: d.url || null, expiresAt: endOfDay(d.exp), active: d.active, ...(image ? { image } : {}) }
         const { doc } = await api(`/banners${row ? `/${row.id}` : ''}?depth=1`, { method: row ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-        const saved: BannerRow = { id: doc.id, placement: p, url: doc.url ?? '', expiresAt: doc.expiresAt ?? null, active: doc.active !== false, imageUrl: doc.image?.url ?? null }
+        const saved: BannerRow = {
+          id: doc.id, placement: p, url: doc.url ?? '', expiresAt: doc.expiresAt ?? null, active: doc.active !== false, imageUrl: doc.image?.url ?? null,
+          categories: (doc.categories ?? []).map((c: { id: number } | number) => (typeof c === 'object' ? c.id : c)),
+        }
         setRows((l) => (row ? l.map((x) => (x.id === row.id ? saved : x)) : [...l, saved]))
-        setDrafts((all) => ({ ...all, [p]: draftOf(saved) }))
+        setDrafts((all) => ({ ...all, [k]: draftOf(saved) }))
       } catch (e) {
         failed++
-        setDrafts((all) => ({ ...all, [p]: { ...all[p], error: (e as Error).message } }))
-        // show the problem: open the tab and size it belongs to
+        setDrafts((all) => ({ ...all, [k]: { ...all[k], error: (e as Error).message } }))
+        // show the problem: open the scope, tab and size it belongs to
         const [device, col, size] = p.split('_')
+        setScope(s)
         setTab(device as Device)
         setSizes((s) => ({ ...s, [`${device}_${col}`]: size }))
       }
@@ -158,7 +176,7 @@ export default function BannersManager({ initial }: { initial: BannerRow[] }) {
       if (row) await api(`/banners/${row.id}`, { method: 'DELETE' })
       const left = rows.filter((x) => x.id !== row?.id)
       setRows(left)
-      setDrafts((all) => ({ ...all, [p]: draftOf(left.find((x) => x.placement === p)) }))
+      setDrafts((all) => ({ ...all, [keyOf(p)]: draftOf(left.find((x) => x.placement === p && scopeOf(x) === scope)) }))
       setMsg({ ok: true, t: 'Banner removed.' })
     } catch (e) {
       setMsg({ ok: false, t: (e as Error).message })
@@ -174,8 +192,22 @@ export default function BannersManager({ initial }: { initial: BannerRow[] }) {
             <button key={t} type="button" role="tab" aria-selected={tab === t} className="sn-bn__tab" onClick={() => setTab(t)}>{t === 'desktop' ? 'Desktop' : 'Mobile'}</button>
           ))}
         </div>
+        <label className="sn-bn__scope">
+          <span>Show on</span>
+          <select value={scope} onChange={(e) => openScope(e.target.value)}>
+            <option value="all">All pages{rows.some((r) => scopeOf(r) === 'all') ? ' ✓' : ''}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={String(c.id)}>Only {c.name}{rows.some((r) => scopeOf(r) === String(c.id)) ? ' ✓' : ''}</option>
+            ))}
+          </select>
+        </label>
         <button type="button" className="sn-bn__save" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
       </div>
+      <p className="sn-bn__hint">
+        {scope === 'all'
+          ? 'These banners show on every page that has the slot. To show a banner only on one category, pick it under "Show on".'
+          : `These banners show only on the ${catName(scope)} category page and ${catName(scope)} stories. There they replace the "All pages" banner of the same size; other pages keep the "All pages" banner.`}
+      </p>
       <p role="status" className={`sn-bn__msg${msg && !msg.ok ? ' sn-bn__msg--bad' : ''}`}>{msg?.t}</p>
 
       <div className={`sn-bn__cols sn-bn__cols--${tab}`}>
@@ -213,7 +245,7 @@ export default function BannersManager({ initial }: { initial: BannerRow[] }) {
                   )}
                 </div>
               </div>
-              <p className="sn-bn__note">{size.replace('x', '×')} px · {WHERE[p]}{d.preview ? ' · tap the image to change it' : ''}</p>
+              <p className="sn-bn__note">{size.replace('x', '×')} px · {whereOf(p, catName(scope))}{d.preview ? ' · tap the image to change it' : ''}</p>
               {d.error && <p role="alert" className="sn-bn__err">{d.error}</p>}
               <div className="sn-bn__sizes" role="group" aria-label={`${c.title} size`}>
                 {c.sizes.map((s) => (

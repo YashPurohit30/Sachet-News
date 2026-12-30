@@ -161,9 +161,18 @@ html[data-sn-breaking] .doc-controls__popup, .collection-edit--articles .doc-con
 .sn-bn {
   --sn-bn-blue: #0f4fa8;
   &__bar {
-    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-bottom: 8px;
     background: var(--theme-bg); border-bottom: 1px solid var(--theme-elevation-150);
   }
+  // "Show on: All pages / Only <category>": which set of banners the screen edits
+  &__scope {
+    display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 14px; color: var(--theme-elevation-600);
+    select {
+      min-height: 40px; max-width: min(260px, 60vw); padding: 0 10px; border: 1px solid var(--theme-elevation-200); border-radius: 8px;
+      background: var(--theme-input-bg); color: var(--theme-text); font-size: 16px; // 16px: iPhone does not zoom in
+    }
+  }
+  &__hint { margin: 12px 0 0; color: var(--theme-elevation-600); font-size: 14px; line-height: 1.5; }
   &__tab {
     min-height: 48px; padding: 0 4px; margin-right: 24px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--theme-text); font-size: 16px; cursor: pointer;
     &[aria-selected='true'] { border-color: var(--theme-text); font-weight: 700; }

@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 /** The CMS at phone and desktop width: every screen opens cleanly, and the real newsroom flows work by tapping. */
@@ -495,5 +496,60 @@ test('the story form does not offer a category that is hidden from the menu (cri
     await expect(options.filter({ hasText: hidden })).toHaveCount(0)
   } finally {
     await request.delete(`/api/categories/${id}`, { headers: H })
+  }
+})
+
+/** A plain red PNG of exactly w×h px (the Banners screen refuses any other size). */
+function solidPng(w: number, h: number) {
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0 })
+  const crc = (b: Buffer) => { let c = 0xffffffff; for (const x of b) c = crcTable[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0 }
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length)
+    const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td))
+    return Buffer.concat([len, td, c])
+  }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: w }, () => [200, 16, 46]).flat())])
+  const raw = Buffer.concat(Array.from({ length: h }, () => row))
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
+}
+
+test('Banners: a banner saved under "Only <category>" shows only on that category, the "All pages" set stays empty (2026-12-30)', async ({ page, request }, info) => {
+  // each screen size uses its own category, so the two runs never edit the same banner
+  const [slug, name] = info.project.name === 'mobile' ? ['uttarakhand', 'उत्तराखंड'] : ['bihar', 'बिहार']
+  const link = `https://example.com/cat-banner-${RUN}-${info.project.name}`
+  const admin = await apiLogin(request, ADMIN.email, ADMIN.password)
+  const H = { Authorization: `JWT ${admin}` }
+  const cat = (await (await request.get(`/api/categories?where[slug][equals]=${slug}&depth=0`, { headers: H })).json()).docs[0]
+  expect(cat, `seed category ${slug}`).toBeTruthy()
+  let id: number | undefined
+  try {
+    const errors = watch(page)
+    await uiLogin(page, editorEmail, PW)
+    await page.goto('/admin/banners')
+    await page.getByLabel('Show on').selectOption(String(cat.id)) // option text gets a ✓ once the category has a banner
+    await expect(page.getByText(`show only on the ${name} category page`)).toBeVisible()
+    await page.getByRole('tab', { name: 'Mobile' }).click()
+    const center = page.getByRole('region', { name: 'Center' })
+    await center.locator('input[type=file]').setInputFiles({ name: 'ad-300x50.png', mimeType: 'image/png', buffer: solidPng(300, 50) })
+    await expect(center.getByAltText(/Banner\. Tap to change/)).toBeVisible()
+    await expect(center.getByText(`Top of the ${name} category page`)).toBeVisible()
+    await center.getByPlaceholder('Enter URL').fill(link)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.locator('.sn-bn__msg')).toContainText('Saved', { timeout: 30_000 })
+    const saved = (await (await request.get(`/api/banners?where[url][equals]=${encodeURIComponent(link)}&depth=0`, { headers: H })).json()).docs[0]
+    expect(saved?.placement).toBe('mobile_center_300x50')
+    expect(saved?.categories).toEqual([cat.id])
+    id = saved.id
+    // the "All pages" set has no banner in that slot
+    await page.getByLabel('Show on').selectOption('all')
+    await expect(center.getByText('Add Banner Image')).toBeVisible()
+    expect(await overflow(page), 'no sideways scroll').toBeLessThanOrEqual(1)
+    expect(errors).toEqual([])
+    // the website: on that category, not elsewhere
+    await expect.poll(async () => (await (await request.get(`/${slug}`)).text()).includes(link), { timeout: 30_000 }).toBe(true)
+    expect((await (await request.get('/latest')).text()).includes(link)).toBe(false)
+  } finally {
+    if (id) await request.delete(`/api/banners/${id}`, { headers: H })
   }
 })

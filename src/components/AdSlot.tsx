@@ -40,6 +40,13 @@ const MOBILE: Record<Kind, Placement[]> = { top: ['mobile_center_300x50'], mid: 
 const matches = (b: Banner, page: AdPage, categoryIds: number[]) =>
   (!b.pages?.length || b.pages.includes(page)) && (!b.categories?.length || b.categories.some((c) => categoryIds.includes(idOf(c))))
 
+/** Banners that fit this page, a category banner before an "all pages" one of the same placement (2026-12-30: an
+ *  Uttarakhand banner replaces the general one on Uttarakhand pages only). Within each group the priority order stays. */
+const fitting = async (page: AdPage, categoryIds: number[]) => {
+  const list = (await activeBanners()).filter((x) => matches(x, page, categoryIds))
+  return [...list.filter((x) => x.categories?.length), ...list.filter((x) => !x.categories?.length)]
+}
+
 function Live({ b, eager }: { b: Banner; eager?: boolean }) {
   const m = b.image as Media | null
   const { w, h } = sizeOf(b.placement)
@@ -61,7 +68,7 @@ function Live({ b, eager }: { b: Banner; eager?: boolean }) {
  * removed everywhere; the space appears only when a real banner is added in Banners).
  */
 export async function AdSlot({ kind, page, categoryIds = [] }: { kind: Kind; page: AdPage; categoryIds?: number[] }) {
-  const banners = (await activeBanners()).filter((x) => matches(x, page, categoryIds))
+  const banners = await fitting(page, categoryIds)
   const d = banners.find((x) => DESKTOP[kind].includes(x.placement))
   const m = MOBILE[kind].map((p) => banners.find((x) => x.placement === p)).find(Boolean)
   if (!d && !m) return null
@@ -73,9 +80,11 @@ export async function AdSlot({ kind, page, categoryIds = [] }: { kind: Kind; pag
   )
 }
 
-/** Desktop · Right column banners for a page (shown as a side rail on large screens). Empty = no rail. */
+/** Desktop · Right column banners for a page (shown as a side rail on large screens), one per size: a category banner
+ *  wins over the "all pages" banner of that size. Empty = no rail. */
 export async function railBanners(page: AdPage, categoryIds: number[] = []): Promise<Banner[]> {
-  return (await activeBanners()).filter((x) => x.placement.startsWith('desktop_right_') && matches(x, page, categoryIds))
+  const seen = new Set<string>()
+  return (await fitting(page, categoryIds)).filter((x) => x.placement.startsWith('desktop_right_') && !seen.has(x.placement) && seen.add(x.placement))
 }
 
 export function AdRail({ items }: { items: Banner[] }) {

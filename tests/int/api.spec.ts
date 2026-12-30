@@ -609,6 +609,40 @@ describe('newsroom workflows', () => {
     expect(after, 'no banner = no ad box at all (2026-12-26)').not.toContain('aria-label="विज्ञापन"')
     await call(`/api/banners/${b.json.doc.id}`, { method: 'DELETE', token: editor })
   })
+  it('a category banner shows only on that category and replaces the "all pages" banner there (2026-12-30)', async () => {
+    const cats = (await call('/api/categories?limit=50&depth=0', { token: admin })).json.docs as Json[]
+    const uk = cats.find((c) => c.slug === 'uttarakhand')!
+    const bihar = cats.find((c) => c.slug === 'bihar')!
+    expect(uk && bihar, 'seed categories uttarakhand + bihar').toBeTruthy()
+    const ids: number[] = []
+    const add = async (placement: string, url: string, categories: number[] = []) => {
+      const r = await call('/api/banners', { method: 'POST', token: editor, body: { name: `Test ${url}`, placement, image: media.id, url, active: true, categories } })
+      expect(r.status, r.text.slice(0, 200)).toBe(201)
+      ids.push(r.json.doc.id)
+    }
+    try {
+      const allTop = `https://example.com/all-top-${RUN}`, ukTop = `https://example.com/uk-top-${RUN}`
+      const allRail = `https://example.com/all-rail-${RUN}`, ukRail = `https://example.com/uk-rail-${RUN}`
+      await add('mobile_center_300x50', allTop)
+      await add('mobile_center_300x50', ukTop, [uk.id])
+      await add('desktop_right_300x250', allRail)
+      await add('desktop_right_300x250', ukRail, [uk.id])
+      const ukPage = (await call('/uttarakhand')).text
+      expect(ukPage, 'Uttarakhand page: its own top banner').toContain(ukTop)
+      expect(ukPage, 'Uttarakhand page: the general top banner is replaced').not.toContain(allTop)
+      expect(ukPage, 'Uttarakhand page: its own side banner').toContain(ukRail)
+      expect(ukPage, 'one side banner per size').not.toContain(allRail)
+      for (const path of ['/bihar', '/latest']) {
+        const html = (await call(path)).text
+        expect(html, `${path}: general banners`).toContain(allTop)
+        expect(html, `${path}: general side banner`).toContain(allRail)
+        expect(html, `${path}: no Uttarakhand banner`).not.toContain(ukTop)
+        expect(html, `${path}: no Uttarakhand side banner`).not.toContain(ukRail)
+      }
+    } finally {
+      for (const id of ids) await call(`/api/banners/${id}`, { method: 'DELETE', token: editor })
+    }
+  })
   it('newsletter sign-up: validates, ignores bots, does not reveal existing emails, rate-limits', async () => {
     const sub = (body: Json) => call('/subscribe', { method: 'POST', body })
     expect((await sub({ email: 'not-an-email' })).status).toBe(400)
