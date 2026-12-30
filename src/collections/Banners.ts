@@ -3,9 +3,9 @@ import { isEditorOrAdmin, isStaff } from '../access'
 import { refreshAll } from '../lib/revalidate'
 
 /**
- * Direct-sold / house banners (Publive "Banners"). Each banner fills one of the fixed ad slots
- * (sizes are reserved in CSS, so no layout shift). No active banner → the slot shows the placeholder
- * (later: AdSense / Ad Manager code).
+ * Direct-sold / house banners (Publive "Banners"). A fixed-size banner fills one of the fixed ad slots (its size is
+ * reserved, so no layout shift). "Any size" banners (any_*) are shown full width at their own shape and stack in their
+ * spot; `device` says on which screens. No active banner → nothing is shown.
  */
 export const Banners: CollectionConfig = {
   slug: 'banners',
@@ -36,8 +36,24 @@ export const Banners: CollectionConfig = {
         { label: 'Mobile · Center · 300×50 (top of page)', value: 'mobile_center_300x50' },
         { label: 'Mobile · Center · 300×250 (middle of page / inside story)', value: 'mobile_center_300x250' },
         { label: 'Mobile · Center · 300×600 (inside story)', value: 'mobile_center_300x600' },
+        // "Any size" ads (Raghav 2026-12-30): any picture, shown full width at its own shape, several stacked in one spot.
+        { label: 'Any size · Inside the story (after the 2nd paragraph)', value: 'any_story_middle' },
+        { label: 'Any size · End of the story', value: 'any_story_end' },
+        { label: 'Any size · Top of category and list pages', value: 'any_page_top' },
       ],
-      admin: { description: 'The image must be exactly the size in the placement. A banner for Desktop does not show on mobile and the other way round – add one banner per device.' },
+      admin: { description: 'Fixed sizes: the image must be exactly the size in the placement, and a Desktop banner does not show on mobile (one banner per device). "Any size": any picture, shown full width; pick the device below.' },
+    },
+    {
+      name: 'device',
+      type: 'select',
+      defaultValue: 'both',
+      label: 'Device ("Any size" ads only)',
+      options: [
+        { label: 'Desktop + Mobile', value: 'both' },
+        { label: 'Desktop only', value: 'desktop' },
+        { label: 'Mobile only', value: 'mobile' },
+      ],
+      admin: { description: 'One picture for both screens: it fits the screen width by itself and phones get a smaller, lighter copy. Fixed-size placements ignore this (their device is in the placement).' },
     },
     {
       name: 'pages',
@@ -60,7 +76,7 @@ export const Banners: CollectionConfig = {
       label: 'Only for these categories (optional)',
       admin: { description: 'E.g. a Bihar shop → only on Bihar category pages and Bihar stories. Empty = all.' },
     },
-    { name: 'image', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } }, required: true, label: 'Banner image (exact size of the placement)' },
+    { name: 'image', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } }, required: true, label: 'Banner image (fixed sizes: exactly that size; "Any size": any picture)' },
     {
       name: 'url',
       type: 'text',

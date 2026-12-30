@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/JsonLd'
-import { AdSlot } from '@/components/AdSlot'
+import { AdSlot, FlexAds } from '@/components/AdSlot'
 import { SITE_NAME_HI, SITE_URL, authorUrl, getPayloadClient } from '@/lib/site'
 import { authorLd, breadcrumbLd, mediaUrl } from '@/lib/schema'
 import { authorXHandle, pageMeta, pageSuffix, robotsMeta } from '@/lib/seo'
@@ -60,6 +60,7 @@ export default async function AuthorPage({ params, searchParams }: Props) {
       <JsonLd data={authorLd(au)} />
       <JsonLd data={breadcrumbLd([{ name: 'होम', url: SITE_URL }, { name: au.name, url: authorUrl(au.slug) }])} />
       <AdSlot kind="top" page="author" />
+      <FlexAds spot="any_page_top" page="author" eager />
       <div className="mx-auto mt-[22px] max-w-[760px]">
         <nav className="mb-3 flex gap-1.5 text-[13px] text-ink3" aria-label="ब्रेडक्रम्ब"><Link className="font-semibold text-red" href="/">होम</Link> › लेखक › {au.name}</nav>
         <header className="flex flex-col gap-4 rounded-[14px] border border-line bg-card p-4 sm:flex-row sm:items-start">

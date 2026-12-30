@@ -4,7 +4,7 @@ import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
 import BannersManager, { type BannerRow, type BannerCategory } from './BannersManager'
 
-/** Admin → Banners (Publive style): Desktop / Mobile tabs, one banner per placement for "All pages" and one per placement for each category. */
+/** Admin → Banners (Publive style): Desktop / Mobile / Any size tabs, one fixed-size banner per placement for "All pages" and one per placement for each category. */
 export default async function BannersView({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   const role = (req.user as { role?: string } | null)?.role
@@ -23,6 +23,7 @@ export default async function BannersView({ initPageResult, params, searchParams
       active: d.active !== false,
       imageUrl: typeof d.image === 'object' && d.image ? d.image.url ?? null : null,
       categories: (d.categories ?? []).map((c) => (typeof c === 'object' ? c.id : c)),
+      device: d.device ?? 'both',
     }))
   }
   return (

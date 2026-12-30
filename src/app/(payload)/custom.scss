@@ -209,6 +209,28 @@ html[data-sn-breaking] .doc-controls__popup, .collection-edit--articles .doc-con
     button[aria-pressed='true'] { border-color: var(--sn-bn-blue); color: var(--theme-text); }
   }
 }
+// Banners → "Any size" tab (FlexBanners.tsx): a list of ad cards per spot
+.sn-fx {
+  display: grid; gap: 36px;
+  &__spot { min-width: 0; h2 { margin: 0; font-size: 18px; } }
+  &__list { display: grid; gap: 20px; margin-top: 16px; }
+  &__card {
+    display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); padding: 14px;
+    border: 1px solid var(--theme-elevation-150); border-radius: 10px; label { display: block; font-size: 14px; }
+    .sn-bn__err { grid-column: 1 / -1; margin: 0; }
+  }
+  &__pic { height: auto !important; min-height: 168px; img { max-height: 320px; } }
+  &__dev {
+    display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 14px; padding: 0; border: 0;
+    legend { margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+    label { display: flex !important; align-items: center; gap: 6px; min-height: 40px; font-size: 15px !important; }
+    input { width: 18px; height: 18px; margin: 0; }
+  }
+  &__add {
+    min-height: 44px; margin-top: 14px; padding: 0 18px; border: 1px dashed var(--sn-bn-blue); border-radius: 10px;
+    background: none; color: var(--sn-bn-blue); font-size: 15px; font-weight: 700; cursor: pointer; &:disabled { opacity: .6; }
+  }
+}
 html[data-theme='dark'] .sn-bn { --sn-bn-blue: #5b9bff; }
 
 // Body editor: "Text · H2 · H3 · H4" bar above the line being edited (BlockTypePicker)

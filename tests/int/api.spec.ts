@@ -643,6 +643,52 @@ describe('newsroom workflows', () => {
       for (const id of ids) await call(`/api/banners/${id}`, { method: 'DELETE', token: editor })
     }
   })
+  it('"any size" ads: one upload for desktop + mobile, stacked inside the story, at its end and on top of list pages (2026-12-30)', async () => {
+    const cats = (await call('/api/categories?limit=50&depth=0', { token: admin })).json.docs as Json[]
+    const uk = cats.find((c) => c.slug === 'uttarakhand')!
+    const bihar = cats.find((c) => c.slug === 'bihar')!
+    const storyOf = async (cat: Json) => {
+      const a = (await call(`/api/articles?limit=1&depth=0&where[category][equals]=${cat.id}&where[_status][equals]=published&where[type][not_equals]=live`, { token: admin })).json.docs[0] as Json
+      expect(a, `a published ${cat.slug} story in the seed`).toBeTruthy()
+      return `/${cat.slug}/${a.slug}`
+    }
+    const ids: number[] = []
+    const add = async (placement: string, url: string, extra: Json = {}) => {
+      const r = await call('/api/banners', { method: 'POST', token: editor, body: { name: `Test ${url}`, placement, image: media.id, url, active: true, ...extra } })
+      expect(r.status, r.text.slice(0, 200)).toBe(201)
+      ids.push(r.json.doc.id)
+      return r.json.doc as Json
+    }
+    try {
+      const mid = `https://example.com/any-mid-${RUN}`, endUk = `https://example.com/any-end-uk-${RUN}`
+      const topAll = `https://example.com/any-top-${RUN}`, topUk = `https://example.com/any-top-uk-${RUN}`
+      expect((await add('any_story_middle', mid)).device, 'no device given = Desktop + Mobile').toBe('both')
+      await add('any_story_end', endUk, { device: 'mobile', categories: [uk.id] })
+      await add('any_page_top', topAll)
+      await add('any_page_top', topUk, { device: 'desktop', categories: [uk.id] })
+
+      const ukStory = (await call(await storyOf(uk))).text
+      expect(ukStory, 'all-pages ad inside every story').toContain(mid)
+      expect(ukStory, 'Uttarakhand ad at the end of Uttarakhand stories').toContain(endUk)
+      expect(ukStory.indexOf('data-spot="any_story_middle"'), 'inside the story comes before the end').toBeLessThan(ukStory.indexOf('data-spot="any_story_end"'))
+      expect(ukStory, 'mobile-only ad is hidden on desktop').toMatch(/class="block sm:hidden" data-device="mobile"/)
+      expect(ukStory, 'pictures go through the image optimizer (smaller WebP per screen)').toMatch(/src="\/_next\/image\?url=[^"]+&amp;w=\d+/)
+      const biharStory = (await call(await storyOf(bihar))).text
+      expect(biharStory).toContain(mid)
+      expect(biharStory, 'no Uttarakhand ad on a Bihar story').not.toContain(endUk)
+
+      const ukPage = (await call('/uttarakhand')).text
+      expect(ukPage, 'top of the page: both ads, stacked').toContain(topAll)
+      expect(ukPage.indexOf(topUk), 'the category ad comes first').toBeLessThan(ukPage.indexOf(topAll))
+      expect(ukPage, 'desktop-only ad is hidden on phones').toMatch(/class="hidden sm:block" data-device="desktop"/)
+      expect(ukPage, 'stories are not "any size" ad spots on list pages').not.toContain(mid)
+      const biharPage = (await call('/bihar')).text
+      expect(biharPage).toContain(topAll)
+      expect(biharPage).not.toContain(topUk)
+    } finally {
+      for (const id of ids) await call(`/api/banners/${id}`, { method: 'DELETE', token: editor })
+    }
+  })
   it('newsletter sign-up: validates, ignores bots, does not reveal existing emails, rate-limits', async () => {
     const sub = (body: Json) => call('/subscribe', { method: 'POST', body })
     expect((await sub({ email: 'not-an-email' })).status).toBe(400)

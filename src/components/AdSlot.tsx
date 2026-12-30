@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import Image from 'next/image'
 import type { Banner, Media } from '@/payload-types'
 import { getPayloadClient } from '@/lib/site'
 
@@ -97,5 +98,37 @@ export function AdRail({ items }: { items: Banner[] }) {
         ))}
       </div>
     </aside>
+  )
+}
+
+export type FlexSpot = 'any_story_middle' | 'any_story_end' | 'any_page_top'
+
+/**
+ * "Any size" ads for one spot (Raghav 2026-12-30): any picture, full width (at most 760 px) at its own shape, stacked one
+ * under the other. Category ads come first, then "all pages" ads (priority order inside each group). `device` picks the
+ * screens: one upload can run on desktop and mobile. next/image sends each screen a WebP copy of its own width, so a heavy
+ * upload stays light for phones; width/height keep the space reserved (no layout shift).
+ */
+export async function FlexAds({ spot, page, categoryIds = [], eager = false }: { spot: FlexSpot; page: AdPage; categoryIds?: number[]; eager?: boolean }) {
+  const list = (await fitting(page, categoryIds)).filter((x) => x.placement === spot && typeof x.image === 'object' && x.image?.url)
+  if (!list.length) return null
+  const show = (d: Banner['device']) => (d === 'desktop' ? 'hidden sm:block' : d === 'mobile' ? 'block sm:hidden' : 'block')
+  // the whole block hides on a screen where none of its ads shows, so no empty gap is left there
+  const box = list.every((x) => x.device === 'desktop') ? 'hidden sm:flex' : list.every((x) => x.device === 'mobile') ? 'flex sm:hidden' : 'flex'
+  return (
+    <div className={`ad-flex mx-auto my-5 w-full max-w-[760px] flex-col gap-4 ${box}`} role="complementary" aria-label="विज्ञापन" data-spot={spot}>
+      {list.map((b, n) => {
+        const m = b.image as Media
+        const img = (
+          <Image src={m.url!} alt={m.alt || b.name} width={m.width || 1200} height={m.height || 600} sizes="(max-width: 760px) 100vw, 760px" loading={eager && n === 0 ? 'eager' : 'lazy'} className="block h-auto w-full rounded-lg" />
+        )
+        return (
+          <div key={b.id} className={show(b.device)} data-device={b.device ?? 'both'}>
+            <span className="mb-1 block text-center text-[11px] text-ink3">विज्ञापन</span>
+            {b.url ? <a href={b.url} target="_blank" rel="sponsored noopener" className="block">{img}</a> : img}
+          </div>
+        )
+      })}
+    </div>
   )
 }

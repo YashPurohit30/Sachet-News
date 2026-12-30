@@ -1,11 +1,13 @@
 'use client'
 import { useStepNav } from '@payloadcms/ui'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import FlexBanners, { type FlexApi } from './FlexBanners'
 
-export type BannerRow = { id: number | string; placement: string; url: string; expiresAt: string | null; active: boolean; imageUrl: string | null; categories: number[] }
+export type BannerRow = { id: number | string; placement: string; url: string; expiresAt: string | null; active: boolean; imageUrl: string | null; categories: number[]; device?: string | null }
 export type BannerCategory = { id: number; name: string }
 
 type Device = 'desktop' | 'mobile'
+type Tab = Device | 'any'
 type Column = { key: 'left' | 'right' | 'center'; title: string; sizes: string[] }
 const LAYOUT: Record<Device, Column[]> = {
   desktop: [
@@ -78,7 +80,8 @@ const sizesFor = (rows: BannerRow[], scope: string) =>
   Object.fromEntries((Object.keys(LAYOUT) as Device[]).flatMap((d) => LAYOUT[d].map((c) => [`${d}_${c.key}`, c.sizes.find((s) => rows.some((r) => r.placement === `${d}_${c.key}_${s}` && scopeOf(r) === scope)) ?? c.sizes[0]])))
 
 export default function BannersManager({ initial, categories = [] }: { initial: BannerRow[]; categories?: BannerCategory[] }) {
-  const [tab, setTab] = useState<Device>('desktop')
+  const [tab, setTab] = useState<Tab>('desktop')
+  const flex = useRef<FlexApi | null>(null)
   const [rows, setRows] = useState(initial)
   // Drafts are keyed "scope|placement", so typing in one category is kept while another is open; one Save stores all.
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
@@ -125,7 +128,7 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
 
   const save = async () => {
     setMsg(null)
-    if (!dirty.length) return setMsg({ ok: true, t: 'Nothing to save: no changes made.' })
+    if (!dirty.length && !flex.current?.dirty()) return setMsg({ ok: true, t: 'Nothing to save: no changes made.' })
     setBusy(true)
     let failed = 0
     for (const k of dirty) {
@@ -163,6 +166,10 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
         setSizes((s) => ({ ...s, [`${device}_${col}`]: size }))
       }
     }
+    // "Any size" ads; a failed one stays in its tab with its red note
+    const flexFailed = flex.current ? await flex.current.save() : 0
+    if (flexFailed && !failed) setTab('any')
+    failed += flexFailed
     setBusy(false)
     setMsg(failed ? { ok: false, t: `${failed} banner not saved. See the red note below.` } : { ok: true, t: 'Saved. The website shows it within a minute.' })
   }
@@ -188,8 +195,8 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
     <div className="sn-bn">
       <div className="sn-bn__bar">
         <div role="tablist" aria-label="Device">
-          {(['desktop', 'mobile'] as const).map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className="sn-bn__tab" onClick={() => setTab(t)}>{t === 'desktop' ? 'Desktop' : 'Mobile'}</button>
+          {(['desktop', 'mobile', 'any'] as const).map((t) => (
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className="sn-bn__tab" onClick={() => setTab(t)}>{t === 'desktop' ? 'Desktop' : t === 'mobile' ? 'Mobile' : 'Any size'}</button>
           ))}
         </div>
         <label className="sn-bn__scope">
@@ -204,12 +211,18 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
         <button type="button" className="sn-bn__save" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
       </div>
       <p className="sn-bn__hint">
+        {tab === 'any' && 'Any picture size: the ad fits the screen width by itself, phones get a smaller and lighter copy, and one ad can run on desktop and mobile. '}
         {scope === 'all'
           ? 'These banners show on every page that has the slot. To show a banner only on one category, pick it under "Show on".'
           : `These banners show only on the ${catName(scope)} category page and ${catName(scope)} stories. There they replace the "All pages" banner of the same size; other pages keep the "All pages" banner.`}
       </p>
       <p role="status" className={`sn-bn__msg${msg && !msg.ok ? ' sn-bn__msg--bad' : ''}`}>{msg?.t}</p>
 
+      {/* kept mounted while hidden, so typing in "Any size" survives a tab change */}
+      <div hidden={tab !== 'any'}>
+        <FlexBanners rows={rows} setRows={setRows} scope={scope} catName={catName} busy={busy} apiRef={flex} />
+      </div>
+      {tab !== 'any' && (
       <div className={`sn-bn__cols sn-bn__cols--${tab}`}>
         {LAYOUT[tab].map((c) => {
           const group = `${tab}_${c.key}`
@@ -259,6 +272,7 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
           )
         })}
       </div>
+      )}
     </div>
   )
 }

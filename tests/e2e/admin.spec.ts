@@ -514,6 +514,52 @@ function solidPng(w: number, h: number) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
 }
 
+test('Banners → Any size: a picture of any size, one upload for Desktop + Mobile, shows inside the story (2026-12-30)', async ({ page, request }, info) => {
+  const mobile = info.project.name === 'mobile'
+  const link = `https://example.com/any-ad-${RUN}-${info.project.name}`
+  const admin = await apiLogin(request, ADMIN.email, ADMIN.password)
+  const H = { Authorization: `JWT ${admin}` }
+  const story = (await (await request.get('/api/articles?limit=1&depth=1&where[_status][equals]=published&where[type][not_equals]=live', { headers: H })).json()).docs[0]
+  const path = `/${story.category.slug}/${story.slug}`
+  let id: number | undefined
+  try {
+    const errors = watch(page)
+    await uiLogin(page, editorEmail, PW)
+    await page.goto('/admin/banners')
+    await page.getByRole('tab', { name: 'Any size' }).click()
+    const spot = page.getByRole('region', { name: 'Inside the story' })
+    await spot.getByRole('button', { name: '+ Add an ad here' }).click()
+    const card = spot.locator('.sn-fx__card').last()
+    // an odd size that no fixed slot takes
+    await card.locator('input[type=file]').setInputFiles({ name: 'ad-any.png', mimeType: 'image/png', buffer: solidPng(1000, 520) })
+    await expect(card.getByAltText(/Ad picture\. Tap to change/)).toBeVisible()
+    await expect(card.getByRole('radio', { name: 'Desktop + Mobile' }), 'one upload for both screens by default').toBeChecked()
+    if (!mobile) await card.getByRole('radio', { name: 'Desktop only' }).check()
+    await card.getByPlaceholder('Enter URL').fill(link)
+    expect(await overflow(page), 'no sideways scroll').toBeLessThanOrEqual(1)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.locator('.sn-bn__msg')).toContainText('Saved', { timeout: 30_000 })
+    const saved = (await (await request.get(`/api/banners?where[url][equals]=${encodeURIComponent(link)}&depth=0`, { headers: H })).json()).docs[0]
+    expect(saved?.placement).toBe('any_story_middle')
+    expect(saved?.device).toBe(mobile ? 'both' : 'desktop')
+    id = saved.id
+    await expect(card.getByRole('checkbox', { name: 'Active' }), 'a saved ad can be paused').toBeChecked()
+    expect(errors).toEqual([])
+    // the website: inside the story, full width at its own shape, sent through the image optimizer
+    await expect.poll(async () => (await (await request.get(path)).text()).includes(link), { timeout: 30_000 }).toBe(true)
+    await page.goto(path)
+    const img = page.locator(`a[href="${link}"] img`)
+    await expect(img).toBeVisible()
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true)
+    expect(await img.getAttribute('src')).toContain('/_next/image')
+    const box = (await img.boundingBox())!
+    expect(Math.abs(box.width / box.height - 1000 / 520), 'own shape: not squashed').toBeLessThan(0.02)
+    expect(await overflow(page), 'story page: no sideways scroll').toBeLessThanOrEqual(1)
+  } finally {
+    if (id) await request.delete(`/api/banners/${id}`, { headers: H })
+  }
+})
+
 test('Banners: a banner saved under "Only <category>" shows only on that category, the "All pages" set stays empty (2026-12-30)', async ({ page, request }, info) => {
   // each screen size uses its own category, so the two runs never edit the same banner
   const [slug, name] = info.project.name === 'mobile' ? ['uttarakhand', 'उत्तराखंड'] : ['bihar', 'बिहार']

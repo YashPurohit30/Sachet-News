@@ -591,7 +591,7 @@ export interface Banner {
   id: number;
   name: string;
   /**
-   * The image must be exactly the size in the placement. A banner for Desktop does not show on mobile and the other way round – add one banner per device.
+   * Fixed sizes: the image must be exactly the size in the placement, and a Desktop banner does not show on mobile (one banner per device). "Any size": any picture, shown full width; pick the device below.
    */
   placement:
     | 'desktop_left_728x90'
@@ -601,7 +601,14 @@ export interface Banner {
     | 'desktop_right_300x600'
     | 'mobile_center_300x50'
     | 'mobile_center_300x250'
-    | 'mobile_center_300x600';
+    | 'mobile_center_300x600'
+    | 'any_story_middle'
+    | 'any_story_end'
+    | 'any_page_top';
+  /**
+   * One picture for both screens: it fits the screen width by itself and phones get a smaller, lighter copy. Fixed-size placements ignore this (their device is in the placement).
+   */
+  device?: ('both' | 'desktop' | 'mobile') | null;
   pages?: ('home' | 'category' | 'article' | 'author' | 'list')[] | null;
   /**
    * E.g. a Bihar shop → only on Bihar category pages and Bihar stories. Empty = all.
@@ -1169,6 +1176,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface BannersSelect<T extends boolean = true> {
   name?: T;
   placement?: T;
+  device?: T;
   pages?: T;
   categories?: T;
   image?: T;

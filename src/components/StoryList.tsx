@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Card } from '@/lib/content'
 import { Empty, Section, StoryCard } from './Cards'
-import { AdRail, AdSlot, railBanners, type AdPage } from './AdSlot'
+import { AdRail, AdSlot, FlexAds, railBanners, type AdPage } from './AdSlot'
 
 /** Grid of story cards with crawlable prev/next links (used by category, latest, live, search).
  *  Headings: the list title is the page H1, the first story H2, every other story H3. */
@@ -12,6 +12,7 @@ export async function StoryList({ title, items, base, page = 1, hasNext = false,
   return (
     <>
       <AdSlot kind="top" page={adPage} categoryIds={categoryIds} />
+      <FlexAds spot="any_page_top" page={adPage} categoryIds={categoryIds} eager />
       <div className={rail.length ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-7' : undefined}>
       <div>
       <Section title={title} h1={h1}>

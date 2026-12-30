@@ -4,7 +4,7 @@ import { permanentRedirect } from 'next/navigation'
 import { ArticleBody } from '@/components/ArticleBody'
 import { youtubeId } from '@/lib/youtube'
 import { Section, RowN } from '@/components/Cards'
-import { AdRail, railBanners } from '@/components/AdSlot'
+import { AdRail, FlexAds, railBanners } from '@/components/AdSlot'
 import { captionText } from '@/lib/caption'
 import { ArticleTools } from '@/components/ArticleTools'
 import { ShareBar } from '@/components/ShareBar'
@@ -36,7 +36,8 @@ function splitBody(body: unknown): [LexRoot | null, LexRoot | null] {
 /** The whole story page. Used for the public URL and for the staff-only preview of a saved draft. */
 export async function ArticleView({ a, category, preview }: { a: Article; category?: string; preview?: boolean }) {
   const cat = a.category as Category
-  const rail = await railBanners('article', [cat.id, ...(a.additionalCategories ?? []).map((c) => (typeof c === 'object' ? c.id : c))])
+  const catIds = [cat.id, ...(a.additionalCategories ?? []).map((c) => (typeof c === 'object' ? c.id : c))]
+  const rail = await railBanners('article', catIds)
   const author = a.author as Author
   const authorPhoto = author && typeof author.photo === 'object' ? (author.photo as Media | null) : null
   const editor = typeof a.editedBy === 'object' ? (a.editedBy as Author | null) : null
@@ -154,8 +155,9 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
         </>
       ) : (
         <div className="prose-hi">
-          {/* the ad between the two halves was removed for now (Raghav 2026-12-26) */}
           {head && <ArticleBody data={head as never} />}
+          {/* "Any size" ads after the 2nd paragraph (Raghav 2026-12-30); a short story gets them after its text */}
+          <FlexAds spot="any_story_middle" page="article" categoryIds={catIds} />
           {tail && <ArticleBody data={tail as never} />}
         </div>
       )}
@@ -175,6 +177,7 @@ export async function ArticleView({ a, category, preview }: { a: Article; catego
         </nav>
       )}
       <ShareBar url={articleUrl(cat.slug, a.slug)} title={a.title} />
+      <FlexAds spot="any_story_end" page="article" categoryIds={catIds} />
 
       {related.length > 0 && (
         <Section title="ये भी पढ़ें"><div className="rounded-[14px] border border-line bg-card px-3.5">{related.map((c) => <RowN key={c.id} c={c} />)}</div></Section>
