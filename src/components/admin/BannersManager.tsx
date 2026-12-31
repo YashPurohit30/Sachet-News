@@ -2,12 +2,14 @@
 import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect, useRef, useState } from 'react'
 import FlexBanners, { type FlexApi } from './FlexBanners'
+import BannerHistory from './BannerHistory'
+import { api, dateOnly, endOfDay, pastExpiry, retire } from './bannerApi'
 
 export type BannerRow = { id: number | string; placement: string; url: string; expiresAt: string | null; active: boolean; imageUrl: string | null; categories: number[]; device?: string | null }
 export type BannerCategory = { id: number; name: string }
 
 type Device = 'desktop' | 'mobile'
-type Tab = Device | 'any'
+type Tab = Device | 'any' | 'history'
 type Column = { key: 'left' | 'right' | 'center'; title: string; sizes: string[] }
 const LAYOUT: Record<Device, Column[]> = {
   desktop: [
@@ -31,16 +33,7 @@ const nice = (placement: string) => placement.replace(/_/g, ' ')
 /** What is typed for one placement. Kept for all placements, so changing size or tab never loses it; Save stores every changed one. */
 type Draft = { file: File | null; preview: string | null; url: string; exp: string; active: boolean; dirty: boolean; error: string }
 
-const dateOnly = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA') : '') // yyyy-mm-dd, local
-const endOfDay = (d: string) => (d ? new Date(`${d}T23:59:59`).toISOString() : null)
 const draftOf = (r?: BannerRow): Draft => ({ file: null, preview: r?.imageUrl ?? null, url: r?.url ?? '', exp: dateOnly(r?.expiresAt ?? null), active: r?.active ?? true, dirty: false, error: '' })
-
-async function api(path: string, init: RequestInit) {
-  const r = await fetch(`/api${path}`, { credentials: 'include', ...init })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j?.errors?.[0]?.message || j?.error || `Error ${r.status}`)
-  return j
-}
 
 /** Reads the picture's real size so a wrong-size banner is refused before upload. */
 const imageSize = (f: File) =>
@@ -138,6 +131,8 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
       try {
         if (!d.file && !row) throw new Error('Add a banner image first.')
         if (d.url && !/^https?:\/\/\S+$/.test(d.url)) throw new Error('Banner URL must start with http:// or https://')
+        const past = pastExpiry(d.exp, row?.expiresAt ?? null)
+        if (past) throw new Error(past)
         let image: number | string | undefined
         if (d.file) {
           const fd = new FormData()
@@ -148,8 +143,11 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
         // An existing banner keeps its own name, pages and categories; a new one gets the open scope's category.
         const cat = catName(s)
         const fresh = { name: `Banner ${nice(p)}${cat ? ` · ${cat}` : ''}`, placement: p, categories: s === 'all' ? [] : [Number(s)] }
-        const data = { ...(row ? {} : fresh), url: d.url || null, expiresAt: endOfDay(d.exp), active: d.active, ...(image ? { image } : {}) }
-        const { doc } = await api(`/banners${row ? `/${row.id}` : ''}?depth=1`, { method: row ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        // A new picture on a saved banner starts a new banner and the old one goes to History, so History shows every picture that ran.
+        const keep = row && !image
+        const data = { ...(keep ? {} : fresh), url: d.url || null, expiresAt: endOfDay(d.exp), active: d.active, ...(image ? { image } : {}) }
+        const { doc } = await api(`/banners${keep ? `/${row.id}` : ''}?depth=1`, { method: keep ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        if (row && !keep) await retire(row.id)
         const saved: BannerRow = {
           id: doc.id, placement: p, url: doc.url ?? '', expiresAt: doc.expiresAt ?? null, active: doc.active !== false, imageUrl: doc.image?.url ?? null,
           categories: (doc.categories ?? []).map((c: { id: number } | number) => (typeof c === 'object' ? c.id : c)),
@@ -176,11 +174,11 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
 
   const remove = async (p: string) => {
     const row = rowOf(p)
-    if (!window.confirm('Remove this banner from the website?')) return
+    if (!window.confirm('Remove this banner from the website? It stays in History.')) return
     setBusy(true)
     setMsg(null)
     try {
-      if (row) await api(`/banners/${row.id}`, { method: 'DELETE' })
+      if (row) await retire(row.id)
       const left = rows.filter((x) => x.id !== row?.id)
       setRows(left)
       setDrafts((all) => ({ ...all, [keyOf(p)]: draftOf(left.find((x) => x.placement === p && scopeOf(x) === scope)) }))
@@ -195,10 +193,11 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
     <div className="sn-bn">
       <div className="sn-bn__bar">
         <div role="tablist" aria-label="Device">
-          {(['desktop', 'mobile', 'any'] as const).map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className="sn-bn__tab" onClick={() => setTab(t)}>{t === 'desktop' ? 'Desktop' : t === 'mobile' ? 'Mobile' : 'Any size'}</button>
+          {(['desktop', 'mobile', 'any', 'history'] as const).map((t) => (
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className="sn-bn__tab" onClick={() => setTab(t)}>{{ desktop: 'Desktop', mobile: 'Mobile', any: 'Any size', history: 'History' }[t]}</button>
           ))}
         </div>
+        {tab !== 'history' && <>
         <label className="sn-bn__scope">
           <span>Show on</span>
           <select value={scope} onChange={(e) => openScope(e.target.value)}>
@@ -209,20 +208,22 @@ export default function BannersManager({ initial, categories = [] }: { initial: 
           </select>
         </label>
         <button type="button" className="sn-bn__save" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+        </>}
       </div>
-      <p className="sn-bn__hint">
+      {tab === 'history' && <BannerHistory categories={categories} />}
+      <p className="sn-bn__hint" hidden={tab === 'history'}>
         {tab === 'any' && 'Any picture size: the ad fits the screen width by itself, phones get a smaller and lighter copy, and one ad can run on desktop and mobile. '}
         {scope === 'all'
           ? 'These banners show on every page that has the slot. To show a banner only on one category, pick it under "Show on".'
           : `These banners show only on the ${catName(scope)} category page and ${catName(scope)} stories. There they replace the "All pages" banner of the same size; other pages keep the "All pages" banner.`}
       </p>
-      <p role="status" className={`sn-bn__msg${msg && !msg.ok ? ' sn-bn__msg--bad' : ''}`}>{msg?.t}</p>
+      <p role="status" hidden={tab === 'history'} className={`sn-bn__msg${msg && !msg.ok ? ' sn-bn__msg--bad' : ''}`}>{msg?.t}</p>
 
       {/* kept mounted while hidden, so typing in "Any size" survives a tab change */}
       <div hidden={tab !== 'any'}>
         <FlexBanners rows={rows} setRows={setRows} scope={scope} catName={catName} busy={busy} apiRef={flex} />
       </div>
-      {tab !== 'any' && (
+      {(tab === 'desktop' || tab === 'mobile') && (
       <div className={`sn-bn__cols sn-bn__cols--${tab}`}>
         {LAYOUT[tab].map((c) => {
           const group = `${tab}_${c.key}`

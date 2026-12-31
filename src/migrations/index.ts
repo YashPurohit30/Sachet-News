@@ -19,6 +19,7 @@ import * as migration_20261225_190301_tagline_spelling from './20261225_190301_t
 import * as migration_20261226_062102_category_names from './20261226_062102_category_names';
 import * as migration_20261227_062222_user_bio from './20261227_062222_user_bio';
 import * as migration_20261230_104050_any_size_banners from './20261230_104050_any_size_banners';
+import * as migration_20261231_100244_banner_history from './20261231_100244_banner_history';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261230_104050_any_size_banners.up,
     down: migration_20261230_104050_any_size_banners.down,
-    name: '20261230_104050_any_size_banners'
+    name: '20261230_104050_any_size_banners',
+  },
+  {
+    up: migration_20261231_100244_banner_history.up,
+    down: migration_20261231_100244_banner_history.down,
+    name: '20261231_100244_banner_history'
   },
 ];

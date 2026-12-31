@@ -1,4 +1,5 @@
 import { deflateSync } from 'node:zlib'
+import { readFileSync } from 'node:fs'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 /** The CMS at phone and desktop width: every screen opens cleanly, and the real newsroom flows work by tapping. */
@@ -229,24 +230,61 @@ test('Display Order: tick several stories and add them at once; the dragged box 
   expect(await overflow(page)).toBeLessThanOrEqual(0)
 })
 
-test('body editor: 📷 Photo puts a library photo into the story; 🎬 Video opens the library for videos; ▶ YouTube adds a YouTube box', async ({ page }) => {
+test('body editor: 📷 Photo / 🎬 Video open an "Upload" box (upload with progress, or pick from the library); ▶ YouTube adds a YouTube box (2026-12-31)', async ({ page, request, browser }, info) => {
   test.setTimeout(4 * 60_000)
-  await uiLogin(page, editorEmail, PW)
-  await createStory(page)
-  const body = page.locator('.rich-text-lexical').first()
-  const imgs = await body.locator('[contenteditable] img').count()
-  await page.locator('.toolbar-popup__button-snPhoto').click()
-  const drawer = page.getByRole('dialog', { name: /list-drawer/ })
-  await expect(drawer).toBeVisible()
-  await drawer.getByRole('row').nth(1).getByRole('button').first().click()
-  await expect(drawer).toBeHidden()
-  await expect(body.locator('[contenteditable] img')).toHaveCount(imgs + 1)
-  await page.locator('.toolbar-popup__button-snVideo').click()
-  await expect(page.getByRole('dialog', { name: /list-drawer/ })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await page.locator('.toolbar-popup__button-snYouTube').click()
-  await expect(body.getByText(/YouTube/i).first()).toBeVisible()
-  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  // a real, tiny WebM video: recorded by the browser itself
+  const rec = await browser.newContext({ viewport: { width: 160, height: 90 }, recordVideo: { dir: info.outputPath('rec'), size: { width: 160, height: 90 } } })
+  const rp = await rec.newPage()
+  await rp.setContent('<body style="margin:0;background:#c8102e"></body>')
+  await rp.waitForTimeout(800)
+  const video = rp.video()!
+  await rec.close()
+  const webm = readFileSync(await video.path())
+  const alt = `test video ${RUN} ${info.project.name}`
+  const admin = await apiLogin(request, ADMIN.email, ADMIN.password)
+  const H = { Authorization: `JWT ${admin}` }
+  try {
+    await uiLogin(page, editorEmail, PW)
+    await createStory(page)
+    const body = page.locator('.rich-text-lexical').first()
+    const imgs = await body.locator('[contenteditable] img').count()
+    // 📷 Photo: the box offers Upload first; "already uploaded" opens the library
+    await page.locator('.toolbar-popup__button-snPhoto').click()
+    const box = page.getByRole('dialog', { name: 'Add photo' })
+    await expect(box.getByText('⬆ Upload photo')).toBeVisible()
+    expect(await overflow(page), 'box fits the screen').toBeLessThanOrEqual(0)
+    await box.getByRole('button', { name: 'Choose an already uploaded photo' }).click()
+    const drawer = page.getByRole('dialog', { name: /list-drawer/ })
+    await expect(drawer).toBeVisible()
+    await drawer.getByRole('row').nth(1).getByRole('button').first().click()
+    await expect(drawer).toBeHidden()
+    await expect(body.locator('[contenteditable] img')).toHaveCount(imgs + 1)
+    // 🎬 Video: upload straight from the box, it lands in the story
+    const blocks = await body.locator('[data-lexical-decorator]').count()
+    await page.locator('.toolbar-popup__button-snVideo').click()
+    const vbox = page.getByRole('dialog', { name: 'Add video' })
+    await expect(vbox.getByText('⬆ Upload video')).toBeVisible()
+    await vbox.locator('input[type=file]').setInputFiles({ name: 'clip.webm', mimeType: 'video/webm', buffer: webm })
+    await vbox.getByLabel('What the video shows').fill(alt)
+    await vbox.getByRole('button', { name: 'Upload and add to the story' }).click()
+    await expect(vbox).toBeHidden({ timeout: 60_000 })
+    await expect(body.locator('[data-lexical-decorator]')).toHaveCount(blocks + 1)
+    const media = (await (await request.get(`/api/media?where[alt][equals]=${encodeURIComponent(alt)}&depth=0`, { headers: H })).json()).docs[0]
+    expect(media?.mimeType).toBe('video/webm')
+    expect(media?.credit, 'credit filled in by default').toBe('Sachet Today')
+    // a wrong file is refused in the box, before any upload
+    await page.locator('.toolbar-popup__button-snVideo').click()
+    await vbox.locator('input[type=file]').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: solidPng(10, 10) })
+    await expect(vbox.getByRole('alert')).toContainText('MP4 or WebM')
+    await vbox.getByRole('button', { name: 'Close' }).click()
+    await expect(vbox).toBeHidden()
+    await page.locator('.toolbar-popup__button-snYouTube').click()
+    await expect(body.getByText(/YouTube/i).first()).toBeVisible()
+    expect(await overflow(page)).toBeLessThanOrEqual(0)
+  } finally {
+    const left = (await (await request.get(`/api/media?where[alt][equals]=${encodeURIComponent(alt)}&depth=0`, { headers: H })).json()).docs as { id: number }[]
+    for (const m of left) await request.delete(`/api/media/${m.id}`, { headers: H })
+  }
 })
 
 test('body editor: tapping a line shows Text/H2/H3/H4 and one tap makes it a heading', async ({ page }) => {
@@ -537,6 +575,11 @@ test('Banners → Any size: a picture of any size, one upload for Desktop + Mobi
     if (!mobile) await card.getByRole('radio', { name: 'Desktop only' }).check()
     await card.getByPlaceholder('Enter URL').fill(link)
     expect(await overflow(page), 'no sideways scroll').toBeLessThanOrEqual(1)
+    // an expiry that is already over is refused (2026-12-31: "23-01-2017" typed for 2027 hid the ad)
+    await card.getByLabel('Set Expiry date (Optional)').fill('2017-01-23')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(card.getByRole('alert')).toContainText('23-01-2017 has already passed')
+    await card.getByLabel('Set Expiry date (Optional)').fill('')
     await page.getByRole('button', { name: 'Save' }).click()
     await expect(page.locator('.sn-bn__msg')).toContainText('Saved', { timeout: 30_000 })
     const saved = (await (await request.get(`/api/banners?where[url][equals]=${encodeURIComponent(link)}&depth=0`, { headers: H })).json()).docs[0]
@@ -555,6 +598,25 @@ test('Banners → Any size: a picture of any size, one upload for Desktop + Mobi
     const box = (await img.boundingBox())!
     expect(Math.abs(box.width / box.height - 1000 / 520), 'own shape: not squashed').toBeLessThan(0.02)
     expect(await overflow(page), 'story page: no sideways scroll').toBeLessThanOrEqual(1)
+    // Remove: off the website, but kept in History with who removed it
+    await page.goto('/admin/banners')
+    await page.getByRole('tab', { name: 'Any size' }).click()
+    page.once('dialog', (d) => d.accept())
+    await page.locator('.sn-fx__card').filter({ has: page.locator(`input[value="${link}"]`) }).getByRole('button', { name: 'Remove' }).click()
+    await expect(page.locator(`.sn-fx input[value="${link}"]`)).toHaveCount(0)
+    const gone = (await (await request.get(`/api/banners/${id}?depth=0`, { headers: H })).json())
+    expect(gone.removedAt, 'kept, with the time it was removed').toBeTruthy()
+    expect(gone.active).toBe(false)
+    expect(gone.removedBy, 'who removed it').toBeTruthy()
+    expect(gone.createdBy, 'who added it').toBe(gone.removedBy)
+    await page.getByRole('tab', { name: 'History' }).click()
+    const row = page.locator('.sn-hi__row').filter({ hasText: link.replace('https://', '') })
+    await expect(row).toContainText('Any size · Inside the story')
+    await expect(row.locator('.sn-hi__chip')).toHaveText('Removed')
+    await expect(row).toContainText('Removed:')
+    await expect(row.locator('img')).toBeVisible()
+    expect(await overflow(page), 'History: no sideways scroll').toBeLessThanOrEqual(1)
+    await expect.poll(async () => (await (await request.get(path)).text()).includes(link), { timeout: 30_000 }).toBe(false)
   } finally {
     if (id) await request.delete(`/api/banners/${id}`, { headers: H })
   }

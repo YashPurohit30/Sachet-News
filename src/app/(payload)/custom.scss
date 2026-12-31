@@ -231,6 +231,29 @@ html[data-sn-breaking] .doc-controls__popup, .collection-edit--articles .doc-con
     background: none; color: var(--sn-bn-blue); font-size: 15px; font-weight: 700; cursor: pointer; &:disabled { opacity: .6; }
   }
 }
+// Banners → History (BannerHistory.tsx)
+.sn-hi {
+  &__filters {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0;
+    button { min-height: 40px; padding: 0 14px; border: 1px solid var(--theme-elevation-200); border-radius: 20px; background: none; color: var(--theme-text); font-size: 14px; cursor: pointer; }
+    button[aria-pressed='true'] { border-color: var(--sn-bn-blue); background: var(--sn-bn-blue); color: #fff; }
+  }
+  &__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  &__row { display: flex; gap: 14px; padding: 12px; border: 1px solid var(--theme-elevation-150); border-radius: 10px; &[data-status='removed'], &[data-status='expired'] { opacity: .8; } }
+  &__pic {
+    flex: 0 0 96px; display: flex; align-items: center; justify-content: center; height: 96px; overflow: hidden; border-radius: 6px; background: var(--theme-elevation-50);
+    img { max-width: 100%; max-height: 100%; object-fit: contain; } span { font-size: 12px; color: var(--theme-elevation-500); }
+  }
+  &__info { min-width: 0; flex: 1; font-size: 14px; line-height: 1.5; p { margin: 0 0 2px; } em { color: #b35c00; font-style: normal; } }
+  &__where b { font-size: 15px; }
+  &__url { overflow-wrap: anywhere; a { color: var(--sn-bn-blue); } }
+  &__gone { color: #c8102e; font-weight: 600; }
+  &__chip {
+    display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; vertical-align: 1px; color: #fff; background: #6b7280;
+    &--running { background: #1a7f37; } &--scheduled { background: #0f4fa8; } &--expired { background: #b35c00; } &--removed { background: #c8102e; }
+  }
+}
+@media (max-width: 480px) { .sn-hi__pic { flex-basis: 72px; height: 72px; } .sn-bn__tab { margin-right: 12px; } } // four tabs fit one line at 375 px
 html[data-theme='dark'] .sn-bn { --sn-bn-blue: #5b9bff; }
 
 // Body editor: "Text · H2 · H3 · H4" bar above the line being edited (BlockTypePicker)
@@ -258,6 +281,32 @@ html[data-theme='dark'] .sn-bn { --sn-bn-blue: #5b9bff; }
 /* Body editor: "📷 Photo · 🎬 Video · ▶ YouTube" toolbar buttons show their words, not just an icon (Raghav 2026-12-26). */
 .sn-mediabtn { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .fixed-toolbar__group-snMedia { gap: 4px; }
+/* Story editor: "Add photo / Add video" box (MediaButtonsClient.tsx, Raghav 2026-12-31): Upload first, library second */
+.sn-addmedia {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .55);
+  font-family: var(--font-body, system-ui, sans-serif); line-height: 1.4; // it sits inside the editor, which uses the story font
+  &__box { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px; border-radius: 14px; background: var(--theme-bg); color: var(--theme-text); box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+  &__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; h2 { margin: 0; font-size: 20px; } button { width: 44px; height: 44px; border: 0; background: none; color: var(--theme-text); font-size: 20px; cursor: pointer; } }
+  &__pick {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 14px; border: 2px dashed #0f4fa8; border-radius: 12px; text-align: center; cursor: pointer;
+    span { font-size: 14px; color: var(--theme-elevation-600); overflow-wrap: anywhere; }
+    input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+    &--on { border-style: solid; }
+    &:hover, &:focus-within { background: var(--theme-elevation-50); }
+  }
+  &__big { color: #fff !important; background: #0f4fa8; padding: 10px 22px; border-radius: 10px; font-size: 17px !important; font-weight: 700; }
+  label:not(.sn-addmedia__pick) { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; }
+  &__in { width: 100%; min-height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--theme-elevation-200); border-radius: 8px; background: var(--theme-input-bg); color: var(--theme-text); font-size: 16px; }
+  &__go { width: 100%; min-height: 48px; margin-top: 16px; border: 0; border-radius: 10px; background: #1a7f37; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+  &__bar {
+    position: relative; height: 48px; margin-top: 16px; overflow: hidden; border-radius: 10px; background: var(--theme-elevation-100);
+    i { position: absolute; inset: 0 auto 0 0; background: #1a7f37; transition: width .2s; }
+    span { position: relative; display: flex; align-items: center; justify-content: center; height: 100%; font-size: 14px; font-weight: 700; color: var(--theme-text); mix-blend-mode: normal; }
+  }
+  &__err { margin: 12px 0 0; color: #c8102e; font-weight: 600; }
+  &__or { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; color: var(--theme-elevation-500); font-size: 13px; &::before, &::after { content: ''; flex: 1; height: 1px; background: var(--theme-elevation-150); } }
+  &__lib { width: 100%; min-height: 44px; border: 1px solid var(--theme-elevation-250); border-radius: 10px; background: none; color: var(--theme-text); font-size: 15px; cursor: pointer; &:disabled { opacity: .6; } }
+}
 .fixed-toolbar__group-snMedia .toolbar-popup__button { width: auto; min-width: 30px; padding: 0 6px; border: 1px solid var(--theme-elevation-150); border-radius: 6px; }
 
 /* Story form: the chosen photo shows as a real preview, not a 200 px strip (Raghav 2026-12-26: "after adding a photo it

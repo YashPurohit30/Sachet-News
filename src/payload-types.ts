@@ -623,6 +623,9 @@ export interface Banner {
   expiresAt?: string | null;
   priority?: number | null;
   active?: boolean | null;
+  createdBy?: (number | null) | User;
+  removedAt?: string | null;
+  removedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1185,6 +1188,9 @@ export interface BannersSelect<T extends boolean = true> {
   expiresAt?: T;
   priority?: T;
   active?: T;
+  createdBy?: T;
+  removedAt?: T;
+  removedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

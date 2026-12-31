@@ -603,7 +603,10 @@ describe('newsroom workflows', () => {
     expect((await call('/latest')).text).toContain(link)
     expect((await call('/')).text, 'no ads on the home page for now (2026-12-26)').not.toContain(link)
     expect((await call('/latest')).text, 'only the real banner, no empty box for the other screen size').not.toContain('विज्ञापन की जगह')
-    await call(`/api/banners/${b.json.doc.id}`, { method: 'PATCH', token: editor, body: { expiresAt: new Date(Date.now() - 86_400_000).toISOString() } })
+    // a date already over is refused (2026-12-31), so expire it 2 s from now and wait
+    const exp = await call(`/api/banners/${b.json.doc.id}`, { method: 'PATCH', token: editor, body: { expiresAt: new Date(Date.now() + 2_000).toISOString() } })
+    expect(exp.status, exp.text.slice(0, 200)).toBe(200)
+    await new Promise((r) => setTimeout(r, 3_000))
     const after = (await call('/latest')).text
     expect(after).not.toContain(link)
     expect(after, 'no banner = no ad box at all (2026-12-26)').not.toContain('aria-label="विज्ञापन"')
@@ -687,6 +690,28 @@ describe('newsroom workflows', () => {
       expect(biharPage).not.toContain(topUk)
     } finally {
       for (const id of ids) await call(`/api/banners/${id}`, { method: 'DELETE', token: editor })
+    }
+  })
+  it('banners: an expiry already over is refused; "Remove" keeps the banner for History with who added and removed it (2026-12-31)', async () => {
+    const url = `https://example.com/history-${RUN}`
+    const past = await call('/api/banners', { method: 'POST', token: editor, body: { name: 'Test past', placement: 'desktop_right_300x600', image: media.id, url, expiresAt: '2017-01-23T18:29:59.000Z' } })
+    expect(past.status).toBe(400)
+    expect(past.text).toContain('has already passed')
+    const b = await call('/api/banners', { method: 'POST', token: editor, body: { name: 'Test history', placement: 'desktop_right_300x600', image: media.id, url } })
+    expect(b.status, b.text.slice(0, 200)).toBe(201)
+    const id = b.json.doc.id
+    try {
+      expect(b.json.doc.createdBy?.id ?? b.json.doc.createdBy, 'who added it').toBeTruthy()
+      await expect.poll(async () => (await call('/latest')).text.includes(url), { timeout: 15_000 }).toBe(true)
+      const r = await call(`/api/banners/${id}`, { method: 'PATCH', token: editor, body: { removedAt: new Date().toISOString() } })
+      expect(r.status, r.text.slice(0, 200)).toBe(200)
+      const doc = (await call(`/api/banners/${id}?depth=0`, { token: admin })).json
+      expect(doc.active, 'removed = off').toBe(false)
+      expect(doc.removedAt).toBeTruthy()
+      expect(doc.removedBy, 'who removed it').toBe(doc.createdBy)
+      expect((await call('/latest')).text, 'a removed banner is not on the website').not.toContain(url)
+    } finally {
+      await call(`/api/banners/${id}`, { method: 'DELETE', token: editor })
     }
   })
   it('newsletter sign-up: validates, ignores bots, does not reveal existing emails, rate-limits', async () => {

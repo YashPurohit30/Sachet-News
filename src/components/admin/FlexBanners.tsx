@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import type { BannerRow } from './BannersManager'
+import { api, dateOnly, endOfDay, pastExpiry, retire } from './bannerApi'
 
 /**
  * Banners screen → "Any size" tab (Raghav 2026-12-30): ads of any picture size, shown full width at their own shape,
@@ -26,19 +27,11 @@ export const isFlex = (placement: string) => placement.startsWith('any_')
 const scopeOf = (r: BannerRow) => (r.categories.length ? String(r.categories[0]) : 'all')
 
 type Draft = { spot: Spot; scope: string; file: File | null; preview: string | null; device: DeviceChoice; url: string; exp: string; active: boolean; dirty: boolean; error: string }
-const dateOnly = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA') : '')
-const endOfDay = (d: string) => (d ? new Date(`${d}T23:59:59`).toISOString() : null)
 const draftOf = (r: BannerRow): Draft => ({
   spot: r.placement as Spot, scope: scopeOf(r), file: null, preview: r.imageUrl, device: (r.device ?? 'both') as DeviceChoice,
   url: r.url, exp: dateOnly(r.expiresAt), active: r.active, dirty: false, error: '',
 })
 
-async function api(path: string, init: RequestInit) {
-  const r = await fetch(`/api${path}`, { credentials: 'include', ...init })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j?.errors?.[0]?.message || j?.error || `Error ${r.status}`)
-  return j
-}
 const isPicture = (f: File) =>
   new Promise<void>((res, rej) => {
     const u = URL.createObjectURL(f)
@@ -97,6 +90,8 @@ export default function FlexBanners({ rows, setRows, scope, catName, busy, apiRe
       try {
         if (!d.file && !row) throw new Error('Add the ad picture first.')
         if (d.url && !/^https?:\/\/\S+$/.test(d.url)) throw new Error('Banner URL must start with http:// or https://')
+        const past = pastExpiry(d.exp, row?.expiresAt ?? null)
+        if (past) throw new Error(past)
         let image: number | string | undefined
         if (d.file) {
           const fd = new FormData()
@@ -107,8 +102,11 @@ export default function FlexBanners({ rows, setRows, scope, catName, busy, apiRe
         const cat = catName(d.scope)
         const title = SPOTS.find((x) => x.spot === d.spot)!.title
         const create = { name: `Ad · ${title}${cat ? ` · ${cat}` : ''}`, placement: d.spot, categories: d.scope === 'all' ? [] : [Number(d.scope)] }
-        const data = { ...(row ? {} : create), device: d.device, url: d.url || null, expiresAt: endOfDay(d.exp), active: d.active, ...(image ? { image } : {}) }
-        const { doc } = await api(`/banners${row ? `/${row.id}` : ''}?depth=1`, { method: row ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        // a new picture on a saved ad starts a new ad; the old one goes to History
+        const keep = row && !image
+        const data = { ...(keep ? {} : create), device: d.device, url: d.url || null, expiresAt: endOfDay(d.exp), active: d.active, ...(image ? { image } : {}) }
+        const { doc } = await api(`/banners${keep ? `/${row.id}` : ''}?depth=1`, { method: keep ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        if (row && !keep) await retire(row.id)
         const saved: BannerRow = {
           id: doc.id, placement: doc.placement, url: doc.url ?? '', expiresAt: doc.expiresAt ?? null, active: doc.active !== false, imageUrl: doc.image?.url ?? null,
           categories: (doc.categories ?? []).map((c: { id: number } | number) => (typeof c === 'object' ? c.id : c)), device: doc.device ?? 'both',
@@ -135,9 +133,9 @@ export default function FlexBanners({ rows, setRows, scope, catName, busy, apiRe
       setDrafts(({ [k]: _gone, ...rest }) => rest)
       return
     }
-    if (!window.confirm('Remove this ad from the website?')) return
+    if (!window.confirm('Remove this ad from the website? It stays in History.')) return
     try {
-      await api(`/banners/${row.id}`, { method: 'DELETE' })
+      await retire(row.id)
       setRows((l) => l.filter((x) => x.id !== row.id))
       setDrafts(({ [k]: _gone, ...rest }) => rest)
     } catch (e) {

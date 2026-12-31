@@ -56,7 +56,7 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - **Category list:** jis category ka "Show in menu" band hai (abhi Crime aur Politics) wo story form ki category list mein nahi dikhti. Jis purani story mein wo pehle se hai, usmein dikhti rehti hai. Dubara dikhane ke liye Categories mein "Show in menu" on karo.
 - **Video:** Body mein `/` dabao → **YouTube Video**. YouTube ka link akela ek line mein paste karo to bhi video ban jata hai.
 - **Tweet (X post):** Body mein `/` dabao → **Tweet (X post)**, ya X ka link akela ek line mein paste karo. Website par poora tweet dikhta hai (text, photo, video). Link vakya ke beech mein ho to wo sirf link rehta hai.
-- **Photo / video body ke beech (26 Dec se):** editor ke toolbar mein sabse pehle **📷 Photo**, **🎬 Video**, **▶ YouTube** button hain. Photo/Video: Media Library khulti hai, purani file chuno ya nayi upload karo (video: MP4 ya WebM, 90 MB tak). YouTube: box mein link daalo. Site par photo/video ke neeche **caption (credit)** dikhta hai, jaise "बर्फ़बारी (PTI)".
+- **Photo / video body ke beech (26 Dec se):** editor ke toolbar mein sabse pehle **📷 Photo**, **🎬 Video**, **▶ YouTube** button hain. Photo/Video: ek chhota box khulta hai (31 Dec se): bada **⬆ Upload video / Upload photo** button → file chuno → "kis baare mein hai" aur credit (pehle se "Sachet Today") → **Upload and add to the story**; upload ka % dikhta hai, page band mat karna. Pehle se upload ki hui file ke liye neeche **Choose an already uploaded …** (video: MP4 ya WebM, 90 MB tak). YouTube: box mein link daalo. Site par photo/video ke neeche **caption (credit)** dikhta hai, jaise "बर्फ़बारी (PTI)".
 - **Publish ke baad:** khabar, Breaking ya Tag publish/save hote hi page us section ke **main page** par aa jata hai (khabar → Articles list, Breaking → Breaking News list, Tag → Tags list), taaki agla turant bana sako. Publish na ho paye (jaise photo nahi) to form khula rehta hai aur galti likhi aati hai.
 - **Articles** ab menu mein sabse upar (Home ke neeche, Breaking News se upar) hai.
 - **Photo chunne ke baad** form mein uski badi preview dikhti hai.
@@ -114,3 +114,9 @@ Admin पैनल: https://sachet-news.vercel.app/admin  (कई लोग ए�
 - एक जगह पर कई विज्ञापन लग सकते हैं – **+ Add an ad here** से; वेबसाइट पर वे एक के नीचे एक दिखते हैं। ऊपर **Show on: Only उत्तराखंड** चुनकर लगाया विज्ञापन सिर्फ़ उत्तराखंड के पेज और ख़बरों पर दिखता है (वहाँ पहले वह, फिर "All pages" वाले)।
 - फ़ोटो अपने आप हल्की हो जाती है: वेबसाइट हर फ़ोन और कंप्यूटर को उसकी चौड़ाई की छोटी WebP कॉपी भेजती है। फिर भी 10 MB से बड़ी फ़ाइल नहीं चलेगी, और GIF (चलने वाला बैनर) हल्का नहीं होता।
 - हर विज्ञापन के ऊपर छोटा "विज्ञापन" लिखा आता है। हटाना हो तो **Remove**, कुछ देर रोकना हो तो **Active** का टिक हटाएँ, फिर **Save**।
+
+## विज्ञापनों की History (31 Dec 2026, Raghav)
+- **Banners** → **History** टैब: अब तक लगे हर विज्ञापन की लाइन – उसकी तस्वीर, कहाँ लगा (साइज़ / जगह / कैटेगरी), लिंक, **कब लगा और किसने**, expiry, और **कब हटा और किसने**। ऊपर **Running / Scheduled / Expired / Paused / Removed** से छाँट सकते हैं।
+- **Remove** दबाने पर विज्ञापन वेबसाइट से हट जाता है, पर History में रहता है। किसी लगे विज्ञापन की तस्वीर बदलें तो पुरानी तस्वीर वाली लाइन History में रहती है और नई लाइन बनती है।
+- **Expiry की तारीख़ बीत चुकी हो** (जैसे 2027 की जगह 2017 लिख दिया) तो Save पर लाल ग़लती आती है – विज्ञापन चुपचाप छिपता नहीं।
+- जो साइज़ अभी वेबसाइट पर कहीं नहीं दिखता (जैसे Mobile 300×600), उसकी लाइन में लिखा आता है "this size is not on the website at the moment"।

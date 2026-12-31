@@ -6,7 +6,7 @@ import { isEditorOrAdmin, isStaff } from '../access'
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Media', plural: 'Media Library' },
-  admin: { group: 'Content Creation', description: 'Story photos: 1280×720 px (16:9 landscape). Other sizes are cropped from the centre to 16:9. Banners need the exact size of their placement. Videos for inside a story: MP4 or WebM, up to 90 MB.' },
+  admin: { group: 'Content Creation', description: 'Story photos: 1280×720 px (16:9 landscape). Other sizes are cropped from the centre to 16:9. Fixed-size banners need the exact size of their placement ("Any size" ads take any picture). Videos for inside a story: MP4 or WebM, up to 90 MB.' },
   access: { read: () => true, create: isStaff, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   upload: {
     // Real photo formats, plus MP4 / WebM videos for inside a story (Raghav 2026-12-26; other upload fields pick images only).

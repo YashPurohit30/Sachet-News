@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { isEditorOrAdmin, isStaff } from '../access'
 import { refreshAll } from '../lib/revalidate'
 
@@ -7,6 +7,18 @@ import { refreshAll } from '../lib/revalidate'
  * reserved, so no layout shift). "Any size" banners (any_*) are shown full width at their own shape and stack in their
  * spot; `device` says on which screens. No active banner → nothing is shown.
  */
+/** History (Raghav 2026-12-31): who added a banner, and who removed it and when. "Remove" keeps the banner (hidden from the
+ *  website and the edit tabs) so Banners → History can show every ad that ever ran. */
+const stamp: CollectionBeforeChangeHook = ({ data, operation, originalDoc, req }) => {
+  const uid = req.user?.collection === 'users' ? req.user.id : undefined
+  if (operation === 'create' && uid && !data.createdBy) data.createdBy = uid
+  if (data.removedAt && !originalDoc?.removedAt) {
+    data.active = false
+    if (uid) data.removedBy = uid
+  }
+  return data
+}
+
 export const Banners: CollectionConfig = {
   slug: 'banners',
   labels: { singular: 'Banner', plural: 'Banners' },
@@ -18,7 +30,7 @@ export const Banners: CollectionConfig = {
     description: 'Ads (Publive style). Pick the placement (device + column + size), upload an image of EXACTLY that size, set pages and expiry.',
   },
   access: { read: isStaff, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
-  hooks: { afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
+  hooks: { beforeChange: [stamp], afterChange: [() => refreshAll()], afterDelete: [() => refreshAll()] },
   fields: [
     { name: 'name', type: 'text', required: true, label: 'Name (internal, e.g. "Sharma Jewellers – Diwali")' },
     {
@@ -87,10 +99,24 @@ export const Banners: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'startsAt', type: 'date', label: 'Start', admin: { date: { pickerAppearance: 'dayAndTime' } } },
-        { name: 'expiresAt', type: 'date', label: 'Expiry', admin: { date: { pickerAppearance: 'dayAndTime' }, description: 'Banner disappears automatically after this.' } },
+        {
+          name: 'expiresAt',
+          type: 'date',
+          label: 'Expiry',
+          admin: { date: { pickerAppearance: 'dayAndTime' }, description: 'Banner disappears automatically after this.' },
+          // a date already gone hides the banner at once (2026-12-31: "23-01-2017" typed for 2027); an old date saved earlier may stay
+          validate: (v: Date | string | null | undefined, { previousValue }: { previousValue?: Date | string | null }) => {
+            if (!v || +new Date(v) >= Date.now()) return true
+            if (previousValue && +new Date(previousValue) === +new Date(v)) return true
+            return `The expiry date ${new Date(v).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata' })} has already passed. Pick a future date.`
+          },
+        },
       ],
     },
     { name: 'priority', type: 'number', defaultValue: 0, label: 'Priority (higher wins when two banners match)' },
     { name: 'active', type: 'checkbox', defaultValue: true, label: 'Active', admin: { position: 'sidebar' } },
+    { name: 'createdBy', type: 'relationship', relationTo: 'users', label: 'Added by', admin: { readOnly: true, position: 'sidebar' } },
+    { name: 'removedAt', type: 'date', label: 'Removed on', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'removedBy', type: 'relationship', relationTo: 'users', label: 'Removed by', admin: { readOnly: true, position: 'sidebar' } },
   ],
 }

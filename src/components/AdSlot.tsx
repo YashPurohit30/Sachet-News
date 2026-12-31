@@ -18,6 +18,7 @@ const activeBanners = cache(async (): Promise<Banner[]> => {
     sort: '-priority',
     where: {
       active: { equals: true },
+      removedAt: { exists: false }, // removed banners stay only in Banners → History
       and: [
         { or: [{ startsAt: { exists: false } }, { startsAt: { less_than_equal: now } }] },
         { or: [{ expiresAt: { exists: false } }, { expiresAt: { greater_than: now } }] },
